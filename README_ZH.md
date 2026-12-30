@@ -124,7 +124,6 @@ _此表由 `docs/supported-tools.json` 通过 `npm run docs:sync-tools` 自动�
 <!-- SUPPORTED_TOOLS_TABLE:START -->
 | 工具 | rules | skills | commands | agents | AGENTS.md | tools | prompts | instructions |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **通用** | — | — | — | — | ✅ | — | — | — |
 | AdaL | — | ✅ | — | — | — | — | — | — |
 | Aider | — | ✅ | — | — | ✅ | — | — | — |
 | AiderDesk | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
@@ -200,6 +199,7 @@ _此表由 `docs/supported-tools.json` 通过 `npm run docs:sync-tools` 自动�
 | Theia AI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Trae | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Trae CN | — | ✅ | — | — | — | — | — | — |
+| **通用** | — | — | — | — | ✅ | — | — | — |
 | Warp | — | ✅ | — | — | ✅ | — | — | — |
 | Windsurf | ✅ | ✅ | ✅ | — | — | — | — | — |
 | WorkBuddy | — | ✅ | — | — | — | — | — | — |

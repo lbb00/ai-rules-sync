@@ -67,8 +67,11 @@ export async function removeProfile(name: string, options: QueryOutputOptions = 
 }
 
 export async function listProfiles(options: QueryOutputOptions = {}): Promise<void> {
-    const profiles = (await getConfig()).profiles ?? {};
-    if (options.json) console.log(JSON.stringify({ profiles }, null, 2));
+    const raw = (await getConfig()).profiles ?? {};
+    const profiles = Object.fromEntries(
+        Object.entries(raw).sort(([a], [b]) => a.localeCompare(b))
+    );
+    if (options.json) console.log(JSON.stringify({ ok: true, profiles, errors: [] }, null, 2));
     else if (Object.keys(profiles).length === 0) console.log(chalk.yellow('No tool profiles configured.'));
     else for (const [name, profile] of Object.entries(profiles)) console.log(`${name}: ${profile.tools.join(', ')}`);
 }
@@ -82,7 +85,8 @@ export async function listProfiles(options: QueryOutputOptions = {}): Promise<vo
 export async function setRepoSourceDir(
     repoName: string,
     toolSubtype: string,
-    sourcePath: string
+    sourcePath: string,
+    options: QueryOutputOptions = {}
 ): Promise<void> {
     const config = await getConfig();
     const repo = config.repos[repoName];
@@ -103,7 +107,11 @@ export async function setRepoSourceDir(
     (repo.sourceDir as any)[tool][subtype] = sourcePath;
 
     await setConfig(config);
-    console.log(chalk.green(`✓ Set ${repoName}.sourceDir.${tool}.${subtype} = "${sourcePath}"`));
+    if (options.json) {
+        console.log(JSON.stringify({ ok: true, repoName, tool, subtype, sourcePath, changed: true, errors: [] }, null, 2));
+    } else {
+        console.log(chalk.green(`✓ Set ${repoName}.sourceDir.${tool}.${subtype} = "${sourcePath}"`));
+    }
 }
 
 /**
@@ -113,7 +121,8 @@ export async function setRepoSourceDir(
  */
 export async function clearRepoSourceDir(
     repoName: string,
-    toolSubtype?: string
+    toolSubtype?: string,
+    options: QueryOutputOptions = {}
 ): Promise<void> {
     const config = await getConfig();
     const repo = config.repos[repoName];
@@ -177,7 +186,7 @@ export async function showRepoConfig(repoName: string, options?: QueryOutputOpti
 export async function listRepos(options?: QueryOutputOptions): Promise<void> {
     const config = await getConfig();
     const repos = config.repos || {};
-    const names = Object.keys(repos);
+    const names = Object.keys(repos).sort((a, b) => a.localeCompare(b));
 
     if (options?.json) {
         const repositories = names.map(name => {
@@ -226,11 +235,15 @@ export async function listRepos(options?: QueryOutputOptions): Promise<void> {
 /**
  * Show the current user config path
  */
-export async function handleUserConfigShow(): Promise<void> {
+export async function handleUserConfigShow(options: QueryOutputOptions = {}): Promise<void> {
     const config = await getConfig();
     const userPath = await getUserConfigPath();
     const isCustom = !!config.userConfigPath;
     const displayPath = userPath.replace(os.homedir(), '~');
+    if (options.json) {
+        console.log(JSON.stringify({ ok: true, path: userPath, displayPath, isCustom, errors: [] }, null, 2));
+        return;
+    }
     const label = isCustom ? chalk.yellow('(custom)') : chalk.gray('(default)');
     console.log(`User config path: ${chalk.cyan(displayPath)} ${label}`);
 }
@@ -238,7 +251,7 @@ export async function handleUserConfigShow(): Promise<void> {
 /**
  * Set a custom user config path
  */
-export async function handleUserConfigSet(customPath: string): Promise<void> {
+export async function handleUserConfigSet(customPath: string, options: QueryOutputOptions = {}): Promise<void> {
     // Normalize: store with ~ if path starts with homedir
     const expanded = customPath.replace(/^~/, os.homedir());
     const stored = expanded.startsWith(os.homedir())
@@ -246,19 +259,31 @@ export async function handleUserConfigSet(customPath: string): Promise<void> {
         : expanded;
 
     await setConfig({ userConfigPath: stored });
-    console.log(chalk.green(`✓ User config path set to: ${chalk.cyan(stored)}`));
+    if (options.json) {
+        console.log(JSON.stringify({ ok: true, path: stored, changed: true, errors: [] }, null, 2));
+    } else {
+        console.log(chalk.green(`✓ User config path set to: ${chalk.cyan(stored)}`));
+    }
 }
 
 /**
  * Reset user config path to default
  */
-export async function handleUserConfigReset(): Promise<void> {
+export async function handleUserConfigReset(options: QueryOutputOptions = {}): Promise<void> {
     const config = await getConfig();
     if (config.userConfigPath) {
         delete config.userConfigPath;
         await setConfig(config);
-        console.log(chalk.green('✓ User config path reset to default.'));
+        if (options.json) {
+            console.log(JSON.stringify({ ok: true, changed: true, reset: true, errors: [] }, null, 2));
+        } else {
+            console.log(chalk.green('✓ User config path reset to default.'));
+        }
     } else {
-        console.log(chalk.gray('User config path is already at default.'));
+        if (options.json) {
+            console.log(JSON.stringify({ ok: true, changed: false, reset: false, errors: [] }, null, 2));
+        } else {
+            console.log(chalk.gray('User config path is already at default.'));
+        }
     }
 }

@@ -127,7 +127,6 @@ _This table is generated from `docs/supported-tools.json` via `npm run docs:sync
 <!-- SUPPORTED_TOOLS_TABLE:START -->
 | Tool | rules | skills | commands | agents | AGENTS.md | tools | prompts | instructions |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Universal** | — | — | — | — | ✅ | — | — | — |
 | AdaL | — | ✅ | — | — | — | — | — | — |
 | Aider | — | ✅ | — | — | ✅ | — | — | — |
 | AiderDesk | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
@@ -203,6 +202,7 @@ _This table is generated from `docs/supported-tools.json` via `npm run docs:sync
 | Theia AI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Trae | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Trae CN | — | ✅ | — | — | — | — | — | — |
+| **Universal** | — | — | — | — | ✅ | — | — | — |
 | Warp | — | ✅ | — | — | ✅ | — | — | — |
 | Windsurf | ✅ | ✅ | ✅ | — | — | — | — | — |
 | WorkBuddy | — | ✅ | — | — | — | — | — | — |

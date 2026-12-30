@@ -5,7 +5,6 @@
 <!-- REF_TABLE:START -->
 | 工具 | 类型 | 模式 | 默认源目录 | 文件后缀 | 文档 |
 |------|------|------|------------|----------|------|
-| **通用** | **AGENTS.md** | file | `.`（根目录） | `.md` | [→](https://agents.md/) |
 | AdaL | 技能 | directory | `.adal/skills/` | — | [→](https://github.com/vercel-labs/skills) |
 | Aider | AGENTS.md | file | `.`（根目录） | `.md` | [→](https://aider.chat) |
 | Aider | 技能 | directory | `.aider/skills/` | — | [→](https://aider.chat) |
@@ -223,6 +222,7 @@
 | Trae | 规则 | file | `.trae/rules/` | `.md` | [→](https://docs.trae.ai) |
 | Trae | 技能 | directory | `.trae/skills/` | — | [→](https://docs.trae.ai) |
 | Trae CN | 技能 | directory | `.trae/skills/` | — | [→](https://www.trae.cn) |
+| **通用** | **AGENTS.md** | file | `.`（根目录） | `.md` | [→](https://agents.md/) |
 | Warp | AGENTS.md | file | `.`（根目录） | `.md` | [→](https://docs.warp.dev) |
 | Warp | 技能 | directory | `.agents/skills/` | — | [→](https://docs.warp.dev) |
 | Windsurf | 命令 | file | `.windsurf/workflows/` | `.md` | [→](https://docs.windsurf.com) |

@@ -5,7 +5,6 @@ Source paths, sync modes, file suffixes, and documentation links for every suppo
 <!-- REF_TABLE:START -->
 | Tool | Type | Mode | Default Source Directory | File Suffixes | Docs |
 |------|------|------|--------------------------|---------------|------|
-| **Universal** | **AGENTS.md** | file | `.` (root) | `.md` | [→](https://agents.md/) |
 | AdaL | Skills | directory | `.adal/skills/` | — | [→](https://github.com/vercel-labs/skills) |
 | Aider | AGENTS.md | file | `.` (root) | `.md` | [→](https://aider.chat) |
 | Aider | Skills | directory | `.aider/skills/` | — | [→](https://aider.chat) |
@@ -223,6 +222,7 @@ Source paths, sync modes, file suffixes, and documentation links for every suppo
 | Trae | Rules | file | `.trae/rules/` | `.md` | [→](https://docs.trae.ai) |
 | Trae | Skills | directory | `.trae/skills/` | — | [→](https://docs.trae.ai) |
 | Trae CN | Skills | directory | `.trae/skills/` | — | [→](https://www.trae.cn) |
+| **Universal** | **AGENTS.md** | file | `.` (root) | `.md` | [→](https://agents.md/) |
 | Warp | AGENTS.md | file | `.` (root) | `.md` | [→](https://docs.warp.dev) |
 | Warp | Skills | directory | `.agents/skills/` | — | [→](https://docs.warp.dev) |
 | Windsurf | Commands | file | `.windsurf/workflows/` | `.md` | [→](https://docs.windsurf.com) |

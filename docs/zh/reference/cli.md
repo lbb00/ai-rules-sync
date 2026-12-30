@@ -178,19 +178,19 @@ ais cursor rules import my-rule         # 同上，显式指定子类型
 
 **工具与子类型**（以下为代表性示例，完整的 30+ 工具列表见[支持的工具](/zh/reference/supported-tools)）：
 
-| 工具 | 子类型 | 示例 |
-|------|--------|------|
-| `cursor` | rules, commands, skills, agents | `ais cursor rules add react` |
-| `copilot` | instructions, prompts, skills, agents | `ais copilot instructions add x` |
-| `claude` | rules, skills, agents, md | `ais claude md add CLAUDE --user` |
-| `trae` | rules, skills | `ais trae rules add x` |
-| `opencode` | rules, commands, skills, agents, tools | `ais opencode skills add x` |
-| `codex` | rules, skills, agents, md | `ais codex md add AGENTS` |
-| `gemini` | commands, skills, agents, md | `ais gemini md add GEMINI` |
-| `warp` | skills | `ais warp skills add x` |
-| `windsurf` | rules, skills, commands | `ais windsurf rules add x` |
-| `cline` | rules, skills, commands, agents | `ais cline rules add x` |
+| 工具 | 子类型（A–Z） | 示例 |
+|------|--------------|------|
 | `agents-md` | file | `ais agents-md file add .` |
+| `claude` | agents, md, rules, skills | `ais claude md add CLAUDE --user` |
+| `cline` | agents, commands, rules, skills | `ais cline rules add x` |
+| `codex` | agents, md, rules, skills | `ais codex md add AGENTS` |
+| `copilot` | agents, instructions, prompts, skills | `ais copilot instructions add x` |
+| `cursor` | agents, commands, rules, skills | `ais cursor rules add react` |
+| `gemini` | agents, commands, md, skills | `ais gemini md add GEMINI` |
+| `opencode` | agents, commands, rules, skills, tools | `ais opencode skills add x` |
+| `trae` | agents, commands, rules, skills | `ais trae rules add x` |
+| `warp` | skills | `ais warp skills add x` |
+| `windsurf` | commands, rules, skills | `ais windsurf rules add x` |
 
 所有工具都是同一套命令形态：`ais <tool> <subtype> add <name> [alias]`。
 
@@ -281,6 +281,51 @@ ais config user show
 ais config user set <path>
 ais config user reset
 ```
+
+
+## AI Agent 与非交互使用
+
+`ais` 为 AI 编程 Agent 与 CI 流水线提供原生非交互支持：
+
+- **全局选项**：
+  - `--json`：在 `stdout` 输出合法 JSON（出错时亦然），过程日志自动路由至 `stderr`；隐含 `--no-input`。
+  - `--no-input` / `--non-interactive`：禁用所有交互式提示；如 `add-all -i` 在非交互或非 TTY 环境下会立即以退出码 `2`（`NEEDS_INPUT`）失败。当 `CI=true` 或非 TTY 时自动生效。
+  - `-y, --yes`：自动确认非破坏性提示。
+- **Git 子进程安全**：非交互模式下自动注入 `GIT_TERMINAL_PROMPT=0` 与 `GCM_INTERACTIVE=never`，防止 git 卡在凭据输入。
+- **`--dry-run` 与幂等性**：写命令（`add`、`remove`、`install`、`add-all`、`import`、`init`、`use`、`update`、`config repo remove/prune`）均支持 `--dry-run` 并在 `--json` 下输出结构化 `actions` 计划；重复执行 `init` / `add` / `install` 若已处于目标状态则返回 `changed: false` 与退出码 `0`。
+
+### `ais schema [command...]` 与 `ais --help --json`
+
+直接基于 CLI 命令树与适配器注册表输出自描述 JSON Schema：
+
+```bash
+ais schema                      # 完整 CLI schema、工具列表（A-Z）、广播组与退出码
+ais schema skills add           # 查看单个命令的 schema
+ais schema config               # 所有配置文件的 JSON Schema（Draft 2020-12）
+ais schema config project       # project | user | global | repo
+ais --help --json               # ais schema 的别名
+```
+
+### `ais skill`
+
+输出或安装内置 `SKILL.md`，让 AI 编程 Agent 立即掌握安全调用 `ais` 的规范：
+
+```bash
+ais skill                               # 输出内置 SKILL.md
+ais skill --json                        # 以 JSON 返回路径与内容
+ais skill --install ~/.claude/skills/ais
+ais skill --install .agents/skills/ais --dry-run --json
+```
+
+### 退出码契约
+
+| 退出码 | 名称 | 含义 |
+|---:|---|---|
+| `0` | `SUCCESS` | 成功（含幂等无变更与 `--dry-run` 成功）。 |
+| `1` | `GENERAL_ERROR` | 一般运行错误，或 `ais doctor` 发现 `missing`/`stale` 条目。 |
+| `2` | `INVALID_USAGE` | 参数/选项错误、未知工具/profile、配置损坏或版本不支持、非交互下触发 `NEEDS_INPUT`。 |
+| `3` | `CONFLICT` | 目标冲突（目标路径存在真实文件/目录、`init` 未加 `--force` 冲突、`ais doctor` 冲突）。 |
+| `4` | `GIT_ERROR` | Git 克隆/拉取/推送或认证失败。 |
 
 ## 从 1.0 之前版本迁移
 

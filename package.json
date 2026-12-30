@@ -22,7 +22,8 @@
     "verify:all": "pnpm test:fuzz && pnpm verify:tla && pnpm verify:lean"
   },
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "license": "Unlicense",
   "repository": {

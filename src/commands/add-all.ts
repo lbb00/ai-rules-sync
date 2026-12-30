@@ -7,6 +7,8 @@ import { SyncAdapter, AdapterRegistry } from '../adapters/types.js';
 import { getRepoSourceConfig, getSourceDir, getCombinedProjectConfig, getConfigSectionWithFallback, isSourceNameConfigured, ProjectConfig } from '../project-config.js';
 import { resolveToolByCliName, cliNameForTool } from '../adapters/cli-groups.js';
 import { manageEntryIgnore, manageLocalConfigIgnore } from './handlers.js';
+import { assertInteractive } from '../cli/runtime.js';
+import { ActionPlanItem } from '../cli/output.js';
 
 /**
  * Simple yes/no prompt using readline
@@ -66,7 +68,9 @@ export interface AddAllOptions {
 export interface AddAllResult {
     installed: number;
     skipped: number;
+    conflicts: Array<{ entry: string; targetPath: string; error: string }>;
     errors: Array<{ entry: string; error: string }>;
+    actions: ActionPlanItem[];
 }
 
 /**
@@ -307,8 +311,14 @@ export async function installDiscoveredEntries(
     const result: AddAllResult = {
         installed: 0,
         skipped: 0,
-        errors: []
+        conflicts: [],
+        errors: [],
+        actions: []
     };
+
+    if (options.interactive) {
+        assertInteractive('add-all --interactive', ['ais add-all --dry-run --json', 'ais add-all --json']);
+    }
 
     for (let i = 0; i < entries.length; i++) {
         const entry = entries[i];
@@ -321,6 +331,16 @@ export async function installDiscoveredEntries(
                     console.log(chalk.yellow(`${progress} ${entry.adapter.name}/${entry.entryName} ⊘ (already configured)`));
                 }
                 result.skipped++;
+                result.actions.push({
+                    op: 'link',
+                    tool: entry.adapter.tool,
+                    subtype: entry.adapter.subtype,
+                    entry: entry.entryName,
+                    sourcePath: entry.sourcePath,
+                    targetPath: path.join(entry.adapter.targetDir, entry.entryName),
+                    status: 'noop',
+                    reason: 'already-configured',
+                });
                 continue;
             }
         }
@@ -343,13 +363,47 @@ export async function installDiscoveredEntries(
             }
         }
 
-        // Dry run: just log what would be done
+        // Dry run: inspect target path for conflict and record action plan
         if (options.dryRun) {
             const targetDir = entry.adapter.targetDir;
-            const targetName = entry.entryName;
-            const typeLabel = entry.isDirectory ? ' (dir)' : '';
-            console.log(`${progress} ${entry.adapter.name}/${entry.entryName}${typeLabel} → ${targetDir}/${targetName}`);
-            result.installed++;
+            const targetName = entry.sourceName || entry.entryName;
+            const targetRel = path.join(targetDir, targetName);
+            const targetAbs = path.join(projectPath, targetRel);
+            const stat = await fs.lstat(targetAbs).catch(() => null);
+            const isConflict = Boolean(stat && !stat.isSymbolicLink());
+            if (isConflict) {
+                const msg = `Real file/directory already exists at ${targetRel} — not overwritten`;
+                if (!options.quiet) {
+                    console.log(chalk.red(`${progress} ${entry.adapter.name}/${entry.entryName} ✗ (conflict: ${targetRel})`));
+                }
+                result.skipped++;
+                result.conflicts.push({ entry: `${entry.adapter.name}/${entry.entryName}`, targetPath: targetRel, error: msg });
+                result.actions.push({
+                    op: 'conflict',
+                    tool: entry.adapter.tool,
+                    subtype: entry.adapter.subtype,
+                    entry: entry.entryName,
+                    sourcePath: entry.sourcePath,
+                    targetPath: targetRel,
+                    status: 'conflict',
+                    reason: msg,
+                });
+            } else {
+                const typeLabel = entry.isDirectory ? ' (dir)' : '';
+                if (!options.quiet) {
+                    console.log(`${progress} ${entry.adapter.name}/${entry.entryName}${typeLabel} → ${targetDir}/${entry.entryName}`);
+                }
+                result.installed++;
+                result.actions.push({
+                    op: 'link',
+                    tool: entry.adapter.tool,
+                    subtype: entry.adapter.subtype,
+                    entry: entry.entryName,
+                    sourcePath: entry.sourcePath,
+                    targetPath: targetRel,
+                    status: 'will-do',
+                });
+            }
             continue;
         }
 
@@ -372,11 +426,33 @@ export async function installDiscoveredEntries(
                 isLocal: options.isLocal || false
             });
 
-            // Ignore file management, same as "ais <tool> add" (see handleAdd)
-            if (linkResult.linked) {
-                const relEntry = path.join(entry.adapter.targetDir, linkResult.targetName);
-                await manageEntryIgnore(projectPath, options.isLocal || false, relEntry);
+            const relEntry = path.join(entry.adapter.targetDir, linkResult.targetName);
+            if (!linkResult.linked) {
+                const msg = `Real file/directory already exists at ${relEntry} — not overwritten`;
+                result.skipped++;
+                result.conflicts.push({
+                    entry: `${entry.adapter.name}/${entry.entryName}`,
+                    targetPath: relEntry,
+                    error: msg,
+                });
+                result.actions.push({
+                    op: 'conflict',
+                    tool: entry.adapter.tool,
+                    subtype: entry.adapter.subtype,
+                    entry: entry.entryName,
+                    sourcePath: entry.sourcePath,
+                    targetPath: relEntry,
+                    status: 'conflict',
+                    reason: msg,
+                });
+                if (!options.quiet) {
+                    console.log(chalk.red(`${progress} ${entry.adapter.name}/${entry.entryName} ✗ (conflict: ${relEntry})`));
+                }
+                continue;
             }
+
+            // Ignore file management, same as "ais <tool> add" (see handleAdd)
+            await manageEntryIgnore(projectPath, options.isLocal || false, relEntry);
 
             if (!options.quiet) {
                 const targetDir = entry.adapter.targetDir;
@@ -386,10 +462,28 @@ export async function installDiscoveredEntries(
             }
 
             result.installed++;
+            result.actions.push({
+                op: 'link',
+                tool: entry.adapter.tool,
+                subtype: entry.adapter.subtype,
+                entry: entry.entryName,
+                sourcePath: entry.sourcePath,
+                targetPath: relEntry,
+                status: 'done',
+            });
         } catch (error: any) {
             result.errors.push({
                 entry: `${entry.adapter.name}/${entry.entryName}`,
                 error: error.message
+            });
+            result.actions.push({
+                op: 'error',
+                tool: entry.adapter.tool,
+                subtype: entry.adapter.subtype,
+                entry: entry.entryName,
+                sourcePath: entry.sourcePath,
+                status: 'error',
+                reason: error.message,
             });
 
             if (!options.quiet) {
@@ -415,6 +509,9 @@ export async function handleAddAll(
     adapterRegistry: AdapterRegistry,
     options: AddAllOptions
 ): Promise<AddAllResult> {
+    if (options.interactive) {
+        assertInteractive('add-all --interactive', ['ais add-all --dry-run --json', 'ais add-all --json']);
+    }
     // Discover entries
     if (!options.quiet) {
         console.log(chalk.gray('Discovering entries from repository...'));
@@ -430,7 +527,7 @@ export async function handleAddAll(
         if (!options.quiet) {
             console.log(chalk.yellow('No entries found in repository.'));
         }
-        return { installed: 0, skipped: 0, errors: [] };
+        return { installed: 0, skipped: 0, conflicts: [], errors: [], actions: [] };
     }
 
     // Group by adapter for summary
@@ -448,7 +545,7 @@ export async function handleAddAll(
     }
 
     // Dry run header
-    if (options.dryRun) {
+    if (options.dryRun && !options.quiet) {
         console.log(chalk.bold('[DRY RUN] Would install:\n'));
     } else if (!options.quiet) {
         console.log(chalk.gray('Installing entries:\n'));
@@ -458,7 +555,7 @@ export async function handleAddAll(
     const result = await installDiscoveredEntries(projectPath, entries, repo, options);
 
     // Dry run footer
-    if (options.dryRun) {
+    if (options.dryRun && !options.quiet) {
         console.log(chalk.gray(`\nTotal: ${result.installed} entries would be installed`));
         console.log(chalk.gray('Run without --dry-run to perform installation'));
     }

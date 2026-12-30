@@ -2,11 +2,10 @@
 import { Command, Help } from 'commander';
 import chalk from 'chalk';
 import path from 'path';
-import os from 'os';
 import fs from 'fs-extra';
-import { getConfig, setConfig, getConfigDir, getReposBaseDir, getCurrentRepo, getUserConfigPath, getUserProjectConfig, RepoConfig } from './config.js';
+import { getConfig, setConfig, getConfigDir, getReposBaseDir, getUserConfigPath, getUserProjectConfig, RepoConfig } from './config.js';
 import { cloneOrUpdateRepo, getRemoteUrl, runGitCommand } from './git.js';
-import { addIgnoreEntry, isLocalPath, resolveLocalPath } from './utils.js';
+import { isLocalPath, resolveLocalPath } from './utils.js';
 import { getCombinedProjectConfig, getConfigSource, getRepoSourceConfig, getSourceDir, ProjectConfig } from './project-config.js';
 import { checkAndPromptCompletion, forceInstallCompletion } from './completion.js';
 import { getCompletionScript, resolveCompletionAdapter } from './completion/scripts.js';
@@ -15,16 +14,26 @@ import { SyncAdapter } from './adapters/types.js';
 import { registerToolGroup } from './cli/tool-group.js';
 import { registerBroadcastGroups } from './cli/broadcast.js';
 import { cliNameForTool, resolveToolByCliName } from './adapters/cli-groups.js';
-import {
-  getTargetRepo,
-  resolveCommandAliasFromConfig
-} from './commands/helpers.js';
-import { handleImport } from './commands/handlers.js';
-import { installEntriesForAdapter, installEntriesForTool, installAllUserEntries } from './commands/install.js';
+import { getTargetRepo } from './commands/helpers.js';
+import { handleImport, previewImport } from './commands/handlers.js';
+import { installEntriesForTool, installAllUserEntries } from './commands/install.js';
 import { discoverAllEntries, handleAddAll } from './commands/add-all.js';
 import { parseSourceDirParams } from './cli/source-dir-parser.js';
 import { parseCsvOption } from './cli/csv-option.js';
-import { setRepoSourceDir, clearRepoSourceDir, showRepoConfig, listRepos, removeRepoConfig, pruneRepoConfigs, setProfile, removeProfile, listProfiles, handleUserConfigShow, handleUserConfigSet, handleUserConfigReset } from './commands/config.js';
+import {
+  setRepoSourceDir,
+  clearRepoSourceDir,
+  showRepoConfig,
+  listRepos,
+  removeRepoConfig,
+  pruneRepoConfigs,
+  setProfile,
+  removeProfile,
+  listProfiles,
+  handleUserConfigShow,
+  handleUserConfigSet,
+  handleUserConfigReset
+} from './commands/config.js';
 import { getFormattedVersion, getVersionInfo } from './commands/version.js';
 import { checkRepositories, updateRepositories, initRulesRepository } from './commands/lifecycle.js';
 import { runDoctor } from './commands/doctor.js';
@@ -32,21 +41,37 @@ import { buildEnvironmentInfo } from './commands/environment.js';
 import { resolveStatusRepository } from './commands/status.js';
 import { buildSupportedSections, inspectConfigCompatibility } from './commands/config-compatibility.js';
 import { groupSearchEntries } from './commands/search.js';
+import { CliError, ExitCode } from './cli/errors.js';
+import { configureRuntime, initRuntimeFromArgv, isJsonMode } from './cli/runtime.js';
+import { emitCommandError, emitJson, runWithStderrLogs } from './cli/output.js';
+import { buildCliSchema, buildConfigSchema, ConfigSchemaKind } from './cli/schema.js';
+import { installBundledSkill, readBundledSkill } from './cli/skill.js';
+
+initRuntimeFromArgv(process.argv);
 
 const versionInfo = await getVersionInfo();
 
-// Intercept version flags to show detailed version info before Commander processes them
-if (process.argv.includes('-v') || process.argv.includes('--version')) {
-  const output = await getFormattedVersion();
-  console.log(output);
-  process.exit(0);
+// Only intercept top-level -v / --version (argv[2]) so subcommands like
+// `ais git commit -v` or `ais git log --version` pass through to git cleanly.
+if (process.argv.length >= 3 && (process.argv[2] === '-v' || process.argv[2] === '--version')) {
+  if (process.argv.includes('--json')) {
+    emitJson({
+      ok: true,
+      command: 'version',
+      exitCode: ExitCode.SUCCESS,
+      version: versionInfo.projectVersion,
+      linkanyVersion: versionInfo.linkanyVersion,
+      errors: [],
+    });
+  } else {
+    const output = await getFormattedVersion();
+    console.log(output);
+  }
+  process.exit(ExitCode.SUCCESS);
 }
 
 const program = new Command();
 
-/**
- * Collector function for commander to accumulate multiple option values
- */
 function collect(value: string, previous: string[]): string[] {
   return previous ? previous.concat([value]) : [value];
 }
@@ -67,23 +92,8 @@ function getAdapterEntryCount(config: ProjectConfig, adapter: SyncAdapter): numb
   return Object.keys(section).length;
 }
 
-/** Temporarily swallow console output — used around handlers that print unconditionally, for --json. */
-async function withSilencedConsole<T>(fn: () => Promise<T>): Promise<T> {
-  const original = { log: console.log, error: console.error, warn: console.warn };
-  console.log = () => {};
-  console.error = () => {};
-  console.warn = () => {};
-  try {
-    return await fn();
-  } finally {
-    console.log = original.log;
-    console.error = original.error;
-    console.warn = original.warn;
-  }
-}
-
 function collectToolCounts(config: ProjectConfig): { perTool: Record<string, number>; total: number } {
-  const perTool: Record<string, number> = {};
+  const raw: Record<string, number> = {};
   let total = 0;
 
   for (const adapter of adapterRegistry.all()) {
@@ -91,8 +101,13 @@ function collectToolCounts(config: ProjectConfig): { perTool: Record<string, num
     if (count === 0) {
       continue;
     }
-    perTool[adapter.tool] = (perTool[adapter.tool] || 0) + count;
+    raw[adapter.tool] = (raw[adapter.tool] || 0) + count;
     total += count;
+  }
+
+  const perTool: Record<string, number> = {};
+  for (const key of Object.keys(raw).sort((a, b) => a.localeCompare(b))) {
+    perTool[key] = raw[key];
   }
 
   return { perTool, total };
@@ -121,35 +136,103 @@ function formatCheckStatus(status: string): string {
   }
 }
 
+const sortedToolCliNames = Array.from(
+  new Set(adapterRegistry.all().map(a => cliNameForTool(a.tool)))
+).sort((a, b) => a.localeCompare(b));
+
 program
+  .enablePositionalOptions()
   .name('ais')
   .description('AI Rules Sync - Sync agent rules from git repository')
   .version(versionInfo.projectVersion, '-v, --version', 'Display version information')
-  .option('-t, --target <repoName>', 'Specify target rule repository (name or URL)');
+  .option('-t, --target <repoName>', 'Specify target rule repository (name or URL)')
+  .option('--no-input', 'Disable interactive prompts and fail fast if input is required')
+  .option('--non-interactive', 'Alias for --no-input')
+  .option('-y, --yes', 'Automatically answer yes to non-destructive prompts')
+  .option('--json', 'Output machine-readable JSON to stdout (implies --no-input)')
+  .hook('preAction', (thisCommand, actionCommand) => {
+    const globalOpts = thisCommand.opts();
+    const localOpts = actionCommand.opts();
+    configureRuntime({
+      json: Boolean(globalOpts.json || localOpts.json || isJsonMode()),
+      noInput: Boolean(globalOpts.input === false || globalOpts.nonInteractive),
+      yes: Boolean(globalOpts.yes),
+    });
+  });
 
 // ============ Use command ============
 program
   .command('use')
   .description('Configure rules repository (URL or local path)')
   .argument('[urlOrName]', 'Git repository URL, local path, or configured repo name')
-  .action(async (urlOrName) => {
+  .option('--dry-run', 'Preview changes without modifying config or cloning')
+  .option('--json', 'Output result as JSON')
+  .action(async (urlOrName: string | undefined, cmdOptions: { dryRun?: boolean; json?: boolean }) => {
+    const useJson = Boolean(cmdOptions.json || program.opts().json || isJsonMode());
+    const dryRun = Boolean(cmdOptions.dryRun);
     try {
       const config = await getConfig();
 
       if (!urlOrName) {
-        if (config.currentRepo) {
-          console.log(chalk.blue(`Current repository: ${config.currentRepo} (${config.repos[config.currentRepo].url})`));
+        if (config.currentRepo && config.repos[config.currentRepo]) {
+          const current = config.repos[config.currentRepo];
+          if (useJson) {
+            emitJson({
+              ok: true,
+              command: 'use',
+              dryRun,
+              changed: false,
+              exitCode: ExitCode.SUCCESS,
+              currentRepo: current.name,
+              repository: current,
+              errors: [],
+            });
+          } else {
+            console.log(chalk.blue(`Current repository: ${config.currentRepo} (${current.url})`));
+          }
           return;
-        } else {
-          console.error(chalk.red('Error: Please provide a git repository URL or name.'));
-          process.exit(1);
         }
+        throw new CliError('Please provide a git repository URL, local path, or configured repository name.', {
+          code: 'INVALID_USAGE',
+          exitCode: ExitCode.INVALID_USAGE,
+          hint: 'Pass a git URL, local directory, or configured repo name.',
+          next: ['ais use <git-url-or-path>', 'ais list --json'],
+        });
       }
 
       if (config.repos && config.repos[urlOrName]) {
-        await setConfig({ currentRepo: urlOrName });
-        console.log(chalk.green(`Switched to repository: ${urlOrName}`));
-        await cloneOrUpdateRepo(config.repos[urlOrName]);
+        const targetRepo = config.repos[urlOrName];
+        const changed = config.currentRepo !== urlOrName;
+        if (!dryRun) {
+          if (changed) {
+            await setConfig({ currentRepo: urlOrName });
+          }
+          if (useJson) await runWithStderrLogs(() => cloneOrUpdateRepo(targetRepo));
+          else await cloneOrUpdateRepo(targetRepo);
+        }
+        if (useJson) {
+          emitJson({
+            ok: true,
+            command: 'use',
+            dryRun,
+            changed,
+            exitCode: ExitCode.SUCCESS,
+            currentRepo: urlOrName,
+            repository: targetRepo,
+            actions: [{
+              op: 'write-config',
+              entry: urlOrName,
+              targetPath: targetRepo.path,
+              status: changed ? (dryRun ? 'will-do' : 'done') : 'noop',
+              ...(changed ? {} : { reason: 'already-current' }),
+            }],
+            errors: [],
+          });
+        } else {
+          console.log(chalk.green(dryRun
+            ? `[DRY RUN] Would switch to repository: ${urlOrName}`
+            : `Switched to repository: ${urlOrName}`));
+        }
         return;
       }
 
@@ -160,30 +243,58 @@ program
         let name = path.basename(url, '.git');
         if (!name) name = 'default';
 
-        if (config.repos && config.repos[name] && config.repos[name].url !== url) {
+        const existing = config.repos?.[name];
+        const alreadySame = existing && existing.url === url && config.currentRepo === name;
+
+        if (!useJson && existing && existing.url !== url) {
           console.log(chalk.yellow(`Warning: Repository with name "${name}" already exists. Overwriting...`));
         }
 
         const repoDir = path.join(getReposBaseDir(), name);
         const newRepo: RepoConfig = { name, url, path: repoDir };
-        const newRepos = { ...(config.repos || {}), [name]: newRepo };
 
-        await setConfig({ currentRepo: name, repos: newRepos });
-        console.log(chalk.green(`Configured repository: ${name} (${url})`));
-        await cloneOrUpdateRepo(newRepo);
-        console.log(chalk.green('Repository ready.'));
+        if (!dryRun) {
+          const newRepos = { ...(config.repos || {}), [name]: newRepo };
+          await setConfig({ currentRepo: name, repos: newRepos });
+          if (useJson) await runWithStderrLogs(() => cloneOrUpdateRepo(newRepo));
+          else await cloneOrUpdateRepo(newRepo);
+        }
+
+        if (useJson) {
+          emitJson({
+            ok: true,
+            command: 'use',
+            dryRun,
+            changed: !alreadySame,
+            exitCode: ExitCode.SUCCESS,
+            currentRepo: name,
+            repository: newRepo,
+            actions: [
+              { op: 'write-config', entry: name, status: alreadySame ? 'noop' : (dryRun ? 'will-do' : 'done') },
+              { op: 'clone', entry: name, sourcePath: url, targetPath: repoDir, status: dryRun ? 'will-do' : 'done' },
+            ],
+            errors: [],
+          });
+        } else if (dryRun) {
+          console.log(chalk.green(`[DRY RUN] Would configure repository: ${name} (${url}) -> ${repoDir}`));
+        } else {
+          console.log(chalk.green(`Configured repository: ${name} (${url})`));
+          console.log(chalk.green('Repository ready.'));
+        }
       } else if (isLocalPath(urlOrName)) {
         const resolvedPath = await resolveLocalPath(urlOrName, process.cwd());
         if (!resolvedPath) {
-          console.error(chalk.red(`Error: Path "${urlOrName}" does not exist or is not a directory.`));
-          process.exit(1);
+          throw new CliError(`Path "${urlOrName}" does not exist or is not a directory.`, {
+            code: 'INVALID_USAGE',
+            exitCode: ExitCode.INVALID_USAGE,
+            path: urlOrName,
+          });
         }
         const remoteUrl = await getRemoteUrl(resolvedPath);
         const isGit = await fs.pathExists(path.join(resolvedPath, '.git'));
 
         if (isGit && remoteUrl) {
-          // Git repo with remote: symlink to repos/ and use remote URL for portable config
-          let name = path.basename(resolvedPath) || 'local-repo';
+          const name = path.basename(resolvedPath) || 'local-repo';
           const symlinkPath = path.join(getReposBaseDir(), name);
 
           if (await fs.pathExists(symlinkPath)) {
@@ -192,57 +303,132 @@ program
               const target = await fs.realpath(symlinkPath);
               if (path.resolve(target) === path.resolve(resolvedPath)) {
                 const existingRepo = config.repos?.[name] ?? { name, url: remoteUrl, path: symlinkPath };
-                const newRepos = { ...(config.repos || {}), [name]: existingRepo };
-                await setConfig({ currentRepo: name, repos: newRepos });
-                console.log(chalk.green(`Switched to repository: ${name} (${resolvedPath})`));
-                await cloneOrUpdateRepo(existingRepo);
+                const changed = config.currentRepo !== name || !config.repos?.[name];
+                if (!dryRun) {
+                  const newRepos = { ...(config.repos || {}), [name]: existingRepo };
+                  await setConfig({ currentRepo: name, repos: newRepos });
+                  if (useJson) await runWithStderrLogs(() => cloneOrUpdateRepo(existingRepo));
+                  else await cloneOrUpdateRepo(existingRepo);
+                }
+                if (useJson) {
+                  emitJson({
+                    ok: true,
+                    command: 'use',
+                    dryRun,
+                    changed,
+                    exitCode: ExitCode.SUCCESS,
+                    currentRepo: name,
+                    repository: existingRepo,
+                    actions: [{ op: 'write-config', entry: name, targetPath: symlinkPath, status: changed ? (dryRun ? 'will-do' : 'done') : 'noop' }],
+                    errors: [],
+                  });
+                } else {
+                  console.log(chalk.green(dryRun
+                    ? `[DRY RUN] Would switch to repository: ${name} (${resolvedPath})`
+                    : `Switched to repository: ${name} (${resolvedPath})`));
+                }
                 return;
               }
             }
-            console.error(chalk.red(`Error: Repository "${name}" already exists at ${symlinkPath}.`));
-            console.error(chalk.yellow(`  Use "ais use ${name}" to switch, or remove it first.`));
-            process.exit(1);
+            throw new CliError(`Repository "${name}" already exists at ${symlinkPath}.`, {
+              code: 'TARGET_CONFLICT',
+              exitCode: ExitCode.CONFLICT,
+              path: symlinkPath,
+              hint: `Use "ais use ${name}" to switch, or remove it first with "ais config repo remove ${name}".`,
+              next: [`ais use ${name}`, `ais config repo remove ${name}`],
+            });
           }
 
           for (const repo of Object.values(config.repos || {})) {
             if (repo.url === remoteUrl) {
-              console.error(chalk.red(`Error: Repository with remote "${remoteUrl}" is already configured.`));
-              console.error(chalk.yellow(`  Use "ais use <name>" to switch.`));
-              process.exit(1);
+              throw new CliError(`Repository with remote "${remoteUrl}" is already configured as "${repo.name}".`, {
+                code: 'TARGET_CONFLICT',
+                exitCode: ExitCode.CONFLICT,
+                hint: `Use "ais use ${repo.name}" to switch.`,
+                next: [`ais use ${repo.name}`],
+              });
             }
           }
 
-          await fs.ensureDir(getReposBaseDir());
-          await fs.symlink(resolvedPath, symlinkPath);
           const newRepo: RepoConfig = { name, url: remoteUrl, path: symlinkPath };
-          const newRepos = { ...(config.repos || {}), [name]: newRepo };
-          await setConfig({ currentRepo: name, repos: newRepos });
-          console.log(chalk.green(`Configured repository: ${name} (${remoteUrl})`));
-          console.log(chalk.gray(`  Symlinked: ${symlinkPath} -> ${resolvedPath}`));
-          await cloneOrUpdateRepo(newRepo);
-          console.log(chalk.green('Repository ready.'));
+          if (!dryRun) {
+            await fs.ensureDir(getReposBaseDir());
+            await fs.symlink(resolvedPath, symlinkPath);
+            const newRepos = { ...(config.repos || {}), [name]: newRepo };
+            await setConfig({ currentRepo: name, repos: newRepos });
+            if (useJson) await runWithStderrLogs(() => cloneOrUpdateRepo(newRepo));
+            else await cloneOrUpdateRepo(newRepo);
+          }
+
+          if (useJson) {
+            emitJson({
+              ok: true,
+              command: 'use',
+              dryRun,
+              changed: true,
+              exitCode: ExitCode.SUCCESS,
+              currentRepo: name,
+              repository: newRepo,
+              actions: [
+                { op: 'link', entry: name, sourcePath: resolvedPath, targetPath: symlinkPath, status: dryRun ? 'will-do' : 'done' },
+                { op: 'write-config', entry: name, status: dryRun ? 'will-do' : 'done' },
+              ],
+              errors: [],
+            });
+          } else if (dryRun) {
+            console.log(chalk.green(`[DRY RUN] Would configure repository: ${name} (${remoteUrl}) -> ${symlinkPath}`));
+          } else {
+            console.log(chalk.green(`Configured repository: ${name} (${remoteUrl})`));
+            console.log(chalk.gray(`  Symlinked: ${symlinkPath} -> ${resolvedPath}`));
+            console.log(chalk.green('Repository ready.'));
+          }
         } else {
-          // Non-git or no remote: use path directly (legacy behavior)
           let name = path.basename(resolvedPath) || 'local-repo';
+          const existingSame = config.repos && config.repos[name] && config.repos[name].path === resolvedPath;
           if (config.repos && config.repos[name] && config.repos[name].path !== resolvedPath) {
             name = `${name}-${Date.now()}`;
           }
           const url = remoteUrl || resolvedPath;
           const newRepo: RepoConfig = { name, url, path: resolvedPath };
-          const newRepos = { ...(config.repos || {}), [name]: newRepo };
-          await setConfig({ currentRepo: name, repos: newRepos });
-          console.log(chalk.green(`Configured local repository: ${name} (${resolvedPath})`));
-          await cloneOrUpdateRepo(newRepo);
-          console.log(chalk.green('Repository ready.'));
+          const changed = !(existingSame && config.currentRepo === name);
+
+          if (!dryRun) {
+            const newRepos = { ...(config.repos || {}), [name]: newRepo };
+            await setConfig({ currentRepo: name, repos: newRepos });
+            if (useJson) await runWithStderrLogs(() => cloneOrUpdateRepo(newRepo));
+            else await cloneOrUpdateRepo(newRepo);
+          }
+
+          if (useJson) {
+            emitJson({
+              ok: true,
+              command: 'use',
+              dryRun,
+              changed,
+              exitCode: ExitCode.SUCCESS,
+              currentRepo: name,
+              repository: newRepo,
+              actions: [{ op: 'write-config', entry: name, targetPath: resolvedPath, status: changed ? (dryRun ? 'will-do' : 'done') : 'noop' }],
+              errors: [],
+            });
+          } else if (dryRun) {
+            console.log(chalk.green(`[DRY RUN] Would configure local repository: ${name} (${resolvedPath})`));
+          } else {
+            console.log(chalk.green(`Configured local repository: ${name} (${resolvedPath})`));
+            console.log(chalk.green('Repository ready.'));
+          }
         }
       } else {
-        console.error(chalk.red(`Error: Repository "${urlOrName}" not found in configuration.`));
-        console.log(chalk.yellow(`Use "ais use <url>" or "ais use <local-path>" to add a repository.`));
-        process.exit(1);
+        throw new CliError(`Repository "${urlOrName}" not found in configuration.`, {
+          code: 'REPO_NOT_FOUND',
+          exitCode: ExitCode.INVALID_USAGE,
+          hint: 'Use "ais use <url>" or "ais use <local-path>" to add a repository.',
+          next: ['ais list --json', 'ais use <git-url-or-path>'],
+        });
       }
     } catch (error: any) {
-      console.error(chalk.red('Error configuring repository:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('use', error, { json: useJson });
+      process.exit(code);
     }
   });
 
@@ -250,52 +436,64 @@ program
 program
   .command('list')
   .alias('ls')
-  .description('List all cursor rules git repositories')
+  .description('List all configured rules git repositories')
   .option('--json', 'Output repositories as JSON')
   .action(async (cmdOptions: { json?: boolean }) => {
-    const config = await getConfig();
-    const repos = config.repos || {};
-    const names = Object.keys(repos);
+    const useJson = Boolean(cmdOptions.json || program.opts().json || isJsonMode());
+    try {
+      const config = await getConfig();
+      const repos = config.repos || {};
+      const names = Object.keys(repos).sort((a, b) => a.localeCompare(b));
 
-    if (cmdOptions.json) {
-      const repositories = names.map(name => ({
-        name,
-        url: repos[name].url,
-        path: repos[name].path,
-        isCurrent: name === config.currentRepo
-      }));
-      console.log(JSON.stringify({
-        currentRepo: config.currentRepo || null,
-        repositories
-      }, null, 2));
-      return;
-    }
-
-    if (names.length === 0) {
-      console.log(chalk.yellow('No repositories configured. Use "ais use [url]" to configure.'));
-      return;
-    }
-
-    console.log(chalk.bold('Configured repositories:'));
-    for (const name of names) {
-      const repo = repos[name];
-      const isCurrent = name === config.currentRepo;
-      const prefix = isCurrent ? chalk.green('* ') : '  ';
-      const isLocal = !repo.url.includes('://') && !repo.url.includes('git@');
-      const repoLabel = isLocal ? repo.path : repo.url;
-      console.log(`${prefix}${chalk.cyan(name)} ${chalk.gray(`(${repoLabel})`)}`);
-      if (isCurrent && !isLocal) {
-        console.log(`    Local path: ${repo.path}`);
+      if (useJson) {
+        const repositories = names.map(name => ({
+          name,
+          url: repos[name].url,
+          path: repos[name].path,
+          isCurrent: name === config.currentRepo
+        }));
+        emitJson({
+          ok: true,
+          command: 'list',
+          exitCode: ExitCode.SUCCESS,
+          currentRepo: config.currentRepo || null,
+          repositories,
+          errors: [],
+        });
+        return;
       }
+
+      if (names.length === 0) {
+        console.log(chalk.yellow('No repositories configured. Use "ais use [url]" to configure.'));
+        return;
+      }
+
+      console.log(chalk.bold('Configured repositories:'));
+      for (const name of names) {
+        const repo = repos[name];
+        const isCurrent = name === config.currentRepo;
+        const prefix = isCurrent ? chalk.green('* ') : '  ';
+        const isLocal = !repo.url.includes('://') && !repo.url.includes('git@');
+        const repoLabel = isLocal ? repo.path : repo.url;
+        console.log(`${prefix}${chalk.cyan(name)} ${chalk.gray(`(${repoLabel})`)}`);
+        if (isCurrent && !isLocal) {
+          console.log(`    Local path: ${repo.path}`);
+        }
+      }
+    } catch (error: any) {
+      const code = emitCommandError('list', error, { json: useJson });
+      process.exit(code);
     }
   });
 
 program
   .command('status')
   .description('Show repository and configuration status')
-  .option('-u, --user', 'Include user config status')
+  .option('-g, --global', 'Include user config status')
+  .option('-u, --user', 'Alias for --global')
   .option('--json', 'Output status as JSON')
-  .action(async (cmdOptions: { user?: boolean; json?: boolean }) => {
+  .action(async (cmdOptions: { global?: boolean; user?: boolean; json?: boolean }) => {
+    const useJson = Boolean(cmdOptions.json || program.opts().json || isJsonMode());
     try {
       const globalConfig = await getConfig();
       const selectedRepo = resolveStatusRepository(globalConfig.repos, globalConfig.currentRepo, program.opts().target);
@@ -317,7 +515,7 @@ program
             compatibility: ReturnType<typeof inspectConfigCompatibility>;
           }
         | undefined;
-      if (cmdOptions.user) {
+      if (cmdOptions.global || cmdOptions.user) {
         const userConfigPath = await getUserConfigPath();
         const userConfigExists = await fs.pathExists(userConfigPath);
         const userConfig = await getUserProjectConfig();
@@ -332,6 +530,9 @@ program
       }
 
       const statusPayload = {
+        ok: true,
+        command: 'status',
+        exitCode: ExitCode.SUCCESS,
         repository: selectedRepo
           ? {
               name: selectedRepo.name,
@@ -348,11 +549,12 @@ program
           perTool: projectCounts.perTool,
           compatibility: projectCompatibility
         },
-        user: userStatus
+        user: userStatus,
+        errors: [],
       };
 
-      if (cmdOptions.json) {
-        console.log(JSON.stringify(statusPayload, null, 2));
+      if (useJson) {
+        emitJson(statusPayload);
         return;
       }
 
@@ -390,8 +592,8 @@ program
         }
       }
     } catch (error: any) {
-      console.error(chalk.red('Error getting status:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('status', error, { json: useJson });
+      process.exit(code);
     }
   });
 
@@ -400,6 +602,7 @@ program
   .description('Show AIS runtime, config, and repository diagnostics')
   .option('--json', 'Output diagnostics as JSON')
   .action(async (cmdOptions: { json?: boolean }) => {
+    const useJson = Boolean(cmdOptions.json || program.opts().json || isJsonMode());
     try {
       const config = await getConfig();
       const info = await buildEnvironmentInfo({
@@ -409,8 +612,8 @@ program
         userConfigPath: await getUserConfigPath(),
         currentRepo: config.currentRepo ? config.repos[config.currentRepo] : undefined,
       });
-      if (cmdOptions.json) {
-        console.log(JSON.stringify(info, null, 2));
+      if (useJson) {
+        emitJson({ ok: true, command: 'env', exitCode: ExitCode.SUCCESS, ...info, errors: [] });
       } else {
         console.log(chalk.bold('AIS environment:'));
         for (const [key, value] of Object.entries(info)) {
@@ -418,8 +621,8 @@ program
         }
       }
     } catch (error: any) {
-      console.error(chalk.red('Error reading AIS environment:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('env', error, { json: useJson });
+      process.exit(code);
     }
   });
 
@@ -433,9 +636,13 @@ program
   .option('--by-adapter', 'Expand one row per compatible adapter')
   .option('--json', 'Output search results as JSON')
   .action(async (query: string | undefined, cmdOptions: { tools?: string; adapters?: string; configured?: boolean; unconfigured?: boolean; byAdapter?: boolean; json?: boolean }) => {
+    const useJson = Boolean(cmdOptions.json || program.opts().json || isJsonMode());
     try {
       if (cmdOptions.configured && cmdOptions.unconfigured) {
-        throw new Error('Cannot use both --configured and --unconfigured together.');
+        throw new CliError('Cannot use both --configured and --unconfigured together.', {
+          code: 'INVALID_USAGE',
+          exitCode: ExitCode.INVALID_USAGE,
+        });
       }
 
       const opts = program.opts();
@@ -483,8 +690,11 @@ program
       const assets = groupSearchEntries(serialized);
       const outputEntries = cmdOptions.byAdapter ? serialized : assets;
 
-      if (cmdOptions.json) {
-        console.log(JSON.stringify({
+      if (useJson) {
+        emitJson({
+          ok: true,
+          command: 'search',
+          exitCode: ExitCode.SUCCESS,
           repository: {
             name: repo.name,
             url: repo.url
@@ -492,8 +702,9 @@ program
           query: query || null,
           view: cmdOptions.byAdapter ? 'adapter' : 'asset',
           total: outputEntries.length,
-          entries: outputEntries
-        }, null, 2));
+          entries: outputEntries,
+          errors: [],
+        });
         return;
       }
 
@@ -506,7 +717,7 @@ program
         console.log(chalk.bold(`Found ${assets.length} assets:`));
         for (const asset of assets) {
           const configured = asset.configuredTools.length > 0 ? `; configured: ${asset.configuredTools.join(', ')}` : '';
-          console.log(`  - ${asset.entryName} ${chalk.gray(`[${asset.subtype}; tools: ${asset.compatibleTools.join(', ')}${configured}]`)}`);
+          console.log(`  - ${asset.entryName} ${chalk.gray(`[${asset.subtype}; tools: ${asset.compatibleTools.join(', ')}${configured}]` )}`);
         }
         return;
       }
@@ -523,29 +734,31 @@ program
         for (const item of items) console.log(`  - ${item.entryName}${item.configured ? chalk.gray(' [configured]') : ''}`);
       }
     } catch (error: any) {
-      console.error(chalk.red('Error searching entries:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('search', error, { json: useJson });
+      process.exit(code);
     }
   });
 
 program
   .command('check')
   .description('Check for repository updates used by current config')
-  .option('-u, --user', 'Check repositories from user config')
+  .option('-g, --global', 'Check repositories from user config')
+  .option('-u, --user', 'Alias for --global')
   .option('--no-fetch', 'Skip git fetch before checking')
   .option('--json', 'Output results as JSON')
-  .action(async (cmdOptions: { user?: boolean; fetch?: boolean; json?: boolean }) => {
+  .action(async (cmdOptions: { global?: boolean; user?: boolean; fetch?: boolean; json?: boolean }) => {
+    const useJson = Boolean(cmdOptions.json || program.opts().json || isJsonMode());
     try {
       const opts = program.opts();
       const result = await checkRepositories({
         projectPath: process.cwd(),
-        user: cmdOptions.user,
+        user: Boolean(cmdOptions.global || cmdOptions.user),
         fetch: cmdOptions.fetch,
         target: opts.target
       });
 
-      if (cmdOptions.json) {
-        console.log(JSON.stringify(result, null, 2));
+      if (useJson) {
+        emitJson({ ok: true, command: 'check', exitCode: ExitCode.SUCCESS, ...result, errors: [] });
         return;
       }
 
@@ -574,31 +787,63 @@ program
         console.log(chalk.green('\nAll repositories are up-to-date.'));
       }
     } catch (error: any) {
-      console.error(chalk.red('Error checking repositories:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('check', error, { json: useJson });
+      process.exit(code);
     }
   });
 
 program
   .command('doctor')
   .description('Verify configured entries have healthy symlinks (read-only)')
-  .option('-u, --user', 'Also check user config entries')
+  .option('-g, --global', 'Also check user config entries')
+  .option('-u, --user', 'Alias for --global')
   .option('--remote', 'Also fetch and verify referenced repositories are recoverable')
   .option('--no-fetch', 'Do not fetch when using --remote')
   .option('--json', 'Output results as JSON')
-  .action(async (cmdOptions: { user?: boolean; remote?: boolean; fetch?: boolean; json?: boolean }) => {
+  .action(async (cmdOptions: { global?: boolean; user?: boolean; remote?: boolean; fetch?: boolean; json?: boolean }) => {
+    const useJson = Boolean(cmdOptions.json || program.opts().json || isJsonMode());
     try {
       const globalConfig = await getConfig();
-      const result = await runDoctor(adapterRegistry.all(), process.cwd(), globalConfig.repos || {}, { user: cmdOptions.user });
+      const includeUser = Boolean(cmdOptions.global || cmdOptions.user);
+      const result = await runDoctor(adapterRegistry.all(), process.cwd(), globalConfig.repos || {}, { user: includeUser });
       const remote = cmdOptions.remote ? await checkRepositories({
         projectPath: process.cwd(),
-        user: cmdOptions.user,
+        user: includeUser,
         fetch: cmdOptions.fetch,
         target: program.opts().target,
       }) : undefined;
 
-      if (cmdOptions.json) {
-        console.log(JSON.stringify({ ...result, ...(remote ? { repositories: remote } : {}) }, null, 2));
+      const remoteProblems = remote?.entries.filter(entry => !['up-to-date', 'update-available'].includes(entry.status)) ?? [];
+      const exitCode = result.counts.conflict > 0
+        ? ExitCode.CONFLICT
+        : (result.counts.missing > 0 || result.counts.stale > 0 || remoteProblems.length > 0)
+          ? ExitCode.GENERAL_ERROR
+          : ExitCode.SUCCESS;
+
+      const errors = [
+        ...result.entries
+          .filter(e => e.status !== 'ok')
+          .map(e => ({
+            code: e.status === 'conflict' ? 'TARGET_CONFLICT' : 'DOCTOR_FAILED',
+            message: `${e.tool}/${e.subtype} ${e.alias} (${e.scope}) is ${e.status}`,
+            path: e.targetPath,
+            entry: e.alias,
+          })),
+        ...remoteProblems.map(r => ({
+          code: 'GIT_ERROR',
+          message: `Repository ${r.repoName || r.repoUrl}: ${r.status}${r.message ? ' - ' + r.message : ''}`,
+        })),
+      ];
+
+      if (useJson) {
+        emitJson({
+          ok: exitCode === ExitCode.SUCCESS,
+          command: 'doctor',
+          exitCode,
+          ...result,
+          ...(remote ? { repositories: remote } : {}),
+          errors,
+        });
       } else if (result.entries.length === 0) {
         console.log(chalk.yellow('No configured entries found.'));
       } else {
@@ -621,41 +866,54 @@ program
         }
       }
 
-      if (remote && !cmdOptions.json) {
+      if (remote && !useJson) {
         console.log(chalk.bold('\nRepository recoverability:'));
         for (const entry of remote.entries) {
           console.log(`  - ${entry.repoName || entry.repoUrl}: ${formatCheckStatus(entry.status)}${entry.message ? ` - ${entry.message}` : ''}`);
         }
       }
 
-      const remoteProblems = remote?.entries.filter(entry => !['up-to-date', 'update-available'].includes(entry.status)) ?? [];
-      if (result.counts.missing > 0 || result.counts.conflict > 0 || result.counts.stale > 0 || remoteProblems.length > 0) {
-        process.exit(1);
+      if (exitCode !== ExitCode.SUCCESS) {
+        process.exit(exitCode);
       }
     } catch (error: any) {
-      console.error(chalk.red('Error running doctor:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('doctor', error, { json: useJson });
+      process.exit(code);
     }
   });
 
 program
   .command('update')
   .description('Update repositories used by current config and reinstall entries')
-  .option('-u, --user', 'Update repositories from user config')
+  .option('-g, --global', 'Update repositories from user config')
+  .option('-u, --user', 'Alias for --global')
   .option('--dry-run', 'Preview updates without pulling repositories')
   .option('--json', 'Output results as JSON')
-  .action(async (cmdOptions: { user?: boolean; dryRun?: boolean; json?: boolean }) => {
+  .action(async (cmdOptions: { global?: boolean; user?: boolean; dryRun?: boolean; json?: boolean }) => {
+    const useJson = Boolean(cmdOptions.json || program.opts().json || isJsonMode());
     try {
       const opts = program.opts();
-      const result = await updateRepositories({
+      const run = () => updateRepositories({
         projectPath: process.cwd(),
-        user: cmdOptions.user,
+        user: Boolean(cmdOptions.global || cmdOptions.user),
         dryRun: cmdOptions.dryRun,
         target: opts.target
       });
+      const result = useJson ? await runWithStderrLogs(run) : await run();
+      const exitCode = result.failed > 0 ? ExitCode.GIT_ERROR : ExitCode.SUCCESS;
 
-      if (cmdOptions.json) {
-        console.log(JSON.stringify(result, null, 2));
+      if (useJson) {
+        emitJson({
+          ok: exitCode === ExitCode.SUCCESS,
+          command: 'update',
+          changed: result.updated > 0,
+          exitCode,
+          ...result,
+          errors: result.entries
+            .filter(e => e.action === 'error')
+            .map(e => ({ code: 'GIT_ERROR', entry: e.repoName || e.repoUrl, message: e.message || 'Update failed' })),
+        });
+        if (exitCode !== ExitCode.SUCCESS) process.exit(exitCode);
         return;
       }
 
@@ -690,91 +948,147 @@ program
         console.log(`  Reinstalled entries: ${result.reinstalled ? chalk.green('yes') : chalk.yellow('no')}`);
       }
 
-      if (result.failed > 0) {
-        process.exit(1);
+      if (exitCode !== ExitCode.SUCCESS) {
+        process.exit(exitCode);
       }
     } catch (error: any) {
-      console.error(chalk.red('Error updating repositories:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('update', error, { json: useJson });
+      process.exit(code);
     }
   });
 
 program
   .command('init [name]')
-  .description('Initialize an ai-rules-sync repository template')
+  .description('Initialize an ai-rules-sync repository template (idempotent)')
   .option('-f, --force', 'Overwrite existing ai-rules-sync.json')
   .option('--no-dirs', 'Do not create default source directories')
-  .option('--only <tools...>', 'Only include specified tools (e.g. cursor copilot claude)')
+  .option('--only <tools...>', 'Only include specified tools (e.g. claude codex cursor)')
   .option('--exclude <tools...>', 'Exclude specified tools')
+  .option('--dry-run', 'Preview changes without creating files or directories')
   .option('--json', 'Output results as JSON')
-  .action(async (name: string | undefined, cmdOptions: { force?: boolean; dirs?: boolean; only?: string[]; exclude?: string[]; json?: boolean }) => {
+  .action(async (name: string | undefined, cmdOptions: { force?: boolean; dirs?: boolean; only?: string[]; exclude?: string[]; dryRun?: boolean; json?: boolean }) => {
+    const useJson = Boolean(cmdOptions.json || program.opts().json || isJsonMode());
     try {
       const result = await initRulesRepository({
         cwd: process.cwd(),
         name,
         force: cmdOptions.force,
         createDirs: cmdOptions.dirs,
+        dryRun: cmdOptions.dryRun,
         only: cmdOptions.only,
         exclude: cmdOptions.exclude
       });
 
-      if (cmdOptions.json) {
-        console.log(JSON.stringify(result, null, 2));
+      if (useJson) {
+        emitJson({
+          ok: true,
+          command: 'init',
+          exitCode: ExitCode.SUCCESS,
+          ...result,
+          errors: [],
+        });
         return;
       }
 
-      console.log(chalk.green(`Initialized repository template at ${result.projectPath}`));
+      const prefix = result.dryRun ? '[DRY RUN] ' : '';
+      if (!result.changed) {
+        console.log(chalk.gray(`${prefix}Repository template at ${result.projectPath} is already up-to-date.`));
+        return;
+      }
+      console.log(chalk.green(`${prefix}${result.dryRun ? 'Would initialize' : 'Initialized'} repository template at ${result.projectPath}`));
       console.log(chalk.gray(`Config: ${result.configPath}`));
       if (result.createdDirectories.length > 0) {
-        console.log(chalk.gray(`Created ${result.createdDirectories.length} source directories.`));
+        console.log(chalk.gray(`${result.dryRun ? 'Would create' : 'Created'} ${result.createdDirectories.length} source directories.`));
       } else {
         console.log(chalk.gray('No source directories created.'));
       }
     } catch (error: any) {
-      console.error(chalk.red('Error initializing repository template:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('init', error, { json: useJson });
+      process.exit(code);
     }
   });
 
 // ============ Install command ============
-// Explicit-only: no mode inference. Project scope installs every adapter's
-// already-configured entries (each adapter prints its own "No X Y found"
-// and moves on when it has nothing to do — see installEntriesForAdapter).
-// -g/-u (aliases of each other, matching the <tool> install convention in
-// cli/tool-group.ts) install from user.json instead, folding in what used
-// to be the separate `ais user install` command (design §6.4).
 program
   .command('install')
   .description('Install all entries from config (project scope by default)')
   .option('-g, --global', 'Install all user config entries (~/.config/ai-rules-sync/user.json)')
   .option('-u, --user', 'Alias for --global')
+  .option('--dry-run', 'Preview changes without applying')
   .option('--json', 'Output results as JSON')
-  .action(async (cmdOptions: { global?: boolean; user?: boolean; json?: boolean }) => {
+  .action(async (cmdOptions: { global?: boolean; user?: boolean; dryRun?: boolean; json?: boolean }) => {
+    const useJson = Boolean(cmdOptions.json || program.opts().json || isJsonMode());
     try {
-      const isGlobal = !!(cmdOptions.global || cmdOptions.user);
+      const isGlobal = Boolean(cmdOptions.global || cmdOptions.user);
 
       if (isGlobal) {
-        if (cmdOptions.json) {
-          await withSilencedConsole(() => installAllUserEntries(adapterRegistry.all()));
-          const counts = collectToolCounts(await getUserProjectConfig());
-          console.log(JSON.stringify({ scope: 'user', totalEntries: counts.total, perTool: counts.perTool }, null, 2));
-        } else {
-          await installAllUserEntries(adapterRegistry.all());
+        const { report } = useJson
+          ? await runWithStderrLogs(() => installAllUserEntries(adapterRegistry.all(), { dryRun: cmdOptions.dryRun }))
+          : await installAllUserEntries(adapterRegistry.all(), { dryRun: cmdOptions.dryRun });
+        const counts = collectToolCounts(await getUserProjectConfig());
+        const exitCode = report.conflicts.length > 0 ? ExitCode.CONFLICT : ExitCode.SUCCESS;
+
+        if (useJson) {
+          emitJson({
+            ok: exitCode === ExitCode.SUCCESS,
+            command: 'install',
+            scope: 'user',
+            dryRun: Boolean(cmdOptions.dryRun),
+            changed: report.linked > 0,
+            exitCode,
+            totalEntries: counts.total,
+            perTool: counts.perTool,
+            linked: report.linked,
+            noop: report.noop,
+            conflicts: report.conflicts,
+            skipped: report.skipped,
+            actions: report.actions,
+            errors: report.conflicts.map(c => ({
+              code: 'TARGET_CONFLICT',
+              message: c.error,
+              path: c.targetPath,
+              entry: c.alias,
+            })),
+          });
         }
+        if (exitCode !== ExitCode.SUCCESS) process.exit(exitCode);
         return;
       }
 
       const projectPath = process.cwd();
-      if (cmdOptions.json) {
-        await withSilencedConsole(() => installEntriesForTool(adapterRegistry.all(), projectPath));
-        const counts = collectToolCounts(await getCombinedProjectConfig(projectPath));
-        console.log(JSON.stringify({ scope: 'project', totalEntries: counts.total, perTool: counts.perTool }, null, 2));
-      } else {
-        await installEntriesForTool(adapterRegistry.all(), projectPath);
+      const report = useJson
+        ? await runWithStderrLogs(() => installEntriesForTool(adapterRegistry.all(), projectPath, { dryRun: cmdOptions.dryRun }))
+        : await installEntriesForTool(adapterRegistry.all(), projectPath, { dryRun: cmdOptions.dryRun });
+      const counts = collectToolCounts(await getCombinedProjectConfig(projectPath));
+      const exitCode = report.conflicts.length > 0 ? ExitCode.CONFLICT : ExitCode.SUCCESS;
+
+      if (useJson) {
+        emitJson({
+          ok: exitCode === ExitCode.SUCCESS,
+          command: 'install',
+          scope: 'project',
+          dryRun: Boolean(cmdOptions.dryRun),
+          changed: report.linked > 0,
+          exitCode,
+          totalEntries: counts.total,
+          perTool: counts.perTool,
+          linked: report.linked,
+          noop: report.noop,
+          conflicts: report.conflicts,
+          skipped: report.skipped,
+          actions: report.actions,
+          errors: report.conflicts.map(c => ({
+            code: 'TARGET_CONFLICT',
+            message: c.error,
+            path: c.targetPath,
+            entry: c.alias,
+          })),
+        });
       }
+      if (exitCode !== ExitCode.SUCCESS) process.exit(exitCode);
     } catch (error: any) {
-      console.error(chalk.red('Error installing entries:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('install', error, { json: useJson });
+      process.exit(code);
     }
   });
 
@@ -782,33 +1096,36 @@ program
 program
   .command('add-all')
   .description('Discover and install all configurations from rules repository')
-  .option('--tools <tools>', 'Filter by tools (comma-separated): cursor,copilot,claude,trae,opencode,codex,gemini,warp,windsurf,cline,agents-md')
-  .option('--adapters <adapters>', 'Filter by adapters (comma-separated)')
+  .option('--tools <tools>', `Filter by tools (comma-separated): ${sortedToolCliNames.join(',')}`)
+  .option('--adapters <adapters>', 'Filter by adapter names (comma-separated)')
   .option('--dry-run', 'Preview without making changes')
   .option('-f, --force', 'Overwrite existing entries')
-  .option('-i, --interactive', 'Prompt for each entry')
+  .option('-i, --interactive', 'Prompt for each entry (requires TTY)')
   .option('-l, --local', 'Add to ai-rules-sync.local.json')
   .option('--skip-existing', 'Skip entries already in config')
   .option('--quiet', 'Minimal output')
+  .option('--json', 'Output results as JSON')
   .option('-s, --source-dir <path>', 'Custom source directory in format tool.subtype=path (can be repeated)', collect)
   .action(async (options) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
       const projectPath = process.cwd();
       const opts = program.opts();
       const currentRepo = await getTargetRepo(opts);
 
-      // Parse source-dir overrides (no context, requires full tool.subtype=path format)
-      let sourceDirOverrides;
+      let sourceDirOverrides: ReturnType<typeof parseSourceDirParams> | undefined;
       if (options.sourceDir && options.sourceDir.length > 0) {
         try {
           sourceDirOverrides = parseSourceDirParams(options.sourceDir);
         } catch (error: any) {
-          console.error(chalk.red('Error parsing --source-dir:'), error.message);
-          process.exit(1);
+          throw new CliError(`Error parsing --source-dir: ${error.message}`, {
+            code: 'INVALID_USAGE',
+            exitCode: ExitCode.INVALID_USAGE,
+          });
         }
       }
 
-      const result = await handleAddAll(
+      const run = () => handleAddAll(
         projectPath,
         currentRepo,
         adapterRegistry,
@@ -821,17 +1138,43 @@ program
           interactive: options.interactive,
           isLocal: options.local,
           skipExisting: options.skipExisting,
-          quiet: options.quiet,
+          quiet: useJson ? true : options.quiet,
           sourceDirOverrides
         }
       );
 
-      // Print summary
-      if (!options.quiet) {
+      const result = useJson ? await runWithStderrLogs(run) : await run();
+      const exitCode = result.errors.length > 0
+        ? ExitCode.GENERAL_ERROR
+        : result.conflicts.length > 0
+          ? ExitCode.CONFLICT
+          : ExitCode.SUCCESS;
+
+      if (useJson) {
+        emitJson({
+          ok: exitCode === ExitCode.SUCCESS,
+          command: 'add-all',
+          dryRun: Boolean(options.dryRun),
+          changed: result.installed > 0,
+          exitCode,
+          installed: result.installed,
+          skipped: result.skipped,
+          conflicts: result.conflicts,
+          actions: result.actions,
+          errors: [
+            ...result.conflicts.map(c => ({ code: 'TARGET_CONFLICT', message: c.error, path: c.targetPath, entry: c.entry })),
+            ...result.errors.map(e => ({ code: 'RUNTIME_ERROR', message: e.error, entry: e.entry })),
+          ],
+        });
+      } else if (!options.quiet) {
         console.log(chalk.bold('\nSummary:'));
         console.log(chalk.green(`  Installed: ${result.installed}`));
         if (result.skipped > 0) {
           console.log(chalk.yellow(`  Skipped: ${result.skipped}`));
+        }
+        if (result.conflicts.length > 0) {
+          console.log(chalk.red(`  Conflicts: ${result.conflicts.length}`));
+          result.conflicts.forEach(c => console.log(chalk.red(`    - ${c.entry}: ${c.error}`)));
         }
         if (result.errors.length > 0) {
           console.log(chalk.red(`  Errors: ${result.errors.length}`));
@@ -841,12 +1184,12 @@ program
         }
       }
 
-      if (result.errors.length > 0) {
-        process.exit(1);
+      if (exitCode !== ExitCode.SUCCESS) {
+        process.exit(exitCode);
       }
     } catch (error: any) {
-      console.error(chalk.red('Error in add-all:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('add-all', error, { json: useJson });
+      process.exit(code);
     }
   });
 
@@ -859,13 +1202,14 @@ program
   .option('-f, --force', 'Overwrite if entry already exists in repository')
   .option('-p, --push', 'Push to remote repository after commit')
   .option('--dry-run', 'Preview changes without applying')
+  .option('--json', 'Output result as JSON')
   .action(async (name, options) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
       const projectPath = process.cwd();
       const opts = program.opts();
       const currentRepo = await getTargetRepo(opts);
 
-      // Try to find the entry in project directories
       const allAdapters = adapterRegistry.all();
       let foundAdapter = null;
 
@@ -878,66 +1222,213 @@ program
       }
 
       if (!foundAdapter) {
-        throw new Error(`Entry "${name}" not found in any known location. Try: ais import cursor rules ${name}`);
+        throw new CliError(`Entry "${name}" not found in any known location. Try: ais <tool> <subtype> import ${name}`, {
+          code: 'ENTRY_NOT_FOUND',
+          exitCode: ExitCode.GENERAL_ERROR,
+          next: [`ais cursor rules import ${name}`],
+        });
       }
 
-      console.log(chalk.gray(`Detected ${foundAdapter.tool} ${foundAdapter.subtype}: ${name}`));
-      await handleImport(foundAdapter, { projectPath, repo: currentRepo, isLocal: options.local || false }, name, options);
+      const ctx = { projectPath, repo: currentRepo, isLocal: options.local || false };
+
+      if (useJson && options.dryRun) {
+        const preview = await previewImport(foundAdapter, ctx, name, options);
+        if (preview.sourceIsSymlink) {
+          throw new CliError(`Entry "${name}" is already a symlink (already managed by ai-rules-sync)`, {
+            code: 'TARGET_CONFLICT',
+            exitCode: ExitCode.CONFLICT,
+            path: preview.sourcePath,
+          });
+        }
+        if (preview.destinationExists && !options.force) {
+          throw new CliError(`Entry "${name}" already exists in rules repository at ${preview.destinationPath}. Use --force to overwrite.`, {
+            code: 'IMPORT_CONFLICT',
+            exitCode: ExitCode.CONFLICT,
+            path: preview.destinationPath,
+          });
+        }
+        emitJson({
+          ok: true,
+          command: 'import',
+          dryRun: true,
+          changed: true,
+          exitCode: ExitCode.SUCCESS,
+          tool: foundAdapter.tool,
+          subtype: foundAdapter.subtype,
+          name,
+          preview,
+          actions: [
+            { op: 'commit', tool: foundAdapter.tool, subtype: foundAdapter.subtype, entry: name, sourcePath: preview.sourcePath, targetPath: preview.destinationPath, status: 'will-do' },
+          ],
+          errors: [],
+        });
+        return;
+      }
+
+      if (!useJson) {
+        console.log(chalk.gray(`Detected ${foundAdapter.tool} ${foundAdapter.subtype}: ${name}`));
+      }
+      const run = () => handleImport(foundAdapter, ctx, name, options);
+      if (useJson) await runWithStderrLogs(run);
+      else await run();
+
+      if (useJson) {
+        emitJson({
+          ok: true,
+          command: 'import',
+          dryRun: Boolean(options.dryRun),
+          changed: !options.dryRun,
+          exitCode: ExitCode.SUCCESS,
+          tool: foundAdapter.tool,
+          subtype: foundAdapter.subtype,
+          name,
+          errors: [],
+        });
+      }
     } catch (error: any) {
-      console.error(chalk.red('Error importing entry:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('import', error, { json: useJson });
+      process.exit(code);
     }
   });
 
-// ============ Tool command groups (registry-driven) ============
-// Every adapter registered in adapterRegistry gets its full ais <tool>
-// command set (subtype subgroups + install/add-all/import + hidden
-// add/remove stubs) from registerToolGroup — see src/cli/tool-group.ts.
-const allTools = Array.from(new Set(adapterRegistry.all().map(a => a.tool)));
+// ============ Self-describing schema command ============
+const schemaCmd = program
+  .command('schema [command...]')
+  .description('Output machine-readable JSON schema for CLI commands and options')
+  .option('--json', 'Output as JSON (default)')
+  .action((commandParts: string[] | undefined) => {
+    const schema = buildCliSchema(program, versionInfo.projectVersion, commandParts && commandParts.length > 0 ? commandParts : undefined);
+    if (schema.ok === false) {
+      const code = emitCommandError('schema', new CliError(String(schema.error), {
+        code: 'INVALID_USAGE',
+        exitCode: ExitCode.INVALID_USAGE,
+        hint: 'Run "ais schema" without arguments to list all commands.',
+        next: ['ais schema'],
+      }), { json: true });
+      process.exit(code);
+    }
+    emitJson(schema);
+  });
+
+schemaCmd
+  .command('config [kind]')
+  .description('Output JSON Schema (Draft 2020-12) for AIS config files: project, user, global, repo')
+  .option('--json', 'Output as JSON (default)')
+  .action((kind?: string) => {
+    const validKinds: ConfigSchemaKind[] = ['project', 'user', 'global', 'repo'];
+    if (kind && !validKinds.includes(kind as ConfigSchemaKind)) {
+      const code = emitCommandError('schema.config', new CliError(`Unknown config schema kind "${kind}". Expected one of: ${validKinds.join(', ')}.`, {
+        code: 'INVALID_USAGE',
+        exitCode: ExitCode.INVALID_USAGE,
+        next: ['ais schema config project'],
+      }), { json: true });
+      process.exit(code);
+    }
+    emitJson(buildConfigSchema(kind as ConfigSchemaKind | undefined));
+  });
+
+// ============ Agent SKILL.md command ============
+program
+  .command('skill')
+  .description('Output or install the bundled SKILL.md for AI coding agents')
+  .option('--install <dir>', 'Install SKILL.md into the specified directory (idempotent)')
+  .option('--dry-run', 'Preview installation without writing files')
+  .option('--json', 'Output result as JSON')
+  .action(async (cmdOptions: { install?: string; dryRun?: boolean; json?: boolean }) => {
+    const useJson = Boolean(cmdOptions.json || program.opts().json || isJsonMode());
+    try {
+      if (cmdOptions.install) {
+        const res = await installBundledSkill(cmdOptions.install, { dryRun: cmdOptions.dryRun });
+        if (useJson) {
+          emitJson({
+            ok: true,
+            command: 'skill',
+            exitCode: ExitCode.SUCCESS,
+            ...res,
+            actions: [{
+              op: 'write-config',
+              targetPath: res.targetPath,
+              status: res.changed ? (res.dryRun ? 'will-do' : 'done') : 'noop',
+              ...(res.changed ? {} : { reason: 'already-up-to-date' }),
+            }],
+            errors: [],
+          });
+        } else {
+          const prefix = res.dryRun ? '[DRY RUN] ' : '';
+          console.log(res.changed
+            ? chalk.green(`${prefix}${res.dryRun ? 'Would install' : 'Installed'} SKILL.md to ${res.targetPath}`)
+            : chalk.gray(`${prefix}SKILL.md at ${res.targetPath} is already up-to-date.`));
+        }
+        return;
+      }
+
+      const skill = await readBundledSkill();
+      if (useJson) {
+        emitJson({
+          ok: true,
+          command: 'skill',
+          exitCode: ExitCode.SUCCESS,
+          path: skill.path,
+          content: skill.content,
+          errors: [],
+        });
+      } else {
+        process.stdout.write(skill.content);
+      }
+    } catch (error: any) {
+      const code = emitCommandError('skill', error, { json: useJson });
+      process.exit(code);
+    }
+  });
+
+// ============ Tool command groups (registry-driven, sorted A-Z by CLI name) ============
+const allTools = Array.from(new Set(adapterRegistry.all().map(a => a.tool)))
+  .sort((a, b) => cliNameForTool(a).localeCompare(cliNameForTool(b)));
 for (const tool of allTools) {
   registerToolGroup(program, tool);
 }
 
-// ============ Broadcast command groups (registry-driven) ============
-// ais <subtype> add/remove/list — cross-tool complement to the tool groups
-// above. See src/cli/broadcast.ts and design doc §5.
+// ============ Broadcast command groups (registry-driven, sorted A-Z) ============
 registerBroadcastGroups(program);
 
-// ============ Top-level --help: fold 30 tool groups into one index line ============
-// Listed flat in Commander's default Commands: section, the tool groups
-// registered above drown out the handful of commands most users actually
-// need (design §6.5). configureHelp is per-command, not inherited by
-// children — Command.createHelp() reads `this._helpConfiguration`, so this
-// only reshapes `ais --help` itself; `ais <tool> --help` / `ais <subtype>
-// --help` build their own default Help instance and are untouched.
+// ============ Top-level --help: fold tool groups into one A-Z index line ============
 const toolCliNames = new Set(allTools.map(cliNameForTool));
 program.configureHelp({
-  visibleCommands: (cmd) => new Help().visibleCommands(cmd).filter(c => !toolCliNames.has(c.name()))
+  visibleCommands: (cmd) =>
+    new Help()
+      .visibleCommands(cmd)
+      .filter(c => !toolCliNames.has(c.name()) && c.name() !== '_complete')
+      .sort((a, b) => a.name().localeCompare(b.name()))
 });
 program.addHelpText('after', () =>
-  `\nTools: ${[...toolCliNames].sort().join(', ')} (ais <tool> --help for details)\n`
+  `\nTools (A-Z): ${[...toolCliNames].sort((a, b) => a.localeCompare(b)).join(', ')} (ais <tool> --help for details)\n` +
+  `Agent introspection: ais schema | ais --help --json | ais skill\n`
 );
 
 // ============ Git command ============
 program
   .command('git')
   .description('Run git commands in the rules repository')
+  .passThroughOptions()
+  .allowUnknownOption(true)
+  .allowExcessArguments(true)
   .argument('<args...>', 'Git command arguments')
   .action(async (args: string[]) => {
+    const useJson = Boolean(program.opts().json || isJsonMode());
     try {
       const opts = program.opts();
       const currentRepo = await getTargetRepo(opts);
       await runGitCommand(args, currentRepo.path);
     } catch (error: any) {
-      console.error(chalk.red('Error running git command:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('git', error, { json: useJson });
+      process.exit(code);
     }
   });
 
 // ============ Internal _complete command ============
 program
-  .command('_complete')
-  .argument('<type>', `Type of completion (tool-subtype identifier, e.g. cursor-rules, codex-skills): ${adapterRegistry.all().map(adapter => adapter.name).join(', ')}`)
+  .command('_complete', { hidden: true })
+  .argument('<type>', `Type of completion: ${adapterRegistry.all().map(adapter => adapter.name).join(', ')}`)
   .description('Internal command for shell completion')
   .action(async (type: string) => {
     try {
@@ -954,11 +1445,6 @@ program
       }
 
       const repoConfig = await getRepoSourceConfig(repoDir);
-
-      // Every completion type the generated bash/zsh/fish scripts can emit is
-      // an adapter name (or a legacy alias from a previously installed
-      // script) — resolveCompletionAdapter is the single source of truth
-      // shared with the generator, so no adapter can silently fall through here.
       const adapter = resolveCompletionAdapter(type);
       if (!adapter) {
         process.exit(0);
@@ -971,7 +1457,7 @@ program
       }
 
       const items = await fs.readdir(fullPath);
-      for (const item of items) {
+      for (const item of items.sort((a, b) => a.localeCompare(b))) {
         if (!item.startsWith('.')) {
           console.log(item);
         }
@@ -987,38 +1473,60 @@ const completionCmd = program
   .argument('[shell]', 'Shell type: bash, zsh, fish')
   .description('Output shell completion script')
   .action(async (shell?: string) => {
-    if (!shell) {
-      console.error('Please specify a shell type: bash, zsh, or fish');
-      process.exit(1);
-    }
+    const useJson = Boolean(program.opts().json || isJsonMode());
+    try {
+      if (!shell) {
+        throw new CliError('Please specify a shell type: bash, zsh, or fish', {
+          code: 'INVALID_USAGE',
+          exitCode: ExitCode.INVALID_USAGE,
+          next: ['ais completion bash', 'ais completion zsh', 'ais completion fish'],
+        });
+      }
 
-    if (shell !== 'bash' && shell !== 'zsh' && shell !== 'fish') {
-      console.error(`Unknown shell: ${shell}. Supported: bash, zsh, fish`);
-      process.exit(1);
-    }
+      if (shell !== 'bash' && shell !== 'zsh' && shell !== 'fish') {
+        throw new CliError(`Unknown shell: ${shell}. Supported: bash, zsh, fish`, {
+          code: 'INVALID_USAGE',
+          exitCode: ExitCode.INVALID_USAGE,
+        });
+      }
 
-    console.log(getCompletionScript(shell));
+      const script = getCompletionScript(shell);
+      if (useJson) {
+        emitJson({ ok: true, command: 'completion', exitCode: ExitCode.SUCCESS, shell, script, errors: [] });
+      } else {
+        console.log(script);
+      }
+    } catch (error: any) {
+      const code = emitCommandError('completion', error, { json: useJson });
+      process.exit(code);
+    }
   });
 
 completionCmd
   .command('install')
   .description('Install shell completion to your shell config file')
   .option('-f, --force', 'Force reinstall even if already installed')
-  .action(async (options) => {
+  .option('--json', 'Output result as JSON')
+  .action(async (options: { force?: boolean; json?: boolean }) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
-      await forceInstallCompletion(options.force || false);
+      if (useJson) {
+        await runWithStderrLogs(() => forceInstallCompletion(options.force || false));
+        emitJson({ ok: true, command: 'completion.install', exitCode: ExitCode.SUCCESS, errors: [] });
+      } else {
+        await forceInstallCompletion(options.force || false);
+      }
     } catch (error: any) {
-      console.error(chalk.red('Error installing completion:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('completion.install', error, { json: useJson });
+      process.exit(code);
     }
   });
 
 // ============ Config command group ============
 const configCmd = program
   .command('config')
-  .description('Manage repository configuration');
+  .description('Manage repository, profile, and user configuration');
 
-// config repo <name> set-source
 const configRepo = configCmd
   .command('repo')
   .description('Manage repository settings');
@@ -1026,24 +1534,28 @@ const configRepo = configCmd
 configRepo
   .command('set-source <repoName> <toolSubtype> <path>')
   .description('Set custom source directory for a repository (format: tool.subtype, e.g., cursor.rules)')
-  .action(async (repoName: string, toolSubtype: string, sourcePath: string) => {
+  .option('--json', 'Output result as JSON')
+  .action(async (repoName: string, toolSubtype: string, sourcePath: string, options: { json?: boolean }) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
-      await setRepoSourceDir(repoName, toolSubtype, sourcePath);
+      await setRepoSourceDir(repoName, toolSubtype, sourcePath, { json: useJson });
     } catch (error: any) {
-      console.error(chalk.red('Error setting source directory:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('config.repo.set-source', error, { json: useJson });
+      process.exit(code);
     }
   });
 
 configRepo
   .command('clear-source <repoName> [toolSubtype]')
   .description('Clear source directory configuration (if toolSubtype omitted, clears all)')
-  .action(async (repoName: string, toolSubtype?: string) => {
+  .option('--json', 'Output result as JSON')
+  .action(async (repoName: string, toolSubtype: string | undefined, options: { json?: boolean }) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
-      await clearRepoSourceDir(repoName, toolSubtype);
+      await clearRepoSourceDir(repoName, toolSubtype, { json: useJson });
     } catch (error: any) {
-      console.error(chalk.red('Error clearing source directory:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('config.repo.clear-source', error, { json: useJson });
+      process.exit(code);
     }
   });
 
@@ -1052,11 +1564,12 @@ configRepo
   .description('Show repository configuration')
   .option('--json', 'Output configuration as JSON')
   .action(async (repoName: string, options: { json?: boolean }) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
-      await showRepoConfig(repoName, { json: options.json });
+      await showRepoConfig(repoName, { json: useJson });
     } catch (error: any) {
-      console.error(chalk.red('Error showing repository config:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('config.repo.show', error, { json: useJson });
+      process.exit(code);
     }
   });
 
@@ -1066,11 +1579,12 @@ configRepo
   .description('List all repositories')
   .option('--json', 'Output repositories as JSON')
   .action(async (options: { json?: boolean }) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
-      await listRepos({ json: options.json });
+      await listRepos({ json: useJson });
     } catch (error: any) {
-      console.error(chalk.red('Error listing repositories:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('config.repo.list', error, { json: useJson });
+      process.exit(code);
     }
   });
 
@@ -1081,11 +1595,12 @@ configRepo
   .option('--dry-run', 'Preview without changing config')
   .option('--json', 'Output result as JSON')
   .action(async (repoName: string, options: { dryRun?: boolean; json?: boolean }) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
-      await removeRepoConfig(repoName, options);
+      await removeRepoConfig(repoName, { dryRun: options.dryRun, json: useJson });
     } catch (error: any) {
-      console.error(chalk.red('Error removing repository config:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('config.repo.remove', error, { json: useJson });
+      process.exit(code);
     }
   });
 
@@ -1095,11 +1610,12 @@ configRepo
   .option('--dry-run', 'Preview without changing config')
   .option('--json', 'Output result as JSON')
   .action(async (options: { dryRun?: boolean; json?: boolean }) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
-      await pruneRepoConfigs(options);
+      await pruneRepoConfigs({ dryRun: options.dryRun, json: useJson });
     } catch (error: any) {
-      console.error(chalk.red('Error pruning repository config:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('config.repo.prune', error, { json: useJson });
+      process.exit(code);
     }
   });
 
@@ -1113,14 +1629,21 @@ configProfile
   .requiredOption('--tools <tools>', 'Comma-separated tool names')
   .option('--json', 'Output result as JSON')
   .action(async (name: string, options: { tools: string; json?: boolean }) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
       const tools = parseCsvOption(options.tools) ?? [];
       const unknown = tools.filter(tool => !resolveToolByCliName(tool));
-      if (unknown.length > 0) throw new Error(`Unknown tools: ${unknown.join(', ')}.`);
-      await setProfile(name, tools, options);
+      if (unknown.length > 0) {
+        throw new CliError(`Unknown tools: ${unknown.join(', ')}.`, {
+          code: 'UNKNOWN_TOOL',
+          exitCode: ExitCode.INVALID_USAGE,
+          hint: `Supported tools: ${sortedToolCliNames.join(', ')}`,
+        });
+      }
+      await setProfile(name, tools, { json: useJson });
     } catch (error: any) {
-      console.error(chalk.red('Error setting tool profile:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('config.profile.set', error, { json: useJson });
+      process.exit(code);
     }
   });
 
@@ -1130,11 +1653,12 @@ configProfile
   .description('Remove a tool profile')
   .option('--json', 'Output result as JSON')
   .action(async (name: string, options: { json?: boolean }) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
-      await removeProfile(name, options);
+      await removeProfile(name, { json: useJson });
     } catch (error: any) {
-      console.error(chalk.red('Error removing tool profile:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('config.profile.remove', error, { json: useJson });
+      process.exit(code);
     }
   });
 
@@ -1144,15 +1668,15 @@ configProfile
   .description('List tool profiles')
   .option('--json', 'Output profiles as JSON')
   .action(async (options: { json?: boolean }) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
-      await listProfiles(options);
+      await listProfiles({ json: useJson });
     } catch (error: any) {
-      console.error(chalk.red('Error listing tool profiles:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('config.profile.list', error, { json: useJson });
+      process.exit(code);
     }
   });
 
-// config user subgroup
 const configUser = configCmd
   .command('user')
   .description('Manage user config path (~/.config/ai-rules-sync/user.json)');
@@ -1160,43 +1684,94 @@ const configUser = configCmd
 configUser
   .command('show')
   .description('Show current user config path')
-  .action(async () => {
+  .option('--json', 'Output result as JSON')
+  .action(async (options: { json?: boolean }) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
-      await handleUserConfigShow();
+      await handleUserConfigShow({ json: useJson });
     } catch (error: any) {
-      console.error(chalk.red('Error showing user config path:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('config.user.show', error, { json: useJson });
+      process.exit(code);
     }
   });
 
 configUser
   .command('set <path>')
   .description('Set custom user config path (supports ~ for home dir)')
-  .action(async (customPath: string) => {
+  .option('--json', 'Output result as JSON')
+  .action(async (customPath: string, options: { json?: boolean }) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
-      await handleUserConfigSet(customPath);
+      await handleUserConfigSet(customPath, { json: useJson });
     } catch (error: any) {
-      console.error(chalk.red('Error setting user config path:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('config.user.set', error, { json: useJson });
+      process.exit(code);
     }
   });
 
 configUser
   .command('reset')
   .description('Reset user config path to default')
-  .action(async () => {
+  .option('--json', 'Output result as JSON')
+  .action(async (options: { json?: boolean }) => {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
-      await handleUserConfigReset();
+      await handleUserConfigReset({ json: useJson });
     } catch (error: any) {
-      console.error(chalk.red('Error resetting user config path:'), error.message);
-      process.exit(1);
+      const code = emitCommandError('config.user.reset', error, { json: useJson });
+      process.exit(code);
     }
   });
 
+// ============ Commander error handling for semantic exit code 2 & JSON errors ============
+program.exitOverride();
+if (isJsonMode()) {
+  program.configureOutput({
+    writeErr: () => {},
+  });
+}
+
 // ============ Run CLI ============
 async function main() {
-  await checkAndPromptCompletion();
-  program.parse(process.argv);
+  const rawArgs = process.argv.slice(2);
+
+  // Support `ais --help --json` (and `ais <subcommand> --help --json`) as schema alias
+  if (rawArgs.includes('--json') && (rawArgs.includes('--help') || rawArgs.includes('-h'))) {
+    const cmdSegments = rawArgs.filter(arg => !arg.startsWith('-'));
+    const schema = buildCliSchema(program, versionInfo.projectVersion, cmdSegments.length > 0 ? cmdSegments : undefined);
+    if (schema.ok === false) {
+      const code = emitCommandError('help', new CliError(String(schema.error), {
+        code: 'INVALID_USAGE',
+        exitCode: ExitCode.INVALID_USAGE,
+      }), { json: true });
+      process.exit(code);
+    }
+    emitJson(schema);
+    process.exit(ExitCode.SUCCESS);
+  }
+
+  // Never block on first-run completion prompt for introspection/help/non-interactive/JSON runs
+  const skipCompletion =
+    rawArgs.includes('--help') ||
+    rawArgs.includes('-h') ||
+    rawArgs[0] === 'schema' ||
+    rawArgs[0] === 'skill' ||
+    rawArgs[0] === '_complete' ||
+    rawArgs[0] === 'completion';
+
+  if (!skipCompletion) {
+    await checkAndPromptCompletion();
+  }
+
+  try {
+    await program.parseAsync(process.argv);
+  } catch (error: any) {
+    if (error?.code === 'commander.helpDisplayed' || error?.code === 'commander.version') {
+      process.exit(ExitCode.SUCCESS);
+    }
+    const code = emitCommandError('cli', error, { json: isJsonMode() });
+    process.exit(code);
+  }
 }
 
 main();

@@ -2,32 +2,32 @@ import { defineConfig } from "vitepress";
 
 const toolsSidebar = [
   { text: "Overview", link: "/guide/tool-guides" },
-  { text: "Cursor", link: "/tools/cursor" },
-  { text: "GitHub Copilot", link: "/tools/copilot" },
+  { text: "AGENTS.md", link: "/tools/agents-md" },
   { text: "Claude Code", link: "/tools/claude" },
-  { text: "Trae", link: "/tools/trae" },
-  { text: "OpenCode", link: "/tools/opencode" },
+  { text: "Cline", link: "/tools/cline" },
   { text: "Codex", link: "/tools/codex" },
+  { text: "Cursor", link: "/tools/cursor" },
   { text: "Gemini CLI", link: "/tools/gemini" },
+  { text: "GitHub Copilot", link: "/tools/copilot" },
+  { text: "OpenCode", link: "/tools/opencode" },
+  { text: "Trae", link: "/tools/trae" },
   { text: "Warp", link: "/tools/warp" },
   { text: "Windsurf", link: "/tools/windsurf" },
-  { text: "Cline", link: "/tools/cline" },
-  { text: "AGENTS.md", link: "/tools/agents-md" },
 ];
 
 const toolsSidebarZh = [
   { text: "概览", link: "/zh/guide/tool-guides" },
-  { text: "Cursor", link: "/zh/tools/cursor" },
-  { text: "GitHub Copilot", link: "/zh/tools/copilot" },
+  { text: "AGENTS.md", link: "/zh/tools/agents-md" },
   { text: "Claude Code", link: "/zh/tools/claude" },
-  { text: "Trae", link: "/zh/tools/trae" },
-  { text: "OpenCode", link: "/zh/tools/opencode" },
+  { text: "Cline", link: "/zh/tools/cline" },
   { text: "Codex", link: "/zh/tools/codex" },
+  { text: "Cursor", link: "/zh/tools/cursor" },
   { text: "Gemini CLI", link: "/zh/tools/gemini" },
+  { text: "GitHub Copilot", link: "/zh/tools/copilot" },
+  { text: "OpenCode", link: "/zh/tools/opencode" },
+  { text: "Trae", link: "/zh/tools/trae" },
   { text: "Warp", link: "/zh/tools/warp" },
   { text: "Windsurf", link: "/zh/tools/windsurf" },
-  { text: "Cline", link: "/zh/tools/cline" },
-  { text: "AGENTS.md", link: "/zh/tools/agents-md" },
 ];
 
 const guideSidebar = [

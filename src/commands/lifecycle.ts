@@ -7,6 +7,9 @@ import { RepoConfig, getConfig, setConfig, getReposBaseDir, getUserProjectConfig
 import { cloneOrUpdateRepo } from '../git.js';
 import { ProjectConfig, RuleEntry, SourceDirConfig, getCombinedProjectConfig, getRuleSection, CURRENT_CONFIG_VERSION, WILDCARD_TOOL } from '../project-config.js';
 import { installAllUserEntries, installEntriesForAdapter } from './install.js';
+import { getGitEnv } from '../cli/runtime.js';
+import { CliError, ExitCode } from '../cli/errors.js';
+import { ActionPlanItem } from '../cli/output.js';
 
 type CheckStatus =
   | 'up-to-date'
@@ -73,6 +76,7 @@ export interface InitOptions {
   name?: string;
   force?: boolean;
   createDirs?: boolean;
+  dryRun?: boolean;
   only?: string[];
   exclude?: string[];
 }
@@ -81,6 +85,9 @@ export interface InitResult {
   projectPath: string;
   configPath: string;
   createdDirectories: string[];
+  changed: boolean;
+  dryRun: boolean;
+  actions: ActionPlanItem[];
 }
 
 function isUrlLike(target: string): boolean {
@@ -160,7 +167,7 @@ async function ensureRepoByUrl(repos: Record<string, RepoConfig>, repoUrl: strin
 }
 
 async function runGit(repoPath: string, args: string[]): Promise<string> {
-  const result = await execa('git', args, { cwd: repoPath });
+  const result = await execa('git', args, { cwd: repoPath, env: getGitEnv() });
   return result.stdout.trim();
 }
 
@@ -542,24 +549,85 @@ function buildTemplateSourceDirConfig(adapters: ReturnType<typeof adapterRegistr
   return sourceDir;
 }
 
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) {
+    return '[' + value.map(canonicalJson).join(',') + ']';
+  }
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value as Record<string, unknown>)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => JSON.stringify(k) + ':' + canonicalJson(v));
+    return '{' + entries.join(',') + '}';
+  }
+  return JSON.stringify(value);
+}
+
 export async function initRulesRepository(options: InitOptions): Promise<InitResult> {
+  const dryRun = options.dryRun === true;
   const projectPath = options.name
     ? path.resolve(options.cwd, options.name)
     : path.resolve(options.cwd);
 
-  await fs.ensureDir(projectPath);
+  const adapters = getFilteredAdapters(options.only, options.exclude);
+  const sourceDir = buildTemplateSourceDirConfig(adapters);
+  const desiredConfig = { version: CURRENT_CONFIG_VERSION, sourceDir };
 
   const configPath = path.join(projectPath, 'ai-rules-sync.json');
   const configExists = await fs.pathExists(configPath);
-  if (configExists && !options.force) {
-    throw new Error(`"${configPath}" already exists. Use --force to overwrite.`);
+  const actions: ActionPlanItem[] = [];
+  let configChanged = true;
+
+  if (configExists) {
+    let existing: unknown;
+    let parseFailed = false;
+    try {
+      existing = await fs.readJson(configPath);
+    } catch {
+      parseFailed = true;
+    }
+
+    if (!parseFailed && canonicalJson(existing) === canonicalJson(desiredConfig)) {
+      // Idempotent no-op: config already matches desired state
+      configChanged = false;
+      actions.push({
+        op: 'write-config',
+        targetPath: configPath,
+        status: 'noop',
+        reason: 'already-up-to-date',
+      });
+    } else if (!options.force) {
+      throw new CliError(`"${configPath}" already exists with different content. Use --force to overwrite.`, {
+        code: 'INIT_CONFLICT',
+        exitCode: ExitCode.CONFLICT,
+        path: configPath,
+        hint: 'Pass --force to overwrite the existing ai-rules-sync.json.',
+        next: [`ais init${options.name ? ' ' + options.name : ''} --force`],
+      });
+    } else {
+      actions.push({
+        op: 'write-config',
+        targetPath: configPath,
+        status: dryRun ? 'will-do' : 'done',
+        reason: 'overwrite (--force)',
+      });
+    }
+  } else {
+    actions.push({
+      op: 'write-config',
+      targetPath: configPath,
+      status: dryRun ? 'will-do' : 'done',
+    });
   }
 
-  const adapters = getFilteredAdapters(options.only, options.exclude);
-  const sourceDir = buildTemplateSourceDirConfig(adapters);
-  await fs.writeJson(configPath, { version: CURRENT_CONFIG_VERSION, sourceDir }, { spaces: 2 });
+  if (!dryRun) {
+    await fs.ensureDir(projectPath);
+    if (configChanged) {
+      await fs.writeJson(configPath, desiredConfig, { spaces: 2 });
+    }
+  }
 
   const createdDirectories: string[] = [];
+  let dirsChanged = false;
   if (options.createDirs !== false) {
     // Build directories from the generated sourceDir config, not from the
     // adapter list directly — a wildcard entry (sourceDir['*'].skills) means
@@ -578,14 +646,35 @@ export async function initRulesRepository(options: InitOptions): Promise<InitRes
 
     for (const relativeDir of Array.from(dirs).sort()) {
       const fullDir = path.join(projectPath, relativeDir);
-      await fs.ensureDir(fullDir);
-      createdDirectories.push(fullDir);
+      const exists = await fs.pathExists(fullDir);
+      if (!exists) {
+        dirsChanged = true;
+        if (!dryRun) {
+          await fs.ensureDir(fullDir);
+        }
+        createdDirectories.push(fullDir);
+        actions.push({
+          op: 'mkdir',
+          targetPath: fullDir,
+          status: dryRun ? 'will-do' : 'done',
+        });
+      } else {
+        actions.push({
+          op: 'mkdir',
+          targetPath: fullDir,
+          status: 'noop',
+          reason: 'already-exists',
+        });
+      }
     }
   }
 
   return {
     projectPath,
     configPath,
-    createdDirectories
+    createdDirectories,
+    changed: configChanged || dirsChanged,
+    dryRun,
+    actions,
   };
 }
