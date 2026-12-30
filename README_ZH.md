@@ -125,15 +125,16 @@ _此表由 `docs/supported-tools.json` 通过 `npm run docs:sync-tools` 自动�
 | 工具 | rules | skills | commands | agents | AGENTS.md | tools | prompts | instructions |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **通用** | — | — | — | — | ✅ | — | — | — |
-| Aider | — | ✅ | — | — | — | — | — | — |
+| Aider | — | ✅ | — | — | ✅ | — | — | — |
 | Amp | — | ✅ | — | — | — | — | — | — |
-| Antigravity CLI | — | ✅ | ✅ | — | — | — | — | — |
+| Antigravity CLI | ✅ | ✅ | ✅ | — | — | — | — | — |
 | Augment Code | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
 | Claude Code | ✅ | ✅ | — | ✅ | ✅ | — | — | — |
 | Cline | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
-| CodeBuddy | ✅ | ✅ | ✅ | — | ✅ | — | — | — |
+| CodeBuddy | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Codex | ✅ | ✅ | — | ✅ | ✅ | — | — | — |
-| Continue | ✅ | ✅ | — | — | — | — | ✅ | — |
+| Continue | ✅ | ✅ | — | ✅ | — | — | ✅ | — |
+| Crush | — | ✅ | — | — | — | — | — | — |
 | Cursor | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
 | DeepAgents | — | ✅ | — | ✅ | ✅ | — | — | — |
 | DeepSeek | — | ✅ | — | — | ✅ | — | — | — |
@@ -146,10 +147,16 @@ _此表由 `docs/supported-tools.json` 通过 `npm run docs:sync-tools` 自动�
 | Kilo Code | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Kimi Code | — | ✅ | — | ✅ | ✅ | — | — | — |
 | Kiro | ✅ | ✅ | — | ✅ | — | — | — | — |
-| OpenCode | ✅ | ✅ | ✅ | ✅ | — | ✅ | — | — |
+| Mistral Vibe | — | ✅ | — | ✅ | — | — | ✅ | — |
+| OpenClaw | — | ✅ | — | — | — | — | — | — |
+| OpenCode | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — |
+| OpenHands | — | ✅ | — | — | — | — | — | — |
 | Pi | — | ✅ | — | — | ✅ | — | ✅ | — |
+| Qoder | — | ✅ | — | — | — | — | — | — |
 | Qwen Code | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Roo Code | ✅ | ✅ | ✅ | — | — | — | — | — |
 | Trae | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| Trae CN | — | ✅ | — | — | — | — | — | — |
 | Warp | ✅ | ✅ | — | — | — | — | — | — |
 | Windsurf | ✅ | ✅ | ✅ | — | — | — | — | — |
 | WorkBuddy | — | ✅ | — | — | — | — | — | — |

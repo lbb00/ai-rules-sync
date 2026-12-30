@@ -93,7 +93,7 @@ describe('OpenCode Adapters', () => {
     it('all opencode adapters should have userTargetDir pointing to XDG config path', () => {
       const adapters = adapterRegistry.getForTool('opencode');
       for (const adapter of adapters) {
-        expect(adapter.userTargetDir).toMatch(/^\.config\/opencode\//);
+        expect(adapter.userTargetDir).toMatch(/^\.config\/opencode(\/|$)/);
       }
     });
   });

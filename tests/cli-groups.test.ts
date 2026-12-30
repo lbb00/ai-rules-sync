@@ -14,6 +14,7 @@ describe('cli-groups', () => {
     it('resolves a known CLI group alias to its adapter tool name', () => {
       expect(resolveToolByCliName('agy')).toBe('antigravity-cli');
       expect(resolveToolByCliName('droid')).toBe('factorydroid');
+      expect(resolveToolByCliName('dsh')).toBe('deepseek');
     });
 
     it('resolves a native adapter tool name to itself', () => {
@@ -22,6 +23,7 @@ describe('cli-groups', () => {
       // Native tool names for aliased tools also resolve, not just their alias.
       expect(resolveToolByCliName('antigravity-cli')).toBe('antigravity-cli');
       expect(resolveToolByCliName('factorydroid')).toBe('factorydroid');
+      expect(resolveToolByCliName('deepseek')).toBe('deepseek');
     });
 
     it('returns undefined for an unknown name instead of throwing', () => {
@@ -34,6 +36,7 @@ describe('cli-groups', () => {
     it('returns the alias for tools whose CLI group name differs from their tool field', () => {
       expect(cliNameForTool('antigravity-cli')).toBe('agy');
       expect(cliNameForTool('factorydroid')).toBe('droid');
+      expect(cliNameForTool('deepseek')).toBe('dsh');
     });
 
     it('returns the tool name itself for tools with no alias', () => {

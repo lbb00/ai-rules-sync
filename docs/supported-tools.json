@@ -15,6 +15,21 @@
   {
     "toolEn": "Aider",
     "toolZh": "Aider",
+    "typeEn": "CONVENTIONS.md",
+    "typeZh": "CONVENTIONS.md",
+    "mode": "file",
+    "pathEn": ". (root)",
+    "pathZh": ".（根目录）",
+    "suffix": ".md",
+    "docUrl": "https://aider.chat/docs/usage/conventions.html",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "",
+    "noteZh": ""
+  },
+  {
+    "toolEn": "Aider",
+    "toolZh": "Aider",
     "typeEn": "Skills",
     "typeZh": "技能",
     "mode": "directory",
@@ -24,8 +39,8 @@
     "docUrl": "https://aider.chat",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
-    "noteEn": "",
-    "noteZh": ""
+    "noteEn": "Kept for compatibility; aider-chat@0.86.2 uses CONVENTIONS.md",
+    "noteZh": "保留兼容；aider-chat@0.86.2 主用 CONVENTIONS.md"
   },
   {
     "toolEn": "Amp",
@@ -45,6 +60,21 @@
   {
     "toolEn": "Antigravity CLI",
     "toolZh": "Antigravity CLI",
+    "typeEn": "Rules",
+    "typeZh": "规则",
+    "mode": "file",
+    "pathEn": ".agents/rules/",
+    "pathZh": ".agents/rules/",
+    "suffix": ".md",
+    "docUrl": "https://antigravity.google/docs/rules-workflows",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "User global: ~/.gemini/config/rules/",
+    "noteZh": "全局路径：~/.gemini/config/rules/"
+  },
+  {
+    "toolEn": "Antigravity CLI",
+    "toolZh": "Antigravity CLI",
     "typeEn": "Skills",
     "typeZh": "技能",
     "mode": "directory",
@@ -54,8 +84,8 @@
     "docUrl": "https://antigravity.google/docs/skills",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
-    "noteEn": "",
-    "noteZh": ""
+    "noteEn": "User global: ~/.gemini/config/skills/ (CLI alias: agy)",
+    "noteZh": "全局路径：~/.gemini/config/skills/（CLI 别名：agy）"
   },
   {
     "toolEn": "Antigravity CLI",
@@ -243,6 +273,21 @@
   {
     "toolEn": "CodeBuddy",
     "toolZh": "CodeBuddy",
+    "typeEn": "Agents",
+    "typeZh": "代理",
+    "mode": "file",
+    "pathEn": ".codebuddy/agents/",
+    "pathZh": ".codebuddy/agents/",
+    "suffix": ".md",
+    "docUrl": "https://copilot.tencent.com/",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "",
+    "noteZh": ""
+  },
+  {
+    "toolEn": "CodeBuddy",
+    "toolZh": "CodeBuddy",
     "typeEn": "CODEBUDDY.md",
     "typeZh": "CODEBUDDY.md",
     "mode": "file",
@@ -295,6 +340,21 @@
     "pathZh": ".codebuddy/skills/",
     "suffix": "-",
     "docUrl": "https://www.codebuddy.cn/docs/cli/memory",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "",
+    "noteZh": ""
+  },
+  {
+    "toolEn": "CodeBuddy",
+    "toolZh": "CodeBuddy",
+    "typeEn": "Workflows",
+    "typeZh": "工作流",
+    "mode": "file",
+    "pathEn": ".codebuddy/workflows/",
+    "pathZh": ".codebuddy/workflows/",
+    "suffix": ".md",
+    "docUrl": "https://copilot.tencent.com/",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
     "noteEn": "",
@@ -359,6 +419,21 @@
   {
     "toolEn": "Continue",
     "toolZh": "Continue",
+    "typeEn": "Agents",
+    "typeZh": "代理",
+    "mode": "file",
+    "pathEn": ".continue/agents/",
+    "pathZh": ".continue/agents/",
+    "suffix": ".md",
+    "docUrl": "https://docs.continue.dev",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "",
+    "noteZh": ""
+  },
+  {
+    "toolEn": "Continue",
+    "toolZh": "Continue",
     "typeEn": "Prompts",
     "typeZh": "提示词",
     "mode": "file",
@@ -400,6 +475,21 @@
     "docLabelZh": "文档",
     "noteEn": "",
     "noteZh": ""
+  },
+  {
+    "toolEn": "Crush",
+    "toolZh": "Crush",
+    "typeEn": "Skills",
+    "typeZh": "技能",
+    "mode": "directory",
+    "pathEn": ".agents/skills/",
+    "pathZh": ".agents/skills/",
+    "suffix": "-",
+    "docUrl": "https://github.com/charmbracelet/crush",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "User global: ~/.agents/skills/",
+    "noteZh": "全局路径：~/.agents/skills/"
   },
   {
     "toolEn": "Cursor",
@@ -510,23 +600,23 @@
     "docUrl": "https://github.com/deepseek-ai/deepseek-harness",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
-    "noteEn": "",
-    "noteZh": ""
+    "noteEn": "User global: ~/.dsh/AGENTS.md",
+    "noteZh": "全局路径：~/.dsh/AGENTS.md"
   },
   {
     "toolEn": "DeepSeek",
     "toolZh": "DeepSeek",
     "typeEn": "Skills",
     "typeZh": "技能",
-    "mode": "directory",
-    "pathEn": ".agents/skills/",
-    "pathZh": ".agents/skills/",
-    "suffix": "-",
+    "mode": "hybrid",
+    "pathEn": ".dsh/skills/",
+    "pathZh": ".dsh/skills/",
+    "suffix": ".md",
     "docUrl": "https://github.com/deepseek-ai/deepseek-harness",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
-    "noteEn": "",
-    "noteZh": ""
+    "noteEn": "CLI alias: dsh; supports <name>/SKILL.md and <name>.md; global ~/.dsh/skills/",
+    "noteZh": "CLI 别名：dsh；支持目录与平铺 .md；全局 ~/.dsh/skills/"
   },
   {
     "toolEn": "Factory Droid",
@@ -721,8 +811,8 @@
     "docUrl": "https://block.github.io/goose/",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
-    "noteEn": "",
-    "noteZh": ""
+    "noteEn": "User global: ~/.agents/skills/",
+    "noteZh": "全局路径：~/.agents/skills/"
   },
   {
     "toolEn": "Hermes Agent",
@@ -745,14 +835,14 @@
     "typeEn": "Skills",
     "typeZh": "技能",
     "mode": "directory",
-    "pathEn": ".hermes/skills/",
-    "pathZh": ".hermes/skills/",
+    "pathEn": ".agents/skills/",
+    "pathZh": ".agents/skills/",
     "suffix": "-",
     "docUrl": "https://hermesagent.com",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
-    "noteEn": "",
-    "noteZh": ""
+    "noteEn": "User global: ~/.hermes/skills/",
+    "noteZh": "全局路径：~/.hermes/skills/"
   },
   {
     "toolEn": "Junie",
@@ -895,10 +985,10 @@
     "typeEn": "AGENTS.md",
     "typeZh": "AGENTS.md",
     "mode": "file",
-    "pathEn": ".kimi-code/",
-    "pathZh": ".kimi-code/",
+    "pathEn": ".kimi/",
+    "pathZh": ".kimi/",
     "suffix": ".md",
-    "docUrl": "https://kimi.moonshot.cn",
+    "docUrl": "https://github.com/MoonshotAI/kimi-cli",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
     "noteEn": "",
@@ -910,10 +1000,10 @@
     "typeEn": "Skills",
     "typeZh": "技能",
     "mode": "directory",
-    "pathEn": ".kimi-code/skills/",
-    "pathZh": ".kimi-code/skills/",
+    "pathEn": ".kimi/skills/",
+    "pathZh": ".kimi/skills/",
     "suffix": "-",
-    "docUrl": "https://kimi.moonshot.cn",
+    "docUrl": "https://github.com/MoonshotAI/kimi-cli",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
     "noteEn": "",
@@ -925,10 +1015,10 @@
     "typeEn": "Subagents",
     "typeZh": "子代理",
     "mode": "file",
-    "pathEn": ".kimi-code/agents/",
-    "pathZh": ".kimi-code/agents/",
+    "pathEn": ".kimi/agents/",
+    "pathZh": ".kimi/agents/",
     "suffix": ".md",
-    "docUrl": "https://kimi.moonshot.cn",
+    "docUrl": "https://github.com/MoonshotAI/kimi-cli",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
     "noteEn": "",
@@ -980,6 +1070,66 @@
     "noteZh": ""
   },
   {
+    "toolEn": "Mistral Vibe",
+    "toolZh": "Mistral Vibe",
+    "typeEn": "Agents",
+    "typeZh": "代理",
+    "mode": "file",
+    "pathEn": ".vibe/agents/",
+    "pathZh": ".vibe/agents/",
+    "suffix": ".md",
+    "docUrl": "https://github.com/mistralai/mistral-vibe",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "",
+    "noteZh": ""
+  },
+  {
+    "toolEn": "Mistral Vibe",
+    "toolZh": "Mistral Vibe",
+    "typeEn": "Prompts",
+    "typeZh": "提示词",
+    "mode": "file",
+    "pathEn": ".vibe/prompts/",
+    "pathZh": ".vibe/prompts/",
+    "suffix": ".md",
+    "docUrl": "https://github.com/mistralai/mistral-vibe",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "",
+    "noteZh": ""
+  },
+  {
+    "toolEn": "Mistral Vibe",
+    "toolZh": "Mistral Vibe",
+    "typeEn": "Skills",
+    "typeZh": "技能",
+    "mode": "directory",
+    "pathEn": ".vibe/skills/",
+    "pathZh": ".vibe/skills/",
+    "suffix": "-",
+    "docUrl": "https://github.com/mistralai/mistral-vibe",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "",
+    "noteZh": ""
+  },
+  {
+    "toolEn": "OpenClaw",
+    "toolZh": "OpenClaw",
+    "typeEn": "Skills",
+    "typeZh": "技能",
+    "mode": "directory",
+    "pathEn": ".agents/skills/",
+    "pathZh": ".agents/skills/",
+    "suffix": "-",
+    "docUrl": "https://openclaw.ai",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "User global: ~/.openclaw/skills/",
+    "noteZh": "全局路径：~/.openclaw/skills/"
+  },
+  {
     "toolEn": "OpenCode",
     "toolZh": "OpenCode",
     "typeEn": "Agents",
@@ -991,6 +1141,21 @@
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
     "docUrl": "https://opencode.ai/docs/agents/"
+  },
+  {
+    "toolEn": "OpenCode",
+    "toolZh": "OpenCode",
+    "typeEn": "AGENTS.md",
+    "typeZh": "AGENTS.md",
+    "mode": "file",
+    "pathEn": ". (root)",
+    "pathZh": ".（根目录）",
+    "suffix": ".md",
+    "docUrl": "https://opencode.ai/docs/rules/",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "User global: ~/.config/opencode/AGENTS.md",
+    "noteZh": "全局路径：~/.config/opencode/AGENTS.md"
   },
   {
     "toolEn": "OpenCode",
@@ -1047,6 +1212,21 @@
     "docUrl": "https://opencode.ai/docs/tools/"
   },
   {
+    "toolEn": "OpenHands",
+    "toolZh": "OpenHands",
+    "typeEn": "Skills",
+    "typeZh": "技能",
+    "mode": "directory",
+    "pathEn": ".agents/skills/",
+    "pathZh": ".agents/skills/",
+    "suffix": "-",
+    "docUrl": "https://docs.openhands.dev/overview/skills",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "User global: ~/.agents/skills/",
+    "noteZh": "全局路径：~/.agents/skills/"
+  },
+  {
     "toolEn": "Pi",
     "toolZh": "Pi",
     "typeEn": "AGENTS.md",
@@ -1070,11 +1250,11 @@
     "pathEn": ".pi/prompts/",
     "pathZh": ".pi/prompts/",
     "suffix": ".md",
-    "docUrl": "https://github.com/badlogic/pi-skills",
+    "docUrl": "https://github.com/earendil-works/pi",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
-    "noteEn": "",
-    "noteZh": ""
+    "noteEn": "User global: ~/.pi/agent/prompts/",
+    "noteZh": "全局路径：~/.pi/agent/prompts/"
   },
   {
     "toolEn": "Pi",
@@ -1085,11 +1265,26 @@
     "pathEn": ".pi/skills/",
     "pathZh": ".pi/skills/",
     "suffix": "-",
-    "docUrl": "https://github.com/badlogic/pi-skills",
+    "docUrl": "https://github.com/earendil-works/pi",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
-    "noteEn": "",
-    "noteZh": ""
+    "noteEn": "User global: ~/.pi/agent/skills/",
+    "noteZh": "全局路径：~/.pi/agent/skills/"
+  },
+  {
+    "toolEn": "Qoder",
+    "toolZh": "Qoder",
+    "typeEn": "Skills",
+    "typeZh": "技能",
+    "mode": "directory",
+    "pathEn": ".agents/skills/",
+    "pathZh": ".agents/skills/",
+    "suffix": "-",
+    "docUrl": "https://qoder.com",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "User global: ~/.agents/skills/",
+    "noteZh": "全局路径：~/.agents/skills/"
   },
   {
     "toolEn": "Qwen Code",
@@ -1167,6 +1362,51 @@
     "noteZh": ""
   },
   {
+    "toolEn": "Roo Code",
+    "toolZh": "Roo Code",
+    "typeEn": "Commands",
+    "typeZh": "命令",
+    "mode": "file",
+    "pathEn": ".roo/commands/",
+    "pathZh": ".roo/commands/",
+    "suffix": ".md",
+    "docUrl": "https://docs.roocode.com/features/slash-commands",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "",
+    "noteZh": ""
+  },
+  {
+    "toolEn": "Roo Code",
+    "toolZh": "Roo Code",
+    "typeEn": "Rules",
+    "typeZh": "规则",
+    "mode": "file",
+    "pathEn": ".roo/rules/",
+    "pathZh": ".roo/rules/",
+    "suffix": ".md",
+    "docUrl": "https://docs.roocode.com/features/custom-instructions/",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "",
+    "noteZh": ""
+  },
+  {
+    "toolEn": "Roo Code",
+    "toolZh": "Roo Code",
+    "typeEn": "Skills",
+    "typeZh": "技能",
+    "mode": "directory",
+    "pathEn": ".roo/skills/",
+    "pathZh": ".roo/skills/",
+    "suffix": "-",
+    "docUrl": "https://docs.roocode.com/features/skills",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "User global: ~/.roo/skills/",
+    "noteZh": "全局路径：~/.roo/skills/"
+  },
+  {
     "toolEn": "Trae",
     "toolZh": "Trae",
     "typeEn": "Agents",
@@ -1223,6 +1463,21 @@
     "docUrl": "https://docs.trae.ai/ide/skills"
   },
   {
+    "toolEn": "Trae CN",
+    "toolZh": "Trae CN",
+    "typeEn": "Skills",
+    "typeZh": "技能",
+    "mode": "directory",
+    "pathEn": ".trae/skills/",
+    "pathZh": ".trae/skills/",
+    "suffix": "-",
+    "docUrl": "https://www.trae.cn",
+    "docLabelEn": "Docs",
+    "docLabelZh": "文档",
+    "noteEn": "User global: ~/.trae-cn/skills/",
+    "noteZh": "全局路径：~/.trae-cn/skills/"
+  },
+  {
     "toolEn": "Warp",
     "toolZh": "Warp",
     "typeEn": "Rules",
@@ -1262,8 +1517,8 @@
     "docUrl": "https://docs.windsurf.com",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
-    "noteEn": "",
-    "noteZh": ""
+    "noteEn": "User global: ~/.codeium/windsurf/global_workflows/",
+    "noteZh": "全局路径：~/.codeium/windsurf/global_workflows/"
   },
   {
     "toolEn": "Windsurf",
@@ -1276,7 +1531,9 @@
     "suffix": ".md",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
-    "docUrl": "https://docs.windsurf.com/windsurf/cascade/memories"
+    "docUrl": "https://docs.windsurf.com/windsurf/cascade/memories",
+    "noteEn": "User global: ~/.codeium/windsurf/memories/",
+    "noteZh": "全局路径：~/.codeium/windsurf/memories/"
   },
   {
     "toolEn": "Windsurf",
@@ -1289,7 +1546,9 @@
     "suffix": "-",
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
-    "docUrl": "https://docs.windsurf.com/windsurf/cascade/skills"
+    "docUrl": "https://docs.windsurf.com/windsurf/cascade/skills",
+    "noteEn": "User global: ~/.codeium/windsurf/skills/",
+    "noteZh": "全局路径：~/.codeium/windsurf/skills/"
   },
   {
     "toolEn": "WorkBuddy",

@@ -1,5 +1,10 @@
 import { createBaseAdapter, createMultiSuffixResolver, createSuffixAwareTargetResolver } from './base.js';
 
+/**
+ * Adapter for Pi Coding Agent prompt templates.
+ * Project: .pi/prompts/*.md
+ * User (global): ~/.pi/agent/prompts/*.md
+ */
 export const piPromptsAdapter = createBaseAdapter({
   name: 'pi-prompts',
   tool: 'pi',
@@ -7,6 +12,7 @@ export const piPromptsAdapter = createBaseAdapter({
   configPath: ['pi', 'prompts'],
   defaultSourceDir: '.pi/prompts',
   targetDir: '.pi/prompts',
+  userTargetDir: '.pi/agent/prompts',
   mode: 'file',
   fileSuffixes: ['.md'],
   resolveSource: createMultiSuffixResolver(['.md'], 'Prompt'),

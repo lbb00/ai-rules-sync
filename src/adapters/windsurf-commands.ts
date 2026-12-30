@@ -7,6 +7,7 @@ export const windsurfCommandsAdapter = createBaseAdapter({
   configPath: ['windsurf', 'commands'],
   defaultSourceDir: '.windsurf/workflows',
   targetDir: '.windsurf/workflows',
+  userTargetDir: '.codeium/windsurf/global_workflows',
   mode: 'file',
   fileSuffixes: ['.md'],
   resolveSource: createMultiSuffixResolver(['.md'], 'Command'),

@@ -6,8 +6,10 @@
 | 工具 | 类型 | 模式 | 默认源目录 | 文件后缀 | 文档 |
 |------|------|------|------------|----------|------|
 | **通用** | **AGENTS.md** | file | `.`（根目录） | `.md` | [→](https://agents.md/) |
+| Aider | CONVENTIONS.md | file | `.`（根目录） | `.md` | [→](https://aider.chat/docs/usage/conventions.html) |
 | Aider | 技能 | directory | `.aider/skills/` | — | [→](https://aider.chat) |
 | Amp | 技能 | directory | `.agents/skills/` | — | [→](https://amp.ai) |
+| Antigravity CLI | 规则 | file | `.agents/rules/` | `.md` | [→](https://antigravity.google/docs/rules-workflows) |
 | Antigravity CLI | 技能 | directory | `.agents/skills/` | — | [→](https://antigravity.google/docs/skills) |
 | Antigravity CLI | 工作流 | file | `.agents/workflows/` | `.md` | [→](https://antigravity.google/docs) |
 | Augment Code | 代理 | file | `.augment/agents/` | `.md` | [→](https://www.augmentcode.com) |
@@ -22,17 +24,21 @@
 | Cline | 命令 | file | `.clinerules/workflows/` | `.md` | [→](https://docs.cline.bot) |
 | Cline | Rules | file | `.clinerules/` | `.md`, `.txt` | [→](https://docs.cline.bot/customization/cline-rules) |
 | Cline | Skills | directory | `.cline/skills/` | — | [→](https://docs.cline.bot/customization/skills) |
+| CodeBuddy | 代理 | file | `.codebuddy/agents/` | `.md` | [→](https://copilot.tencent.com/) |
 | CodeBuddy | CODEBUDDY.md | file | `.codebuddy/` | `.md` | [→](https://www.codebuddy.cn/docs/cli/memory) |
 | CodeBuddy | 命令 | file | `.codebuddy/commands/` | `.md` | [→](https://www.codebuddy.cn/docs/cli/memory) |
 | CodeBuddy | 规则 | file | `.codebuddy/rules/` | `.md` | [→](https://www.codebuddy.cn/docs/cli/memory) |
 | CodeBuddy | 技能 | directory | `.codebuddy/skills/` | — | [→](https://www.codebuddy.cn/docs/cli/memory) |
+| CodeBuddy | 工作流 | file | `.codebuddy/workflows/` | `.md` | [→](https://copilot.tencent.com/) |
 | Codex | 代理 | file | `.codex/agents/` | `.toml` | [→](https://developers.openai.com/codex) |
 | Codex | AGENTS.md | file | `.codex/` | `.md` | [→](https://developers.openai.com/codex) |
 | Codex | Rules | file | `.codex/rules/` | `.rules` | [→](https://developers.openai.com/codex/rules) |
 | Codex | Skills | directory | `.agents/skills/` | — | [→](https://developers.openai.com/codex/skills) |
+| Continue | 代理 | file | `.continue/agents/` | `.md` | [→](https://docs.continue.dev) |
 | Continue | 提示词 | file | `.continue/prompts/` | `.md` | [→](https://docs.continue.dev) |
 | Continue | 规则 | file | `.continue/rules/` | `.md` | [→](https://docs.continue.dev) |
 | Continue | 技能 | directory | `.continue/skills/` | — | [→](https://docs.continue.dev) |
+| Crush | 技能 | directory | `.agents/skills/` | — | [→](https://github.com/charmbracelet/crush) |
 | Cursor | Commands | file | `.cursor/commands/` | `.md` | [→](https://cursor.com/docs/context/commands) |
 | Cursor | Rules | hybrid | `.cursor/rules/` | `.mdc`, `.md` | [→](https://cursor.com/docs/context/rules) |
 | Cursor | Skills | directory | `.cursor/skills/` | — | [→](https://cursor.com/docs/context/skills) |
@@ -41,7 +47,7 @@
 | DeepAgents | AGENTS.md | file | `.deepagents/` | `.md` | [→](https://deepagents.ai) |
 | DeepAgents | 技能 | directory | `.deepagents/skills/` | — | [→](https://deepagents.ai) |
 | DeepSeek | AGENTS.md | file | `.`（根目录） | `.md` | [→](https://github.com/deepseek-ai/deepseek-harness) |
-| DeepSeek | 技能 | directory | `.agents/skills/` | — | [→](https://github.com/deepseek-ai/deepseek-harness) |
+| DeepSeek | 技能 | hybrid | `.dsh/skills/` | `.md` | [→](https://github.com/deepseek-ai/deepseek-harness) |
 | Factory Droid | AGENTS.md | file | `.`（根目录） | `.md` | [→](https://docs.factory.ai/cli) |
 | Factory Droid | 命令 | file | `.factory/commands/` | `.md` | [→](https://docs.factory.ai/cli) |
 | Factory Droid | 技能 | directory | `.factory/skills/` | — | [→](https://docs.factory.ai/cli/configuration/skills) |
@@ -57,7 +63,7 @@
 | GitHub Copilot | Skills | directory | `.github/skills/` | — | [→](https://docs.github.com/en/copilot/using-github-copilot/using-extensions-to-integrate-external-tools-with-copilot-chat) |
 | Goose | 技能 | directory | `.goose/skills/` | — | [→](https://block.github.io/goose/) |
 | Hermes Agent | 规则 | file | `.`（根目录） | `.md` | [→](https://hermesagent.com) |
-| Hermes Agent | 技能 | directory | `.hermes/skills/` | — | [→](https://hermesagent.com) |
+| Hermes Agent | 技能 | directory | `.agents/skills/` | — | [→](https://hermesagent.com) |
 | Junie | 代理 | file | `.junie/agents/` | `.md` | [→](https://www.jetbrains.com/junie/) |
 | Junie | AGENTS.md | file | `.junie/` | `.md` | [→](https://www.jetbrains.com/junie/) |
 | Junie | 命令 | file | `.junie/commands/` | `.md` | [→](https://www.jetbrains.com/junie/) |
@@ -67,29 +73,40 @@
 | Kilo Code | 命令 | file | `.kilo/commands/` | `.md` | [→](https://kilocode.ai) |
 | Kilo Code | 技能 | directory | `.kilo/skills/` | — | [→](https://kilocode.ai) |
 | Kilo Code | 子代理 | file | `.kilo/agents/` | `.md` | [→](https://kilocode.ai) |
-| Kimi Code | AGENTS.md | file | `.kimi-code/` | `.md` | [→](https://kimi.moonshot.cn) |
-| Kimi Code | 技能 | directory | `.kimi-code/skills/` | — | [→](https://kimi.moonshot.cn) |
-| Kimi Code | 子代理 | file | `.kimi-code/agents/` | `.md` | [→](https://kimi.moonshot.cn) |
+| Kimi Code | AGENTS.md | file | `.kimi/` | `.md` | [→](https://github.com/MoonshotAI/kimi-cli) |
+| Kimi Code | 技能 | directory | `.kimi/skills/` | — | [→](https://github.com/MoonshotAI/kimi-cli) |
+| Kimi Code | 子代理 | file | `.kimi/agents/` | `.md` | [→](https://github.com/MoonshotAI/kimi-cli) |
 | Kiro | 代理 | file | `.kiro/agents/` | `.md` | [→](https://kiro.dev) |
 | Kiro | 规则 | file | `.kiro/steering/` | `.md` | [→](https://kiro.dev) |
 | Kiro | 技能 | directory | `.kiro/skills/` | — | [→](https://kiro.dev) |
+| Mistral Vibe | 代理 | file | `.vibe/agents/` | `.md` | [→](https://github.com/mistralai/mistral-vibe) |
+| Mistral Vibe | 提示词 | file | `.vibe/prompts/` | `.md` | [→](https://github.com/mistralai/mistral-vibe) |
+| Mistral Vibe | 技能 | directory | `.vibe/skills/` | — | [→](https://github.com/mistralai/mistral-vibe) |
+| OpenClaw | 技能 | directory | `.agents/skills/` | — | [→](https://openclaw.ai) |
 | OpenCode | Agents | file | `.opencode/agents/` | `.md` | [→](https://opencode.ai/docs/agents/) |
+| OpenCode | AGENTS.md | file | `.`（根目录） | `.md` | [→](https://opencode.ai/docs/rules/) |
 | OpenCode | Commands | file | `.opencode/commands/` | `.md` | [→](https://opencode.ai/docs/commands/) |
 | OpenCode | 规则 | file | `.opencode/rules/` | `.md` | [→](https://opencode.ai) |
 | OpenCode | Skills | directory | `.opencode/skills/` | — | [→](https://opencode.ai/docs/skills/) |
 | OpenCode | Tools | file | `.opencode/tools/` | `.ts`, `.js` | [→](https://opencode.ai/docs/tools/) |
+| OpenHands | 技能 | directory | `.agents/skills/` | — | [→](https://docs.openhands.dev/overview/skills) |
 | Pi | AGENTS.md | file | `.`（根目录） | `.md` | [→](https://github.com/badlogic/pi-skills) |
-| Pi | 提示词 | file | `.pi/prompts/` | `.md` | [→](https://github.com/badlogic/pi-skills) |
-| Pi | 技能 | directory | `.pi/skills/` | — | [→](https://github.com/badlogic/pi-skills) |
+| Pi | 提示词 | file | `.pi/prompts/` | `.md` | [→](https://github.com/earendil-works/pi) |
+| Pi | 技能 | directory | `.pi/skills/` | — | [→](https://github.com/earendil-works/pi) |
+| Qoder | 技能 | directory | `.agents/skills/` | — | [→](https://qoder.com) |
 | Qwen Code | 代理 | file | `.qwen/agents/` | `.md` | [→](https://tongyi.aliyun.com) |
 | Qwen Code | 命令 | file | `.qwen/commands/` | `.md` | [→](https://tongyi.aliyun.com) |
 | Qwen Code | QWEN.md | file | `.`（根目录） | `.md` | [→](https://tongyi.aliyun.com) |
 | Qwen Code | 规则 | file | `.qwen/rules/` | `.md` | [→](https://tongyi.aliyun.com) |
 | Qwen Code | 技能 | directory | `.qwen/skills/` | — | [→](https://tongyi.aliyun.com) |
+| Roo Code | 命令 | file | `.roo/commands/` | `.md` | [→](https://docs.roocode.com/features/slash-commands) |
+| Roo Code | 规则 | file | `.roo/rules/` | `.md` | [→](https://docs.roocode.com/features/custom-instructions/) |
+| Roo Code | 技能 | directory | `.roo/skills/` | — | [→](https://docs.roocode.com/features/skills) |
 | Trae | 代理 | file | `.trae/agents/` | `.md` | [→](https://docs.trae.ai) |
 | Trae | 命令 | file | `.trae/commands/` | `.md` | [→](https://docs.trae.ai) |
 | Trae | Rules | file | `.trae/rules/` | `.md` | [→](https://docs.trae.ai/ide/rules) |
 | Trae | Skills | directory | `.trae/skills/` | — | [→](https://docs.trae.ai/ide/skills) |
+| Trae CN | 技能 | directory | `.trae/skills/` | — | [→](https://www.trae.cn) |
 | Warp | Rules | file | `.`（根目录） | `.md` | [→](https://docs.warp.dev/agent-platform/capabilities/rules) |
 | Warp | Skills | directory | `.agents/skills/` | — | [→](https://docs.warp.dev/agent-platform/capabilities/skills) |
 | Windsurf | 命令 | file | `.windsurf/workflows/` | `.md` | [→](https://docs.windsurf.com) |
