@@ -5,7 +5,6 @@
 <!-- REF_TABLE:START -->
 | 工具 | 类型 | 模式 | 默认源目录 | 文件后缀 | 文档 |
 |------|------|------|------------|----------|------|
-| **通用** | **AGENTS.md** | file | `.`（根目录） | `.md` | [→](https://agents.md/) |
 | Aider | 技能 | directory | `.aider/skills/` | — | [→](https://aider.chat) |
 | Amp | 技能 | directory | `.agents/skills/` | — | [→](https://amp.ai) |
 | Antigravity CLI | 技能 | directory | `.agents/skills/` | — | [→](https://antigravity.google/docs/skills) |
@@ -90,6 +89,7 @@
 | Trae | 命令 | file | `.trae/commands/` | `.md` | [→](https://docs.trae.ai) |
 | Trae | Rules | file | `.trae/rules/` | `.md` | [→](https://docs.trae.ai/ide/rules) |
 | Trae | Skills | directory | `.trae/skills/` | — | [→](https://docs.trae.ai/ide/skills) |
+| **通用** | **AGENTS.md** | file | `.`（根目录） | `.md` | [→](https://agents.md/) |
 | Warp | Rules | file | `.`（根目录） | `.md` | [→](https://docs.warp.dev/agent-platform/capabilities/rules) |
 | Warp | Skills | directory | `.agents/skills/` | — | [→](https://docs.warp.dev/agent-platform/capabilities/skills) |
 | Windsurf | 命令 | file | `.windsurf/workflows/` | `.md` | [→](https://docs.windsurf.com) |

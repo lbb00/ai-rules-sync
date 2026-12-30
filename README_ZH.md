@@ -124,7 +124,6 @@ _此表由 `docs/supported-tools.json` 通过 `npm run docs:sync-tools` 自动�
 <!-- SUPPORTED_TOOLS_TABLE:START -->
 | 工具 | rules | skills | commands | agents | AGENTS.md | tools | prompts | instructions |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **通用** | — | — | — | — | ✅ | — | — | — |
 | Aider | — | ✅ | — | — | — | — | — | — |
 | Amp | — | ✅ | — | — | — | — | — | — |
 | Antigravity CLI | — | ✅ | ✅ | — | — | — | — | — |
@@ -150,6 +149,7 @@ _此表由 `docs/supported-tools.json` 通过 `npm run docs:sync-tools` 自动�
 | Pi | — | ✅ | — | — | ✅ | — | ✅ | — |
 | Qwen Code | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Trae | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| **通用** | — | — | — | — | ✅ | — | — | — |
 | Warp | ✅ | ✅ | — | — | — | — | — | — |
 | Windsurf | ✅ | ✅ | ✅ | — | — | — | — | — |
 | WorkBuddy | — | ✅ | — | — | — | — | — | — |

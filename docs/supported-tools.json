@@ -1,18 +1,5 @@
 [
   {
-    "toolEn": "**Universal**",
-    "toolZh": "**通用**",
-    "typeEn": "**AGENTS.md**",
-    "typeZh": "**AGENTS.md**",
-    "mode": "file",
-    "pathEn": ". (root)",
-    "pathZh": ".（根目录）",
-    "suffix": ".md",
-    "docLabelEn": "Standard",
-    "docLabelZh": "标准",
-    "docUrl": "https://agents.md/"
-  },
-  {
     "toolEn": "Aider",
     "toolZh": "Aider",
     "typeEn": "Skills",
@@ -1221,6 +1208,19 @@
     "docLabelEn": "Docs",
     "docLabelZh": "文档",
     "docUrl": "https://docs.trae.ai/ide/skills"
+  },
+  {
+    "toolEn": "**Universal**",
+    "toolZh": "**通用**",
+    "typeEn": "**AGENTS.md**",
+    "typeZh": "**AGENTS.md**",
+    "mode": "file",
+    "pathEn": ". (root)",
+    "pathZh": ".（根目录）",
+    "suffix": ".md",
+    "docLabelEn": "Standard",
+    "docLabelZh": "标准",
+    "docUrl": "https://agents.md/"
   },
   {
     "toolEn": "Warp",

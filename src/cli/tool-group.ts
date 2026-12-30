@@ -1,12 +1,5 @@
 /**
  * Registry-driven `ais <tool>` command group.
- *
- * Replaces the ~30 hand-written per-tool blocks that used to live in
- * index.ts (one copy-pasted install/add-all/import per tool, three
- * inconsistent shapes depending on when the tool was added). Every tool
- * now gets the same command set, generated straight from whatever adapters
- * `adapterRegistry` has for it — adding a new adapter to the registry is
- * enough to wire it into the CLI, no hand-written block required.
  */
 
 import path from 'path';
@@ -18,10 +11,13 @@ import { adapterRegistry } from '../adapters/index.js';
 import { cliNameForTool, broadcastGroupForSubtype } from '../adapters/cli-groups.js';
 import { registerAdapterCommands } from './register.js';
 import { parseSourceDirParams } from './source-dir-parser.js';
-import { handleImport } from '../commands/handlers.js';
+import { handleImport, previewImport } from '../commands/handlers.js';
 import { installEntriesForTool, installAllUserEntries } from '../commands/install.js';
 import { handleAddAll } from '../commands/add-all.js';
 import { getTargetRepo } from '../commands/helpers.js';
+import { CliError, ExitCode } from './errors.js';
+import { emitCommandError, emitJson, runWithStderrLogs } from './output.js';
+import { isJsonMode } from './runtime.js';
 
 /**
  * Collector for commander to accumulate multiple option values (e.g. repeated -s).
@@ -31,7 +27,7 @@ function collect(value: string, previous: string[]): string[] {
 }
 
 function printAddAllSummary(
-  result: { installed: number; skipped: number; errors: Array<{ entry: string; error: string }> },
+  result: { installed: number; skipped: number; conflicts: Array<{ entry: string; error: string }>; errors: Array<{ entry: string; error: string }> },
   quiet: boolean | undefined
 ): void {
   if (quiet) {
@@ -43,6 +39,10 @@ function printAddAllSummary(
   if (result.skipped > 0) {
     console.log(chalk.yellow(`  Skipped: ${result.skipped}`));
   }
+  if (result.conflicts.length > 0) {
+    console.log(chalk.red(`  Conflicts: ${result.conflicts.length}`));
+    result.conflicts.forEach(c => console.log(chalk.red(`    - ${c.entry}: ${c.error}`)));
+  }
   if (result.errors.length > 0) {
     console.log(chalk.red(`  Errors: ${result.errors.length}`));
     result.errors.forEach(e => {
@@ -51,10 +51,6 @@ function printAddAllSummary(
   }
 }
 
-/**
- * Human-readable label for help text, derived from the CLI group name
- * (not the internal `tool` field) so it matches what the user actually typed.
- */
 function humanize(cliName: string): string {
   return cliName
     .split(/[-_]/)
@@ -80,26 +76,9 @@ async function isFile(targetPath: string): Promise<boolean> {
 
 export interface ImportDetectionResult {
   adapter: SyncAdapter;
-  /**
-   * The actual on-disk file/directory name matched — may differ from the
-   * name the user typed when a suffix was appended to find it (e.g. typed
-   * "foo", matched "foo.mdc"). importEntry()/manager.import() require the
-   * exact on-disk name (no suffix resolution of their own), so callers must
-   * pass this through instead of the user's raw input.
-   */
   resolvedName: string;
 }
 
-/**
- * Find the adapter whose target path matches `name`, for `import` subtype
- * auto-detection. Must be type-aware (mode + fileSuffixes/hybridFileSuffixes),
- * not just fs.pathExists — adapters can nest (e.g. cline-commands' targetDir
- * `.clinerules/workflows` sits inside cline-rules' targetDir `.clinerules`),
- * so a plain existence check on the un-suffixed path can hit the wrong
- * adapter or miss a real match entirely (file-mode entries live at
- * `<targetDir>/<name><suffix>`, not `<targetDir>/<name>`). Exported for
- * direct testing without going through Commander/process.exit.
- */
 export async function detectImportAdapter(
   adapters: SyncAdapter[],
   projectPath: string,
@@ -114,8 +93,6 @@ export async function detectImportAdapter(
       }
     } else if (adapter.mode === 'file') {
       const suffixes = adapter.fileSuffixes && adapter.fileSuffixes.length > 0 ? adapter.fileSuffixes : [''];
-      // name may already carry its suffix (e.g. "foo.md") — check the exact
-      // path before trying to append a suffix a second time.
       if (suffixes.some(suffix => suffix && name.endsWith(suffix)) && await isFile(targetPath)) {
         return { adapter, resolvedName: name };
       }
@@ -125,8 +102,6 @@ export async function detectImportAdapter(
         }
       }
     } else if (adapter.mode === 'hybrid') {
-      // directory, or file possibly already carrying its suffix, else try
-      // each hybridFileSuffixes candidate (mirrors createMultiSuffixResolver).
       if (await fs.pathExists(targetPath)) {
         return { adapter, resolvedName: name };
       }
@@ -140,25 +115,12 @@ export async function detectImportAdapter(
   return null;
 }
 
-/**
- * "A, B, or C" — matches the phrasing the hand-written import error messages
- * used before this factory replaced them.
- */
 function formatTargetDirList(dirs: string[]): string {
   if (dirs.length <= 1) return dirs[0] ?? '';
   if (dirs.length === 2) return `${dirs[0]} or ${dirs[1]}`;
   return `${dirs.slice(0, -1).join(', ')}, or ${dirs[dirs.length - 1]}`;
 }
 
-/**
- * Flat `<tool> add`/`<tool> remove` used to write directly to a default
- * subtype. That default guess was a frequent source of surprise once tools
- * had more than one subtype, so 1.0 removes the real behavior and leaves a
- * hidden stub that always fails with the two commands that replace it: the
- * subtype-scoped version, and (once broadcast groups land) the cross-tool
- * version. Hidden rather than unregistered so users following old tutorials
- * get an actionable message instead of Commander's "unknown command".
- */
 function printStubRedirect(options: {
   action: 'add' | 'remove';
   cliName: string;
@@ -172,21 +134,32 @@ function printStubRedirect(options: {
   const localArgs = secondaryArg ? `${primaryArg} ${secondaryArg}` : primaryArg;
   const broadcastGroup = broadcastGroupForSubtype(defaultSubtype);
 
+  const next: string[] = [`ais ${cliName} ${defaultSubtype} ${action} ${localArgs}`];
+  if (broadcastGroup) {
+    next.push(`ais ${broadcastGroup} ${action} ${primaryArg} --tools ${cliName}`);
+  }
+
+  if (isJsonMode()) {
+    emitCommandError(`${cliName}.${action}`, new CliError(
+      `\`ais ${cliName} ${action}\` no longer writes anything directly — pick a subtype (${subtypeList}).`,
+      {
+        code: 'INVALID_USAGE',
+        exitCode: ExitCode.INVALID_USAGE,
+        hint: `Specify one of ${cliName}'s subtypes: ${subtypeList}.`,
+        next,
+      }
+    ), { json: true });
+    return;
+  }
+
   console.error(chalk.red(`\`ais ${cliName} ${action}\` no longer writes anything directly — pick a subtype.`));
   console.error(chalk.gray(`${cliName} subtypes: ${subtypeList}`));
   console.error(chalk.gray('Try one of:'));
-  console.error(chalk.gray(`  ais ${cliName} ${defaultSubtype} ${action} ${localArgs}`));
-  if (broadcastGroup) {
-    console.error(chalk.gray(`  ais ${broadcastGroup} ${action} ${primaryArg} --tools ${cliName}`));
+  for (const cmd of next) {
+    console.error(chalk.gray(`  ${cmd}`));
   }
 }
 
-/**
- * Registers the full `ais <tool>` command group for one tool: a subgroup per
- * adapter (add/remove/install/add-all/import, via the existing
- * registerAdapterCommands), a tool-wide install/add-all/import that operate
- * across all of the tool's adapters, and the hidden add/remove stubs.
- */
 export function registerToolGroup(program: Command, tool: string): void {
   const adapters = adapterRegistry.getForTool(tool);
   if (adapters.length === 0) {
@@ -200,41 +173,76 @@ export function registerToolGroup(program: Command, tool: string): void {
     .command(cliName)
     .description(`Manage ${label} assets in a project`);
 
-  // ---- subtype subgroups: ais <tool> <subtype> add/remove/install/add-all/import ----
+  // ---- subtype subgroups (already sorted A-Z by adapterRegistry.getForTool) ----
   for (const adapter of adapters) {
     const subgroup = group.command(adapter.subtype).description(`Manage ${label} ${adapter.subtype}`);
     registerAdapterCommands({ adapter, parentCommand: subgroup, programOpts: () => program.opts() });
   }
 
-  // ---- ais <tool> install [-g|-u] ----
+  // ---- ais <tool> install [-g|-u] [--dry-run] [--json] ----
   group
     .command('install')
     .description(`Install all ${label} entries from config`)
     .option('-g, --global', 'Install all user config entries (~/.config/ai-rules-sync/user.json)')
     .option('-u, --user', 'Alias for --global')
-    .action(async (cmdOptions: { global?: boolean; user?: boolean }) => {
+    .option('--dry-run', 'Preview changes without applying')
+    .option('--json', 'Output result as JSON')
+    .action(async (cmdOptions: { global?: boolean; user?: boolean; dryRun?: boolean; json?: boolean }) => {
+      const useJson = Boolean(cmdOptions.json || program.opts().json || isJsonMode());
       try {
-        if (cmdOptions.global || cmdOptions.user) {
-          await installAllUserEntries(adapters);
-          return;
+        const isGlobal = Boolean(cmdOptions.global || cmdOptions.user);
+        const report = isGlobal
+          ? (useJson
+              ? (await runWithStderrLogs(() => installAllUserEntries(adapters, { dryRun: cmdOptions.dryRun }))).report
+              : (await installAllUserEntries(adapters, { dryRun: cmdOptions.dryRun })).report)
+          : (useJson
+              ? await runWithStderrLogs(() => installEntriesForTool(adapters, process.cwd(), { dryRun: cmdOptions.dryRun }))
+              : await installEntriesForTool(adapters, process.cwd(), { dryRun: cmdOptions.dryRun }));
+
+        const exitCode = report.conflicts.length > 0 ? ExitCode.CONFLICT : ExitCode.SUCCESS;
+        if (useJson) {
+          emitJson({
+            ok: exitCode === ExitCode.SUCCESS,
+            command: `${cliName}.install`,
+            dryRun: Boolean(cmdOptions.dryRun),
+            changed: report.linked > 0,
+            exitCode,
+            tool: cliName,
+            scope: isGlobal ? 'user' : 'project',
+            linked: report.linked,
+            noop: report.noop,
+            conflicts: report.conflicts,
+            skipped: report.skipped,
+            actions: report.actions,
+            errors: report.conflicts.map(c => ({
+              code: 'TARGET_CONFLICT',
+              message: c.error,
+              path: c.targetPath,
+              entry: c.alias,
+            })),
+          });
         }
-        await installEntriesForTool(adapters, process.cwd());
+
+        if (exitCode !== ExitCode.SUCCESS) {
+          process.exit(exitCode);
+        }
       } catch (error: any) {
-        console.error(chalk.red(`Error installing ${label} entries:`), error.message);
-        process.exit(1);
+        const code = emitCommandError(`${cliName}.install`, error, { json: useJson });
+        process.exit(code);
       }
     });
 
-  // ---- ais <tool> add-all [...] (project-only, see design §6.3) ----
+  // ---- ais <tool> add-all [...] ----
   group
     .command('add-all')
     .description(`Add all ${label} entries from repository`)
     .option('--dry-run', 'Preview without making changes')
     .option('-f, --force', 'Overwrite existing entries')
-    .option('-i, --interactive', 'Prompt for each entry')
+    .option('-i, --interactive', 'Prompt for each entry (requires TTY)')
     .option('-l, --local', 'Add to ai-rules-sync.local.json')
     .option('--skip-existing', 'Skip entries already in config')
     .option('--quiet', 'Minimal output')
+    .option('--json', 'Output result as JSON')
     .option('-s, --source-dir <path>', 'Custom source directory (can be repeated)', collect)
     .action(async (options: {
       dryRun?: boolean;
@@ -243,24 +251,28 @@ export function registerToolGroup(program: Command, tool: string): void {
       local?: boolean;
       skipExisting?: boolean;
       quiet?: boolean;
+      json?: boolean;
       sourceDir?: string[];
     }) => {
+      const useJson = Boolean(options.json || program.opts().json || isJsonMode());
       try {
         const projectPath = process.cwd();
         const opts = program.opts();
         const currentRepo = await getTargetRepo(opts);
 
-        let sourceDirOverrides;
+        let sourceDirOverrides: ReturnType<typeof parseSourceDirParams> | undefined;
         if (options.sourceDir && options.sourceDir.length > 0) {
           try {
             sourceDirOverrides = parseSourceDirParams(options.sourceDir, tool);
           } catch (error: any) {
-            console.error(chalk.red('Error parsing --source-dir:'), error.message);
-            process.exit(1);
+            throw new CliError(`Error parsing --source-dir: ${error.message}`, {
+              code: 'INVALID_USAGE',
+              exitCode: ExitCode.INVALID_USAGE,
+            });
           }
         }
 
-        const result = await handleAddAll(
+        const run = () => handleAddAll(
           projectPath,
           currentRepo,
           adapterRegistry,
@@ -272,22 +284,49 @@ export function registerToolGroup(program: Command, tool: string): void {
             interactive: options.interactive,
             isLocal: options.local,
             skipExisting: options.skipExisting,
-            quiet: options.quiet,
+            quiet: useJson ? true : options.quiet,
             sourceDirOverrides
           }
         );
 
-        printAddAllSummary(result, options.quiet);
-        if (result.errors.length > 0) {
-          process.exit(1);
+        const result = useJson ? await runWithStderrLogs(run) : await run();
+        const exitCode = result.errors.length > 0
+          ? ExitCode.GENERAL_ERROR
+          : result.conflicts.length > 0
+            ? ExitCode.CONFLICT
+            : ExitCode.SUCCESS;
+
+        if (useJson) {
+          emitJson({
+            ok: exitCode === ExitCode.SUCCESS,
+            command: `${cliName}.add-all`,
+            dryRun: Boolean(options.dryRun),
+            changed: result.installed > 0,
+            exitCode,
+            tool: cliName,
+            installed: result.installed,
+            skipped: result.skipped,
+            conflicts: result.conflicts,
+            actions: result.actions,
+            errors: [
+              ...result.conflicts.map(c => ({ code: 'TARGET_CONFLICT', message: c.error, path: c.targetPath, entry: c.entry })),
+              ...result.errors.map(e => ({ code: 'RUNTIME_ERROR', message: e.error, entry: e.entry })),
+            ],
+          });
+        } else {
+          printAddAllSummary(result, options.quiet);
+        }
+
+        if (exitCode !== ExitCode.SUCCESS) {
+          process.exit(exitCode);
         }
       } catch (error: any) {
-        console.error(chalk.red(`Error in ${cliName} add-all:`), error.message);
-        process.exit(1);
+        const code = emitCommandError(`${cliName}.add-all`, error, { json: useJson });
+        process.exit(code);
       }
     });
 
-  // ---- ais <tool> import <name> (project-only, type-matched subtype detection) ----
+  // ---- ais <tool> import <name> ----
   group
     .command('import <name>')
     .description(`Import ${label} entry from project to repository (auto-detects subtype)`)
@@ -296,7 +335,9 @@ export function registerToolGroup(program: Command, tool: string): void {
     .option('-f, --force', 'Overwrite if entry already exists in repository')
     .option('-p, --push', 'Push to remote repository after commit')
     .option('--dry-run', 'Preview changes without applying')
+    .option('--json', 'Output result as JSON')
     .action(async (name: string, options) => {
+      const useJson = Boolean(options.json || program.opts().json || isJsonMode());
       try {
         const projectPath = process.cwd();
         const repo = await getTargetRepo(program.opts());
@@ -304,30 +345,87 @@ export function registerToolGroup(program: Command, tool: string): void {
 
         if (!detected) {
           const dirs = formatTargetDirList(adapters.map(a => a.targetDir));
-          throw new Error(`Entry "${name}" not found in ${dirs}.`);
+          throw new CliError(`Entry "${name}" not found in ${dirs}.`, {
+            code: 'ENTRY_NOT_FOUND',
+            exitCode: ExitCode.GENERAL_ERROR,
+          });
         }
 
         const { adapter: foundAdapter, resolvedName } = detected;
-        console.log(chalk.gray(`Detected ${foundAdapter.subtype}: ${resolvedName}`));
-        await handleImport(foundAdapter, { projectPath, repo, isLocal: options.local || false }, resolvedName, options);
+        const ctx = { projectPath, repo, isLocal: options.local || false };
+
+        if (useJson && options.dryRun) {
+          const preview = await previewImport(foundAdapter, ctx, resolvedName, options);
+          if (preview.sourceIsSymlink) {
+            throw new CliError(`Entry "${resolvedName}" is already a symlink (already managed by ai-rules-sync)`, {
+              code: 'TARGET_CONFLICT',
+              exitCode: ExitCode.CONFLICT,
+              path: preview.sourcePath,
+            });
+          }
+          if (preview.destinationExists && !options.force) {
+            throw new CliError(`Entry "${resolvedName}" already exists in rules repository at ${preview.destinationPath}. Use --force to overwrite.`, {
+              code: 'IMPORT_CONFLICT',
+              exitCode: ExitCode.CONFLICT,
+              path: preview.destinationPath,
+            });
+          }
+          emitJson({
+            ok: true,
+            command: `${cliName}.import`,
+            dryRun: true,
+            changed: true,
+            exitCode: ExitCode.SUCCESS,
+            tool: cliName,
+            subtype: foundAdapter.subtype,
+            name: resolvedName,
+            preview,
+            actions: [
+              { op: 'commit', tool: foundAdapter.tool, subtype: foundAdapter.subtype, entry: resolvedName, sourcePath: preview.sourcePath, targetPath: preview.destinationPath, status: 'will-do' },
+            ],
+            errors: [],
+          });
+          return;
+        }
+
+        if (!useJson) {
+          console.log(chalk.gray(`Detected ${foundAdapter.subtype}: ${resolvedName}`));
+        }
+        const run = () => handleImport(foundAdapter, ctx, resolvedName, options);
+        if (useJson) await runWithStderrLogs(run);
+        else await run();
+
+        if (useJson) {
+          emitJson({
+            ok: true,
+            command: `${cliName}.import`,
+            dryRun: Boolean(options.dryRun),
+            changed: !options.dryRun,
+            exitCode: ExitCode.SUCCESS,
+            tool: cliName,
+            subtype: foundAdapter.subtype,
+            name: resolvedName,
+            errors: [],
+          });
+        }
       } catch (error: any) {
-        console.error(chalk.red(`Error importing ${label} entry:`), error.message);
-        process.exit(1);
+        const code = emitCommandError(`${cliName}.import`, error, { json: useJson });
+        process.exit(code);
       }
     });
 
-  // ---- hidden ais <tool> add/remove stubs (design §6.6) ----
+  // ---- hidden ais <tool> add/remove stubs ----
   group
     .command('add <name> [alias]', { hidden: true })
     .action((name: string, alias: string | undefined) => {
       printStubRedirect({ action: 'add', cliName, adapters, primaryArg: name, secondaryArg: alias });
-      process.exit(1);
+      process.exit(ExitCode.INVALID_USAGE);
     });
 
   group
     .command('remove <alias>', { hidden: true })
     .action((alias: string) => {
       printStubRedirect({ action: 'remove', cliName, adapters, primaryArg: alias });
-      process.exit(1);
+      process.exit(ExitCode.INVALID_USAGE);
     });
 }

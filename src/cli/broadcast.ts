@@ -36,6 +36,9 @@ import { discoverEntriesForAdapter } from '../commands/add-all.js';
 import { resolveProfileTools } from '../commands/profiles.js';
 import { formatGlobalInstallGuidance } from '../commands/install-guidance.js';
 import { inspectSourceRecoverability } from '../commands/recoverability.js';
+import { ExitCode } from './errors.js';
+import { emitCommandError, emitJson, runWithStderrLogs } from './output.js';
+import { isJsonMode } from './runtime.js';
 
 /**
  * Commander collector for --tools: accumulates across repeated flags AND
@@ -126,19 +129,8 @@ async function repoHasEntry(
   return { hit: exists };
 }
 
-/** Temporarily swallow console output — used around handlers that print unconditionally, for --json. */
-async function withSilencedConsole<T>(fn: () => Promise<T>): Promise<T> {
-  const original = { log: console.log, error: console.error, warn: console.warn };
-  console.log = () => {};
-  console.error = () => {};
-  console.warn = () => {};
-  try {
-    return await fn();
-  } finally {
-    console.log = original.log;
-    console.error = original.error;
-    console.warn = original.warn;
-  }
+async function runQuietly<T>(fn: () => Promise<T>, routeToStderr = false): Promise<T> {
+  return runWithStderrLogs(fn, { silent: !routeToStderr });
 }
 
 /** Context for building the exact replacement command in a CONCEPT_HINTS error. */
@@ -183,7 +175,7 @@ export function resolveScopeAdapters(
   }
 
   if (all) {
-    return groupMembers;
+    return [...groupMembers].sort((a, b) => cliNameForTool(a.tool).localeCompare(cliNameForTool(b.tool)));
   }
 
   const supportedCliNames = groupMembers.map(a => cliNameForTool(a.tool)).sort();
@@ -435,7 +427,7 @@ async function addOneName(
       // config" lines unconditionally. Broadcasting to N tools would repeat
       // that whole block N times, so silence it here too (not just --json)
       // and print one aligned summary line per tool instead.
-      const result = await withSilencedConsole(() => handleAdd(adapter, ctx, name, alias, addOptions));
+      const result = await runQuietly(() => handleAdd(adapter, ctx, name, alias, addOptions));
       const targetPath = path.join(isGlobal ? os.homedir() : process.cwd(), adapterTargetDir(adapter, isGlobal), result.targetName);
       if (result.linked) {
         installed++;
@@ -494,22 +486,35 @@ async function runAdd(
     });
     const repo = await getTargetRepo(program.opts());
 
-    if (options.dryRun) {
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
+    const effectiveOptions = { ...options, json: useJson };
+
+    if (effectiveOptions.dryRun) {
       const rowsByName = await Promise.all(names.map(n =>
         Promise.all(targets.map(adapter => buildAddPreviewRow(adapter, repo, n, alias, isGlobal)))
       ));
       const rows = rowsByName.flat();
-      const strictFailures = selectStrictFailures(rows, options.strict);
+      const strictFailures = selectStrictFailures(rows, effectiveOptions.strict);
+      const dryExitCode = strictFailures.length > 0 ? ExitCode.GENERAL_ERROR : ExitCode.SUCCESS;
 
-      if (options.json) {
-        console.log(JSON.stringify({
+      if (useJson) {
+        emitJson({
+          ok: dryExitCode === ExitCode.SUCCESS,
+          command: `${groupName}.add`,
           group: groupName,
           dryRun: true,
+          changed: rows.some(r => r.action === 'will-add'),
+          exitCode: dryExitCode,
           results: rows,
-          errors: strictFailures.map(r => ({ tool: r.tool, error: r.error ?? 'not found in repository' })),
+          errors: strictFailures.map(r => ({
+            code: 'ENTRY_NOT_FOUND',
+            tool: r.tool,
+            message: r.error ?? 'not found in repository',
+            error: r.error ?? 'not found in repository',
+          })),
           installed: rows.filter(r => r.action === 'will-add').length,
           skipped: rows.filter(r => r.action !== 'will-add').length
-        }, null, 2));
+        });
       } else {
         if (names.length === 1) {
           printAddPreviewTable(groupName, rows);
@@ -534,25 +539,48 @@ async function runAdd(
       return;
     }
 
-    if (!options.json) {
+    if (!useJson) {
       console.log(chalk.gray(`Using repository: ${chalk.cyan(repo.name)} (${repo.url})`));
     }
 
     const combined: AddOneNameResult = { results: [], errors: [], installed: 0, skipped: 0 };
     for (const name of names) {
-      if (names.length > 1 && !options.json) {
+      if (names.length > 1 && !useJson) {
         console.log(chalk.bold(`\n${name}:`));
       }
-      const one = await addOneName(targets, repo, name, alias, isGlobal, options);
+      const one = await addOneName(targets, repo, name, alias, isGlobal, effectiveOptions);
       combined.results.push(...one.results);
       combined.errors.push(...one.errors);
       combined.installed += one.installed;
       combined.skipped += one.skipped;
     }
 
+    const conflictResults = combined.results.filter(r => r.action === 'skip: conflict');
+    const exitCode = combined.errors.length > 0
+      ? ExitCode.GENERAL_ERROR
+      : conflictResults.length > 0
+        ? ExitCode.CONFLICT
+        : ExitCode.SUCCESS;
+    const structuredErrors = [
+      ...combined.errors.map(e => ({ code: 'RUNTIME_ERROR', entry: e.entry, message: e.error, error: e.error })),
+      ...conflictResults.map(r => ({ code: 'TARGET_CONFLICT', entry: r.cliName, path: r.targetPath, message: r.error ?? 'Target conflict', error: r.error ?? 'Target conflict' })),
+    ];
+
     const recoverability = isGlobal ? await inspectSourceRecoverability(repo) : undefined;
-    if (options.json) {
-      console.log(JSON.stringify({ group: groupName, results: combined.results, errors: combined.errors, installed: combined.installed, skipped: combined.skipped, recoverability }, null, 2));
+    if (useJson) {
+      emitJson({
+        ok: exitCode === ExitCode.SUCCESS,
+        command: `${groupName}.add`,
+        group: groupName,
+        dryRun: false,
+        changed: combined.installed > 0,
+        exitCode,
+        results: combined.results,
+        errors: structuredErrors,
+        installed: combined.installed,
+        skipped: combined.skipped,
+        recoverability
+      });
     } else {
       console.log(chalk.bold('\nSummary:'));
       console.log(chalk.green(`  Installed: ${combined.installed}`));
@@ -572,12 +600,12 @@ async function runAdd(
       }
     }
 
-    if (combined.errors.length > 0) {
-      process.exit(1);
+    if (exitCode !== ExitCode.SUCCESS) {
+      process.exit(exitCode);
     }
   } catch (error: any) {
-    console.error(chalk.red(error.message));
-    process.exit(1);
+    const code = emitCommandError(`${groupName}.add`, error, { json: Boolean(options.json || program.opts().json || isJsonMode()) });
+    process.exit(code);
   }
 }
 
@@ -658,7 +686,7 @@ async function runAddAll(
         const addOptions: AddOptions = { local: options.local, user: isGlobal };
 
         try {
-          const result = await withSilencedConsole(() => handleAdd(adapter, ctx, entry.entryName, undefined, addOptions));
+          const result = await runQuietly(() => handleAdd(adapter, ctx, entry.entryName, undefined, addOptions));
           if (result.linked) {
             installed++;
             rows.push({ tool: adapter.tool, cliName, entry: entry.entryName, action: 'linked' });
@@ -677,9 +705,32 @@ async function runAddAll(
       }
     }
 
-    if (options.json) {
-      console.log(JSON.stringify({ group: groupName, dryRun: !!options.dryRun, rows, errors, installed, skipped }, null, 2));
-      if (errors.length > 0) process.exit(1);
+    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
+    const conflictRows = rows.filter(r => r.action === 'skip: conflict');
+    const exitCode = errors.length > 0
+      ? ExitCode.GENERAL_ERROR
+      : conflictRows.length > 0
+        ? ExitCode.CONFLICT
+        : ExitCode.SUCCESS;
+    const structuredErrors = [
+      ...errors.map(e => ({ code: 'RUNTIME_ERROR', entry: e.entry, message: e.error, error: e.error })),
+      ...conflictRows.map(r => ({ code: 'TARGET_CONFLICT', entry: `${r.cliName}/${r.entry}`, message: r.error ?? 'Target conflict', error: r.error ?? 'Target conflict' })),
+    ];
+
+    if (useJson) {
+      emitJson({
+        ok: exitCode === ExitCode.SUCCESS,
+        command: `${groupName}.add-all`,
+        group: groupName,
+        dryRun: !!options.dryRun,
+        changed: installed > 0,
+        exitCode,
+        rows,
+        errors: structuredErrors,
+        installed,
+        skipped
+      });
+      if (exitCode !== ExitCode.SUCCESS) process.exit(exitCode);
       return;
     }
 
@@ -711,12 +762,12 @@ async function runAddAll(
       errors.forEach(e => console.log(chalk.red(`    - ${e.entry}: ${e.error}`)));
     }
 
-    if (errors.length > 0) {
-      process.exit(1);
+    if (exitCode !== ExitCode.SUCCESS) {
+      process.exit(exitCode);
     }
   } catch (error: any) {
-    console.error(chalk.red(error.message));
-    process.exit(1);
+    const code = emitCommandError(`${groupName}.add-all`, error, { json: Boolean(options.json || program.opts().json || isJsonMode()) });
+    process.exit(code);
   }
 }
 
@@ -754,7 +805,7 @@ async function removeOneName(
     const cliName = cliNameForTool(adapter.tool);
     try {
       const run = () => handleRemove(adapter, projectPath, name, isGlobal, { dryRun: options.dryRun });
-      const result = options.json ? await withSilencedConsole(run) : await run();
+      const result = options.json ? await runQuietly(run) : await run();
       if (result.removedFrom.length > 0) {
         removed++;
       } else {
@@ -805,8 +856,21 @@ async function runRemove(
       combined.skipped += one.skipped;
     }
 
-    if (options.json) {
-      console.log(JSON.stringify({ group: groupName, dryRun: !!options.dryRun, results: combined.results, errors: combined.errors, removed: combined.removed, skipped: combined.skipped }, null, 2));
+    const useJson = Boolean(options.json || isJsonMode());
+    const exitCode = combined.errors.length > 0 ? ExitCode.GENERAL_ERROR : ExitCode.SUCCESS;
+    if (useJson) {
+      emitJson({
+        ok: exitCode === ExitCode.SUCCESS,
+        command: `${groupName}.remove`,
+        group: groupName,
+        dryRun: !!options.dryRun,
+        changed: combined.removed > 0,
+        exitCode,
+        results: combined.results,
+        errors: combined.errors.map(e => ({ code: 'RUNTIME_ERROR', entry: e.entry, message: e.error, error: e.error })),
+        removed: combined.removed,
+        skipped: combined.skipped
+      });
     } else if (!options.dryRun) {
       console.log(chalk.bold('\nSummary:'));
       console.log(chalk.green(`  Removed: ${combined.removed}`));
@@ -819,12 +883,12 @@ async function runRemove(
       }
     }
 
-    if (combined.errors.length > 0) {
-      process.exit(1);
+    if (exitCode !== ExitCode.SUCCESS) {
+      process.exit(exitCode);
     }
   } catch (error: any) {
-    console.error(chalk.red(error.message));
-    process.exit(1);
+    const code = emitCommandError(`${groupName}.remove`, error, { json: Boolean(options.json || isJsonMode()) });
+    process.exit(code);
   }
 }
 
@@ -858,8 +922,16 @@ async function runList(
       };
     });
 
-    if (options.json) {
-      console.log(JSON.stringify({ group: groupName, scope: isGlobal ? 'user' : 'project', tools: rows }, null, 2));
+    if (options.json || isJsonMode()) {
+      emitJson({
+        ok: true,
+        command: `${groupName}.list`,
+        exitCode: ExitCode.SUCCESS,
+        group: groupName,
+        scope: isGlobal ? 'user' : 'project',
+        tools: rows,
+        errors: [],
+      });
       return;
     }
 
@@ -869,8 +941,8 @@ async function runList(
       console.log(`  ${row.cliName.padEnd(12)} ${String(row.configured.length).padEnd(3)} configured -> ${label}`);
     }
   } catch (error: any) {
-    console.error(chalk.red(error.message));
-    process.exit(1);
+    const code = emitCommandError(`${groupName}.list`, error, { json: Boolean(options.json || isJsonMode()) });
+    process.exit(code);
   }
 }
 
@@ -880,7 +952,7 @@ async function runList(
  * only wires them into Commander, it doesn't decide what a group covers.
  */
 export function registerBroadcastGroups(program: Command): void {
-  for (const groupName of Object.keys(BROADCAST_GROUPS)) {
+  for (const groupName of Object.keys(BROADCAST_GROUPS).sort((a, b) => a.localeCompare(b))) {
     const groupMembers = adapterRegistry.all().filter(adapter => BROADCAST_GROUPS[groupName].includes(adapter.subtype));
     const cliNames = groupMembers.map(a => cliNameForTool(a.tool)).sort();
 

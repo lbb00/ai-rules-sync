@@ -183,6 +183,7 @@ class DefaultAdapterRegistry implements AdapterRegistry {
 
         const toolAdapters = this.toolMap.get(adapter.tool) || [];
         toolAdapters.push(adapter);
+        toolAdapters.sort((a, b) => a.subtype.localeCompare(b.subtype));
         this.toolMap.set(adapter.tool, toolAdapters);
     }
 
@@ -195,16 +196,18 @@ class DefaultAdapterRegistry implements AdapterRegistry {
     }
 
     getForTool(tool: string): SyncAdapter[] {
-        return this.toolMap.get(tool) || [];
+        return [...(this.toolMap.get(tool) || [])].sort((a, b) => a.subtype.localeCompare(b.subtype));
     }
 
     getDefaultForTool(tool: string): SyncAdapter | undefined {
-        const toolAdapters = this.toolMap.get(tool);
-        return toolAdapters?.[0];
+        const toolAdapters = this.getForTool(tool);
+        return toolAdapters[0];
     }
 
     all(): SyncAdapter[] {
-        return Array.from(this.adapters.values());
+        return Array.from(this.adapters.values()).sort(
+            (a, b) => a.tool.localeCompare(b.tool) || a.subtype.localeCompare(b.subtype)
+        );
     }
 }
 

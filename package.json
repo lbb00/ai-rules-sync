@@ -18,7 +18,8 @@
     "release:publish": "changeset publish"
   },
   "files": [
-    "dist"
+    "dist",
+    "skills"
   ],
   "license": "Unlicense",
   "repository": {

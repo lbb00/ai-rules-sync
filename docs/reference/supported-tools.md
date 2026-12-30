@@ -5,7 +5,6 @@ Source paths, sync modes, file suffixes, and documentation links for every suppo
 <!-- REF_TABLE:START -->
 | Tool | Type | Mode | Default Source Directory | File Suffixes | Docs |
 |------|------|------|--------------------------|---------------|------|
-| **Universal** | **AGENTS.md** | file | `.` (root) | `.md` | [→](https://agents.md/) |
 | Aider | Skills | directory | `.aider/skills/` | — | [→](https://aider.chat) |
 | Amp | Skills | directory | `.agents/skills/` | — | [→](https://amp.ai) |
 | Antigravity CLI | Skills | directory | `.agents/skills/` | — | [→](https://antigravity.google/docs/skills) |
@@ -90,6 +89,7 @@ Source paths, sync modes, file suffixes, and documentation links for every suppo
 | Trae | Commands | file | `.trae/commands/` | `.md` | [→](https://docs.trae.ai) |
 | Trae | Rules | file | `.trae/rules/` | `.md` | [→](https://docs.trae.ai/ide/rules) |
 | Trae | Skills | directory | `.trae/skills/` | — | [→](https://docs.trae.ai/ide/skills) |
+| **Universal** | **AGENTS.md** | file | `.` (root) | `.md` | [→](https://agents.md/) |
 | Warp | Rules | file | `.` (root) | `.md` | [→](https://docs.warp.dev/agent-platform/capabilities/rules) |
 | Warp | Skills | directory | `.agents/skills/` | — | [→](https://docs.warp.dev/agent-platform/capabilities/skills) |
 | Windsurf | Commands | file | `.windsurf/workflows/` | `.md` | [→](https://docs.windsurf.com) |

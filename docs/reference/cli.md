@@ -178,19 +178,19 @@ ais cursor rules import my-rule         # same, explicit subtype
 
 **Tools and subtypes** (representative — see [Supported Tools](/reference/supported-tools) for the full 30+ list):
 
-| Tool | Subtypes | Example |
-|------|----------|---------|
-| `cursor` | rules, commands, skills, agents | `ais cursor rules add react` |
-| `copilot` | instructions, prompts, skills, agents | `ais copilot instructions add x` |
-| `claude` | rules, skills, agents, md | `ais claude md add CLAUDE --user` |
-| `trae` | rules, skills | `ais trae rules add x` |
-| `opencode` | rules, commands, skills, agents, tools | `ais opencode skills add x` |
-| `codex` | rules, skills, agents, md | `ais codex md add AGENTS` |
-| `gemini` | commands, skills, agents, md | `ais gemini md add GEMINI` |
-| `warp` | skills | `ais warp skills add x` |
-| `windsurf` | rules, skills, commands | `ais windsurf rules add x` |
-| `cline` | rules, skills, commands, agents | `ais cline rules add x` |
+| Tool | Subtypes (A–Z) | Example |
+|------|----------------|---------|
 | `agents-md` | file | `ais agents-md file add .` |
+| `claude` | agents, md, rules, skills | `ais claude md add CLAUDE --user` |
+| `cline` | agents, commands, rules, skills | `ais cline rules add x` |
+| `codex` | agents, md, rules, skills | `ais codex md add AGENTS` |
+| `copilot` | agents, instructions, prompts, skills | `ais copilot instructions add x` |
+| `cursor` | agents, commands, rules, skills | `ais cursor rules add react` |
+| `gemini` | agents, commands, md, skills | `ais gemini md add GEMINI` |
+| `opencode` | agents, commands, rules, skills, tools | `ais opencode skills add x` |
+| `trae` | agents, commands, rules, skills | `ais trae rules add x` |
+| `warp` | skills | `ais warp skills add x` |
+| `windsurf` | commands, rules, skills | `ais windsurf rules add x` |
 
 Same command shape for every tool: `ais <tool> <subtype> add <name> [alias]`.
 
@@ -281,6 +281,51 @@ ais config user show
 ais config user set <path>
 ais config user reset
 ```
+
+
+## AI-Agent & Non-Interactive Usage
+
+`ais` is designed to be invoked safely by AI coding agents and CI pipelines:
+
+- **Global flags**:
+  - `--json` — Emit machine-readable JSON on `stdout` (even on errors) and route incidental logs to `stderr`. Implies `--no-input`.
+  - `--no-input` / `--non-interactive` — Never block on stdin prompts; interactive-only flags such as `add-all -i` fail fast with exit code `2` (`NEEDS_INPUT`). Also active automatically when `CI=true` or stdin/stdout is not a TTY.
+  - `-y, --yes` — Automatically accept non-destructive prompts.
+- **Git subprocess safety**: In non-interactive mode, `GIT_TERMINAL_PROMPT=0` and `GCM_INTERACTIVE=never` are injected automatically so git never hangs waiting for credentials.
+- **`--dry-run` & idempotency**: Mutating commands (`add`, `remove`, `install`, `add-all`, `import`, `init`, `use`, `update`, `config repo remove/prune`) support `--dry-run` with a structured `actions` plan in `--json` mode. Re-running `init`, `add`, or `install` when already in the desired state is a clean no-op (`changed: false`, exit `0`).
+
+### `ais schema [command...]` & `ais --help --json`
+
+Output a live, machine-readable JSON schema generated directly from the CLI command tree and adapter registry:
+
+```bash
+ais schema                      # full CLI schema, tools (A-Z), broadcast groups, exit codes
+ais schema skills add           # schema for a specific command
+ais schema config               # JSON Schema (Draft 2020-12) for all config files
+ais schema config project       # project | user | global | repo
+ais --help --json               # alias for ais schema
+```
+
+### `ais skill`
+
+Output or install the bundled `SKILL.md` so AI coding agents immediately know how to invoke `ais` safely:
+
+```bash
+ais skill                               # print bundled SKILL.md
+ais skill --json                        # JSON with path and content
+ais skill --install ~/.claude/skills/ais
+ais skill --install .agents/skills/ais --dry-run --json
+```
+
+### Exit Codes
+
+| Code | Name | Meaning |
+|---:|---|---|
+| `0` | `SUCCESS` | Command succeeded (including idempotent no-op and successful `--dry-run`). |
+| `1` | `GENERAL_ERROR` | General runtime error, or `ais doctor` found `missing`/`stale` entries. |
+| `2` | `INVALID_USAGE` | Invalid arguments/options, unknown tool/profile, malformed/unsupported config, or `NEEDS_INPUT` in non-interactive mode. |
+| `3` | `CONFLICT` | Target conflict (real file/directory exists at symlink path, `init` conflict without `--force`, or `ais doctor` conflict). |
+| `4` | `GIT_ERROR` | Git clone/pull/fetch/push or authentication failure. |
 
 ## Migrating from pre-1.0
 

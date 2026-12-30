@@ -339,9 +339,10 @@ export async function handleRemove(
       console.log(chalk.gray('  Config entries: none'));
     }
 
-    if (target.exists) {
-      const kind = target.isSymlink ? 'symlink' : 'file/directory';
-      console.log(chalk.gray(`  Filesystem: remove ${target.targetPath} (${kind})`));
+    if (target.exists && target.isSymlink) {
+      console.log(chalk.gray(`  Filesystem: remove symlink ${target.targetPath}`));
+    } else if (target.exists) {
+      console.log(chalk.yellow(`  Filesystem: skip ${target.targetPath} (real file/directory — not a symlink, will not delete)`));
     } else {
       console.log(chalk.gray(`  Filesystem: no matching path found (checked around ${target.targetPath})`));
     }

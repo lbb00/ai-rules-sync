@@ -50,12 +50,12 @@ export function cliNameForTool(tool: string): string {
  * (antigravity's "workflows", opencode's "tools") stay tool-scoped.
  */
 export const BROADCAST_GROUPS: Record<string, readonly string[]> = {
-  skills: ['skills'],
   agents: ['agents'],
-  rules: ['rules'],
   commands: ['commands'],
   md: ['md', 'file'], // 'file' = agents-md's subtype; AGENTS.md is "the md file" to users
-  prompts: ['prompts']
+  prompts: ['prompts'],
+  rules: ['rules'],
+  skills: ['skills']
 };
 
 /** Reverse of BROADCAST_GROUPS, built once: subtype -> broadcast group name. */
@@ -87,8 +87,8 @@ export const CONCEPT_HINTS: Record<string, Record<string, string>> = {
 
 /** Top-level commands a broadcast group name must never collide with. */
 const RESERVED_TOP_LEVEL_WORDS: readonly string[] = [
-  'use', 'init', 'list', 'ls', 'status', 'search', 'check', 'doctor', 'update', 'config', 'install', 'add-all', 'import',
-  'git', 'completion', '_complete'
+  '_complete', 'add-all', 'check', 'completion', 'config', 'doctor', 'env', 'git', 'import', 'init', 'install',
+  'list', 'ls', 'schema', 'search', 'skill', 'status', 'update', 'use'
 ];
 
 /**

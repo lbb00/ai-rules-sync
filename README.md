@@ -127,7 +127,6 @@ _This table is generated from `docs/supported-tools.json` via `npm run docs:sync
 <!-- SUPPORTED_TOOLS_TABLE:START -->
 | Tool | rules | skills | commands | agents | AGENTS.md | tools | prompts | instructions |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Universal** | — | — | — | — | ✅ | — | — | — |
 | Aider | — | ✅ | — | — | — | — | — | — |
 | Amp | — | ✅ | — | — | — | — | — | — |
 | Antigravity CLI | — | ✅ | ✅ | — | — | — | — | — |
@@ -153,6 +152,7 @@ _This table is generated from `docs/supported-tools.json` via `npm run docs:sync
 | Pi | — | ✅ | — | — | ✅ | — | ✅ | — |
 | Qwen Code | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Trae | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| **Universal** | — | — | — | — | ✅ | — | — | — |
 | Warp | ✅ | ✅ | — | — | — | — | — | — |
 | Windsurf | ✅ | ✅ | ✅ | — | — | — | — | — |
 | WorkBuddy | — | ✅ | — | — | — | — | — | — |

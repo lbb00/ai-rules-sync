@@ -101,9 +101,17 @@ function updateMarkedBlock(content, replacement, startMarker = START_MARKER, end
   return `${before}\n${replacement}\n${after}`;
 }
 
+function stripMd(value) {
+  return String(value).replace(/\*\*/g, '').trim();
+}
+
 async function main() {
   const raw = await readFile(dataPath, 'utf8');
-  const entries = JSON.parse(raw);
+  const entries = JSON.parse(raw).sort(
+    (a, b) =>
+      stripMd(a.toolEn).localeCompare(stripMd(b.toolEn), 'en', { sensitivity: 'base' }) ||
+      stripMd(a.typeEn).localeCompare(stripMd(b.typeEn), 'en', { sensitivity: 'base' })
+  );
 
   // ----- Update README.md (English) -----
   const enMatrix = [
