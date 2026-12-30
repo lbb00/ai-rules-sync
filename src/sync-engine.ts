@@ -14,6 +14,19 @@ import { getRepoSourceConfig, getSourceDir, getSourceFileOverride, getSourceDirO
 /**
  * Link an entry using the specified adapter
  */
+
+function assertSafeTargetPath(absoluteRoot: string, targetPath: string): void {
+    if (targetPath.includes('\0')) {
+        throw new Error(`Invalid target path containing null byte: "${targetPath}"`);
+    }
+    const resolvedRoot = path.resolve(absoluteRoot);
+    const resolvedTarget = path.resolve(targetPath);
+    const rel = path.relative(resolvedRoot, resolvedTarget);
+    if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
+        throw new Error(`Target path "${targetPath}" escapes project root "${resolvedRoot}"`);
+    }
+}
+
 export async function linkEntry(
     adapter: SyncAdapter,
     options: SyncOptions
@@ -99,14 +112,15 @@ export async function linkEntry(
 
     const targetDir = path.join(absoluteProjectPath, targetDirPath);
     const targetPath = path.join(targetDir, targetName);
+    assertSafeTargetPath(absoluteProjectPath, targetPath);
 
     // Ensure target directory exists
     await fs.ensureDir(targetDir);
 
-    // Create symlink
-    if (await fs.pathExists(targetPath)) {
-        const stats = await fs.lstat(targetPath);
-        if (stats.isSymbolicLink()) {
+    // Create symlink — use lstat (not pathExists) so dangling/broken symlinks are detected and replaced
+    const existingStats = await fs.lstat(targetPath).catch(() => null);
+    if (existingStats) {
+        if (existingStats.isSymbolicLink()) {
             console.log(chalk.yellow(`Entry "${targetName}" already linked. Re-linking...`));
             await fs.remove(targetPath);
         } else {
@@ -161,6 +175,7 @@ export async function unlinkEntry(
     // Try to find the actual file - it may have a suffix added
     let actualFileName = alias;
     let targetPath = path.join(targetDir, alias);
+    assertSafeTargetPath(absoluteProjectPath, targetPath);
     let targetStats = await fs.lstat(targetPath).catch(() => null);
 
     if (!targetStats) {
