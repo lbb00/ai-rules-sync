@@ -1,20 +1,5 @@
 [
   {
-    "toolEn": "**Universal**",
-    "toolZh": "**通用**",
-    "typeEn": "**AGENTS.md**",
-    "typeZh": "**AGENTS.md**",
-    "mode": "file",
-    "pathEn": ". (root)",
-    "pathZh": ".（根目录）",
-    "suffix": ".md",
-    "docUrl": "https://agents.md/",
-    "docLabelEn": "Standard",
-    "docLabelZh": "标准",
-    "noteEn": "",
-    "noteZh": ""
-  },
-  {
     "toolEn": "AdaL",
     "toolZh": "AdaL",
     "typeEn": "Skills",
@@ -3268,6 +3253,21 @@
     "docLabelZh": "文档",
     "noteEn": "User global: ~/.trae-cn/skills",
     "noteZh": "全局路径：~/.trae-cn/skills"
+  },
+  {
+    "toolEn": "**Universal**",
+    "toolZh": "**通用**",
+    "typeEn": "**AGENTS.md**",
+    "typeZh": "**AGENTS.md**",
+    "mode": "file",
+    "pathEn": ". (root)",
+    "pathZh": ".（根目录）",
+    "suffix": ".md",
+    "docUrl": "https://agents.md/",
+    "docLabelEn": "Standard",
+    "docLabelZh": "标准",
+    "noteEn": "",
+    "noteZh": ""
   },
   {
     "toolEn": "Warp",

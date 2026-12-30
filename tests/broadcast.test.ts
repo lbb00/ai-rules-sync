@@ -26,9 +26,12 @@ describe('resolveScopeAdapters', () => {
     );
   });
 
-  it('returns every group member for --all', () => {
+  it('returns every group member for --all sorted by CLI name A-Z', () => {
     const members = groupMembers('rules');
-    expect(resolveScopeAdapters('rules', members, undefined, true)).toEqual(members);
+    const expected = [...members].sort((a, b) =>
+      cliNameForTool(a.tool).localeCompare(cliNameForTool(b.tool))
+    );
+    expect(resolveScopeAdapters('rules', members, undefined, true)).toEqual(expected);
   });
 
   it('resolves a valid --tools CLI name to its adapter', () => {
