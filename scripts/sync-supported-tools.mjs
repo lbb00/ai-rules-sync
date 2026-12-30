@@ -32,6 +32,7 @@ const typeToColumn = {
   '**AGENTS.md**': 'AGENTS.md',
   'AGENTS.md': 'AGENTS.md',
   'QWEN.md': 'AGENTS.md',
+  'CONVENTIONS.md': 'AGENTS.md',
 };
 
 function buildMatrixHeader(lang) {

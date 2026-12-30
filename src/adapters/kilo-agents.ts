@@ -7,6 +7,7 @@ export const kiloAgentsAdapter = createBaseAdapter({
   configPath: ['kilo', 'agents'],
   defaultSourceDir: '.kilo/agents',
   targetDir: '.kilo/agents',
+  userTargetDir: '.config/kilo/agents',
   mode: 'file',
   fileSuffixes: ['.md'],
   resolveSource: createMultiSuffixResolver(['.md'], 'Agent'),

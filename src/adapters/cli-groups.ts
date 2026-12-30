@@ -3,15 +3,16 @@ import { adapterRegistry } from './index.js';
 /**
  * CLI command group name -> adapter.tool, for the cases where they diverge.
  * The literal word a user types at the root (`ais agy ...`) only differs from
- * the adapter registry's internal `tool` field for antigravity-cli ("agy")
- * and factorydroid ("droid") — every other tool's CLI group name equals its
+ * the adapter registry's internal `tool` field for antigravity-cli ("agy"),
+ * deepseek ("dsh"), and factorydroid ("droid") — every other tool's CLI group name equals its
  * `tool` field verbatim. This is the single source of truth for that fact;
  * it replaces the two previously-duplicated tables (TOOL_CLI_ALIASES in
  * commands/add-all.ts, TOOL_CLI_GROUPS in completion/scripts.ts).
  */
 export const CLI_GROUP_TOOL_MAP: Record<string, string> = {
   agy: 'antigravity-cli',
-  droid: 'factorydroid'
+  droid: 'factorydroid',
+  dsh: 'deepseek'
 };
 
 /** Reverse of CLI_GROUP_TOOL_MAP, built once: adapter.tool -> CLI group name. */
@@ -50,12 +51,12 @@ export function cliNameForTool(tool: string): string {
  * (antigravity's "workflows", opencode's "tools") stay tool-scoped.
  */
 export const BROADCAST_GROUPS: Record<string, readonly string[]> = {
-  skills: ['skills'],
   agents: ['agents'],
-  rules: ['rules'],
   commands: ['commands'],
   md: ['md', 'file'], // 'file' = agents-md's subtype; AGENTS.md is "the md file" to users
-  prompts: ['prompts']
+  prompts: ['prompts'],
+  rules: ['rules'],
+  skills: ['skills']
 };
 
 /** Reverse of BROADCAST_GROUPS, built once: subtype -> broadcast group name. */

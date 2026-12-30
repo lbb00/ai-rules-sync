@@ -5,7 +5,8 @@ export const kimiSkillsAdapter = createBaseAdapter({
   tool: 'kimi',
   subtype: 'skills',
   configPath: ['kimi', 'skills'],
-  defaultSourceDir: '.kimi-code/skills',
-  targetDir: '.kimi-code/skills',
+  defaultSourceDir: '.kimi/skills',
+  targetDir: '.kimi/skills',
+  userTargetDir: '.kimi/skills',
   mode: 'directory',
 });

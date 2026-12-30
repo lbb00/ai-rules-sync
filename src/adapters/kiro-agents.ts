@@ -7,6 +7,7 @@ export const kiroAgentsAdapter = createBaseAdapter({
   configPath: ['kiro', 'agents'],
   defaultSourceDir: '.kiro/agents',
   targetDir: '.kiro/agents',
+  userTargetDir: '.kiro/agents',
   mode: 'file',
   fileSuffixes: ['.md'],
   resolveSource: createMultiSuffixResolver(['.md'], 'Agent'),

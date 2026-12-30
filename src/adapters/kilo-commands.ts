@@ -7,6 +7,7 @@ export const kiloCommandsAdapter = createBaseAdapter({
   configPath: ['kilo', 'commands'],
   defaultSourceDir: '.kilo/commands',
   targetDir: '.kilo/commands',
+  userTargetDir: '.config/kilo/commands',
   mode: 'file',
   fileSuffixes: ['.md'],
   resolveSource: createMultiSuffixResolver(['.md'], 'Command'),

@@ -7,6 +7,7 @@ export const kiroRulesAdapter = createBaseAdapter({
   configPath: ['kiro', 'rules'],
   defaultSourceDir: '.kiro/steering',
   targetDir: '.kiro/steering',
+  userTargetDir: '.kiro/steering',
   mode: 'file',
   fileSuffixes: ['.md'],
   resolveSource: createMultiSuffixResolver(['.md'], 'Rule'),

@@ -7,5 +7,6 @@ export const deepagentsSkillsAdapter = createBaseAdapter({
   configPath: ['deepagents', 'skills'],
   defaultSourceDir: '.deepagents/skills',
   targetDir: '.deepagents/skills',
+  userTargetDir: '.deepagents/agent/skills',
   mode: 'directory',
 });

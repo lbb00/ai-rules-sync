@@ -7,5 +7,6 @@ export const deepagentsAgentsAdapter = createBaseAdapter({
   configPath: ['deepagents', 'agents'],
   defaultSourceDir: '.deepagents/agents',
   targetDir: '.deepagents/agents',
+  userTargetDir: '.deepagents/agent/agents',
   mode: 'directory',
 });

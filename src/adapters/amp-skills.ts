@@ -7,5 +7,6 @@ export const ampSkillsAdapter = createBaseAdapter({
   configPath: ['amp', 'skills'],
   defaultSourceDir: '.agents/skills',
   targetDir: '.agents/skills',
+  userTargetDir: '.config/agents/skills',
   mode: 'directory',
 });

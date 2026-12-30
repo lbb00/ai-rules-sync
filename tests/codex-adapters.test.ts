@@ -94,6 +94,7 @@ describe('Codex Adapters', () => {
       expect(adapters.map(a => a.name).sort()).toEqual([
         'codex-agents',
         'codex-md',
+        'codex-prompts',
         'codex-rules',
         'codex-skills',
       ]);
