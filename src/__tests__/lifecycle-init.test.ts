@@ -111,7 +111,9 @@ describe('initRulesRepository', () => {
 
     const config = await fs.readJson(result.configPath);
     const tools = Object.keys(config.sourceDir);
-    expect(tools).toContain('cursor');
+    // cursor & claude share agents/commands/rules/skills under wildcard '*', while claude keeps non-shared md/workflows
+    expect(tools).toContain('*');
+    expect(Object.keys(config.sourceDir['*'] || {})).toEqual(expect.arrayContaining(['agents', 'commands', 'rules', 'skills']));
     expect(tools).toContain('claude');
     expect(tools).not.toContain('copilot');
     expect(tools).not.toContain('trae');

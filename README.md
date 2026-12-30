@@ -128,42 +128,91 @@ _This table is generated from `docs/supported-tools.json` via `npm run docs:sync
 | Tool | rules | skills | commands | agents | AGENTS.md | tools | prompts | instructions |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **Universal** | — | — | — | — | ✅ | — | — | — |
+| AdaL | — | ✅ | — | — | — | — | — | — |
 | Aider | — | ✅ | — | — | ✅ | — | — | — |
-| Amp | — | ✅ | — | — | — | — | — | — |
+| AiderDesk | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| Amp | — | ✅ | — | — | ✅ | — | — | — |
 | Antigravity CLI | ✅ | ✅ | ✅ | — | — | — | — | — |
 | Augment Code | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
-| Claude Code | ✅ | ✅ | — | ✅ | ✅ | — | — | — |
+| Autohand Code CLI | — | ✅ | — | — | — | — | — | — |
+| bb | — | ✅ | — | — | ✅ | — | — | — |
+| Claude Code | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Cline | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| CodeArts Agent | — | ✅ | — | — | — | — | — | — |
 | CodeBuddy | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
-| Codex | ✅ | ✅ | — | ✅ | ✅ | — | — | — |
+| Codebuff | — | — | — | — | ✅ | — | — | — |
+| Codemaker | — | ✅ | — | — | — | — | — | — |
+| Codewhale | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Command Code | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Continue | ✅ | ✅ | — | ✅ | — | — | ✅ | — |
-| Crush | — | ✅ | — | — | — | — | — | — |
+| Crush | — | ✅ | ✅ | — | ✅ | — | — | — |
 | Cursor | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
-| DeepAgents | — | ✅ | — | ✅ | ✅ | — | — | — |
-| DeepSeek | — | ✅ | — | — | ✅ | — | — | — |
+| Deep Agents | — | ✅ | — | ✅ | ✅ | — | — | — |
+| DeepSeek Harness (dsh) | — | ✅ | — | — | ✅ | — | — | — |
+| Devin | — | ✅ | — | ✅ | ✅ | — | — | — |
 | Factory Droid | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Firebender | — | ✅ | — | — | — | — | — | — |
+| ForgeCode | — | ✅ | — | — | — | — | — | — |
+| fx | — | ✅ | — | ✅ | ✅ | — | — | — |
 | Gemini CLI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Gemini in Android Studio | — | ✅ | — | — | — | — | — | — |
 | GitHub Copilot | — | ✅ | — | ✅ | — | — | ✅ | ✅ |
-| Goose | — | ✅ | — | — | — | — | — | — |
-| Hermes Agent | ✅ | ✅ | — | — | — | — | — | — |
-| Junie | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| GitHub Copilot CLI | — | ✅ | — | ✅ | — | — | — | — |
+| GitLab Duo CLI | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| Goose | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| Grok Build | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Hermes Agent | — | ✅ | — | — | ✅ | — | — | — |
+| IBM Bob | ✅ | ✅ | ✅ | — | — | — | — | — |
+| jcode | — | ✅ | — | — | — | — | — | — |
+| JetBrains AI Assistant | ✅ | ✅ | — | — | — | — | — | — |
+| JetBrains Junie | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
 | Kilo Code | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
-| Kimi Code | — | ✅ | — | ✅ | ✅ | — | — | — |
-| Kiro | ✅ | ✅ | — | ✅ | — | — | — | — |
+| Kimchi | — | ✅ | — | — | — | — | — | — |
+| Kimi Code CLI | — | ✅ | — | ✅ | ✅ | — | — | — |
+| Kiro | ✅ | ✅ | — | ✅ | — | — | ✅ | — |
+| Kode | — | ✅ | — | — | — | — | — | — |
+| Letta Code | — | ✅ | — | ✅ | — | — | — | — |
+| Lingma | — | ✅ | — | — | — | — | — | — |
+| MCPJam | — | ✅ | — | — | — | — | — | — |
+| Meta Muse Code | — | ✅ | — | ✅ | ✅ | — | — | — |
+| MiMo Code | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| MiniMax Code | — | ✅ | — | — | — | — | — | — |
 | Mistral Vibe | — | ✅ | — | ✅ | — | — | ✅ | — |
-| OpenClaw | — | ✅ | — | — | — | — | — | — |
+| Mux | — | ✅ | — | — | — | — | — | — |
+| Neovate | — | ✅ | — | — | — | — | — | — |
+| Ona | — | ✅ | — | — | — | — | — | — |
+| OpenAI Codex | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | — |
+| OpenBitFun | — | ✅ | — | ✅ | — | — | — | — |
+| OpenClaw | — | ✅ | — | — | ✅ | — | — | — |
 | OpenCode | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — |
-| OpenHands | — | ✅ | — | — | — | — | — | — |
-| Pi | — | ✅ | — | — | ✅ | — | ✅ | — |
-| Qoder | — | ✅ | — | — | — | — | — | — |
+| OpenHands | ✅ | ✅ | — | ✅ | — | — | — | — |
+| Pi Coding Agent | — | ✅ | — | — | ✅ | — | ✅ | — |
+| Pochi | — | ✅ | — | — | — | — | — | — |
+| Poolside Pool | — | ✅ | — | — | — | — | — | — |
+| Qoder | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Qoder CN | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Qwen Code | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
-| Roo Code | ✅ | ✅ | ✅ | — | — | — | — | — |
-| Trae | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| Reasonix | — | ✅ | ✅ | — | ✅ | — | — | — |
+| Replit | — | ✅ | — | — | ✅ | — | — | — |
+| Roo Code | ✅ | ✅ | ✅ | — | ✅ | — | — | — |
+| Rovo CLI (Atlassian) | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Rovo Dev CLI (Atlassian) | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Snowflake Cortex Code | — | ✅ | — | ✅ | ✅ | — | — | — |
+| Tabnine CLI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Takt | — | ✅ | ✅ | ✅ | — | — | — | — |
+| Theia AI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Trae | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Trae CN | — | ✅ | — | — | — | — | — | — |
-| Warp | ✅ | ✅ | — | — | — | — | — | — |
+| Warp | — | ✅ | — | — | ✅ | — | — | — |
 | Windsurf | ✅ | ✅ | ✅ | — | — | — | — | — |
 | WorkBuddy | — | ✅ | — | — | — | — | — | — |
-| Zed | — | ✅ | — | — | — | — | — | — |
+| Xum | — | ✅ | — | ✅ | ✅ | — | — | — |
+| ZCode | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Zed | — | ✅ | — | — | ✅ | — | — | — |
+| Zencoder | — | ✅ | — | — | — | — | — | — |
+| Zenflow | — | ✅ | — | — | — | — | — | — |
+| Zero | — | ✅ | — | ✅ | ✅ | — | — | — |
+| Zoo Code | ✅ | ✅ | ✅ | — | ✅ | — | — | — |
 <!-- SUPPORTED_TOOLS_TABLE:END -->
 
 [Directory reference](./docs/reference/supported-tools.md) — source paths, modes, suffixes, and docs links. User mode (`--user`) syncs personal configs into `$HOME`.

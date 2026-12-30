@@ -5,8 +5,8 @@ export const qoderSkillsAdapter = createBaseAdapter({
   tool: 'qoder',
   subtype: 'skills',
   configPath: ['qoder', 'skills'],
-  defaultSourceDir: '.agents/skills',
-  targetDir: '.agents/skills',
-  userTargetDir: '.agents/skills',
+  defaultSourceDir: '.qoder/skills',
+  targetDir: '.qoder/skills',
+  userTargetDir: '.qoder/skills',
   mode: 'directory',
 });

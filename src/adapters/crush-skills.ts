@@ -5,8 +5,8 @@ export const crushSkillsAdapter = createBaseAdapter({
   tool: 'crush',
   subtype: 'skills',
   configPath: ['crush', 'skills'],
-  defaultSourceDir: '.agents/skills',
-  targetDir: '.agents/skills',
-  userTargetDir: '.agents/skills',
+  defaultSourceDir: '.crush/skills',
+  targetDir: '.crush/skills',
+  userTargetDir: '.config/crush/skills',
   mode: 'directory',
 });

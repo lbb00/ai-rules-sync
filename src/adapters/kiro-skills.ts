@@ -7,5 +7,6 @@ export const kiroSkillsAdapter = createBaseAdapter({
   configPath: ['kiro', 'skills'],
   defaultSourceDir: '.kiro/skills',
   targetDir: '.kiro/skills',
+  userTargetDir: '.kiro/skills',
   mode: 'directory',
 });
