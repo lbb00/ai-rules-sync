@@ -10,6 +10,16 @@ export { CURRENT_CONFIG_VERSION } from './config-schema.js';
 
 /** Wildcard key for fallback config when tool-specific config is not found */
 export const WILDCARD_TOOL = '*';
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+function isPlainObject(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function hasOwn(obj: Record<string, unknown>, key: string): boolean {
+    return !UNSAFE_KEYS.has(key) && Object.prototype.hasOwnProperty.call(obj, key);
+}
+
 
 /**
  * Source dir value: string (legacy) or discriminated union with mode.
@@ -219,6 +229,9 @@ async function readConfigFile<T>(filePath: string): Promise<T> {
     } catch (error: any) {
         throw new Error(`Failed to read ${filePath}: ${error.message}`);
     }
+    if (!isPlainObject(value)) {
+        throw new Error(`Failed to read ${filePath}: expected a JSON object`);
+    }
     assertSupportedConfigVersion(value, filePath);
     return value as T;
 }
@@ -238,8 +251,8 @@ export type ConfigPath = readonly string[];
 export function getAtPath(obj: unknown, configPath: ConfigPath): unknown {
     let current: unknown = obj;
     for (const key of configPath) {
-        if (!current || typeof current !== 'object') return undefined;
-        current = (current as Record<string, unknown>)[key];
+        if (!isPlainObject(current) || !hasOwn(current, key)) return undefined;
+        current = current[key];
     }
     return current;
 }
@@ -250,7 +263,12 @@ export function getAtPath(obj: unknown, configPath: ConfigPath): unknown {
 export function ensureAtPath(obj: Record<string, unknown>, configPath: ConfigPath): Record<string, unknown> {
     let current: Record<string, unknown> = obj;
     for (const key of configPath) {
-        current[key] ??= {};
+        if (UNSAFE_KEYS.has(key)) {
+            throw new Error(`Unsafe config key "${key}" is not allowed.`);
+        }
+        if (!isPlainObject(current[key])) {
+            current[key] = {};
+        }
         current = current[key] as Record<string, unknown>;
     }
     return current;
@@ -261,8 +279,8 @@ export function ensureAtPath(obj: Record<string, unknown>, configPath: ConfigPat
  */
 export function deleteAtPath(obj: unknown, configPath: ConfigPath, key: string): boolean {
     const parent = getAtPath(obj, configPath);
-    if (parent && typeof parent === 'object' && key in (parent as Record<string, unknown>)) {
-        delete (parent as Record<string, unknown>)[key];
+    if (isPlainObject(parent) && hasOwn(parent, key)) {
+        delete parent[key];
         return true;
     }
     return false;
@@ -276,7 +294,7 @@ export function deleteAtPath(obj: unknown, configPath: ConfigPath, key: string):
  * config key is the alias, not the source name.
  */
 export function isSourceNameConfigured(section: Record<string, RuleEntry>, sourceName: string): boolean {
-    if (sourceName in section) return true;
+    if (hasOwn(section as Record<string, unknown>, sourceName)) return true;
     return Object.values(section).some(
         entry => typeof entry === 'object' && entry !== null && entry.rule === sourceName
     );
@@ -365,31 +383,53 @@ export function normalizeConfig(raw: Record<string, unknown>): ProjectConfig {
  * Registry-driven: works with any tool/subtype combination present in the configs
  * without requiring a hardcoded tool list.
  */
-function mergeCombined(main: ProjectConfig, local: ProjectConfig): ProjectConfig {
+export function mergeCombined(main: ProjectConfig, local: ProjectConfig): ProjectConfig {
     const result: Record<string, unknown> = {};
+    const mainObj = isPlainObject(main) ? main as Record<string, unknown> : {};
+    const localObj = isPlainObject(local) ? local as Record<string, unknown> : {};
 
-    // Collect all top-level keys from both configs
-    const allKeys = new Set([...Object.keys(main), ...Object.keys(local)]);
+    // Collect all top-level keys from both configs (skipping unsafe prototype keys)
+    const allKeys = new Set([...Object.keys(mainObj), ...Object.keys(localObj)]);
 
     for (const key of allKeys) {
+        if (UNSAFE_KEYS.has(key)) continue;
         if (key === 'version' || key === 'requiresAis' || key === 'rootPath' || key === 'sourceDir') {
-            result[key] = main[key] ?? local[key];
+            result[key] = mainObj[key] ?? localObj[key];
         } else {
             // Tool section with subtypes: merge each subtype independently
-            const mainTool = (main[key] && typeof main[key] === 'object') ? main[key] as Record<string, unknown> : {};
-            const localTool = (local[key] && typeof local[key] === 'object') ? local[key] as Record<string, unknown> : {};
+            const mainTool = isPlainObject(mainObj[key]) ? mainObj[key] as Record<string, unknown> : {};
+            const localTool = isPlainObject(localObj[key]) ? localObj[key] as Record<string, unknown> : {};
             const subtypes = new Set([...Object.keys(mainTool), ...Object.keys(localTool)]);
-            result[key] = {};
+            const mergedTool: Record<string, unknown> = {};
             for (const subtype of subtypes) {
-                (result[key] as Record<string, unknown>)[subtype] = {
-                    ...((mainTool[subtype] as Record<string, unknown>) || {}),
-                    ...((localTool[subtype] as Record<string, unknown>) || {}),
-                };
+                if (UNSAFE_KEYS.has(subtype)) continue;
+                const mainSub = isPlainObject(mainTool[subtype]) ? mainTool[subtype] as Record<string, unknown> : {};
+                const localSub = isPlainObject(localTool[subtype]) ? localTool[subtype] as Record<string, unknown> : {};
+                const mergedSub: Record<string, unknown> = {};
+                for (const [k, v] of Object.entries(mainSub)) {
+                    if (!UNSAFE_KEYS.has(k)) mergedSub[k] = v;
+                }
+                for (const [k, v] of Object.entries(localSub)) {
+                    if (!UNSAFE_KEYS.has(k)) mergedSub[k] = v;
+                }
+                mergedTool[subtype] = mergedSub;
             }
+            result[key] = mergedTool;
         }
     }
 
     return result as unknown as ProjectConfig;
+}
+
+/**
+ * Merge 3 config layers in precedence order: local (private) > project (shared) > user (global).
+ */
+export function mergeLayeredConfigs(
+    user: ProjectConfig,
+    project: ProjectConfig,
+    local: ProjectConfig
+): ProjectConfig {
+    return mergeCombined(mergeCombined(user, project), local);
 }
 
 export async function getConfigSource(projectPath: string): Promise<ConfigSource> {
@@ -555,22 +595,21 @@ export function getEntryConfig(
     subtype: string,
     key: string
 ): RuleEntry | undefined {
+    if (!isPlainObject(projectConfig)) return undefined;
     const cfg = projectConfig as Record<string, unknown>;
-    const toolConfig = cfg[tool];
-    if (toolConfig && typeof toolConfig === 'object') {
-        const subtypeConfig = (toolConfig as Record<string, unknown>)[subtype];
-        if (subtypeConfig && typeof subtypeConfig === 'object') {
-            const entry = (subtypeConfig as Record<string, unknown>)[key];
-            if (entry !== undefined) return entry as RuleEntry;
+    const toolConfig = hasOwn(cfg, tool) ? cfg[tool] : undefined;
+    if (isPlainObject(toolConfig)) {
+        const subtypeConfig = hasOwn(toolConfig, subtype) ? toolConfig[subtype] : undefined;
+        if (isPlainObject(subtypeConfig) && hasOwn(subtypeConfig, key)) {
+            return subtypeConfig[key] as RuleEntry;
         }
     }
     if (tool !== WILDCARD_TOOL) {
-        const wildConfig = cfg[WILDCARD_TOOL];
-        if (wildConfig && typeof wildConfig === 'object') {
-            const subtypeConfig = (wildConfig as Record<string, unknown>)[subtype];
-            if (subtypeConfig && typeof subtypeConfig === 'object') {
-                const entry = (subtypeConfig as Record<string, unknown>)[key];
-                if (entry !== undefined) return entry as RuleEntry;
+        const wildConfig = hasOwn(cfg, WILDCARD_TOOL) ? cfg[WILDCARD_TOOL] : undefined;
+        if (isPlainObject(wildConfig)) {
+            const subtypeConfig = hasOwn(wildConfig, subtype) ? wildConfig[subtype] : undefined;
+            if (isPlainObject(subtypeConfig) && hasOwn(subtypeConfig, key)) {
+                return subtypeConfig[key] as RuleEntry;
             }
         }
     }

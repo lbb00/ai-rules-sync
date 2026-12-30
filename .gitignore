@@ -10,3 +10,8 @@ dist
 # VitePress
 docs/.vitepress/dist
 docs/.vitepress/cache
+
+# Formal verification build artifacts
+verification/lean/.lake
+verification/tla/states
+verification/tla/*_TTrace_*

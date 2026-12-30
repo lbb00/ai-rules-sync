@@ -11,6 +11,19 @@ import { DotfileCreateOptions, LinkResult, AddOptions, ApplyResult, ManifestEntr
  *   - Stow mode: no manifest, directory is the source of truth
  *   - Manifest mode: manifest tracks all linked entries
  */
+
+function assertSafeTargetPath(absoluteRoot: string, targetPath: string): void {
+    if (targetPath.includes('\0')) {
+        throw new Error(`Invalid target path containing null byte: "${targetPath}"`);
+    }
+    const resolvedRoot = path.resolve(absoluteRoot);
+    const resolvedTarget = path.resolve(targetPath);
+    const rel = path.relative(resolvedRoot, resolvedTarget);
+    if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
+        throw new Error(`Target path "${targetPath}" escapes target root "${resolvedRoot}"`);
+    }
+}
+
 export class DotfileManager {
     constructor(private opts: DotfileCreateOptions) {}
 
@@ -44,6 +57,13 @@ export class DotfileManager {
         const absoluteRoot = path.resolve(this.targetRoot);
         const targetDirAbsolute = path.join(absoluteRoot, targetDirPath);
         const targetPath = path.join(targetDirAbsolute, targetName);
+        assertSafeTargetPath(absoluteRoot, targetPath);
+
+        // Snapshot pre-existing symlink state for rollback if manifest.write fails
+        const prevStats = await this.lstatIfExists(targetPath);
+        const prevSymlinkTarget = prevStats?.isSymbolicLink()
+            ? await fs.readlink(targetPath)
+            : null;
 
         // Ensure target directory exists
         await fs.ensureDir(targetDirAbsolute);
@@ -56,13 +76,20 @@ export class DotfileManager {
         }
         console.log(chalk.green(`Linked "${resolved.name}" to project as "${targetName}".`));
 
-        // Write to manifest if one is provided
+        // Write to manifest if one is provided; roll back filesystem change if manifest write fails
         if (this.opts.manifest) {
             const manifestEntry: ManifestEntry = {
                 sourceName: name,
                 meta: { repoUrl, targetDir, alias },
             };
-            await this.opts.manifest.write(targetName, manifestEntry);
+            try {
+                await this.opts.manifest.write(targetName, manifestEntry);
+            } catch (err) {
+                if (linkResult === 'linked') {
+                    await this.restoreSymlinkState(targetPath, prevSymlinkTarget);
+                }
+                throw err;
+            }
         }
 
         return { sourceName: resolved.name, targetName, linked: true, targetPath };
@@ -88,6 +115,7 @@ export class DotfileManager {
         const targetDir = path.join(absoluteRoot, targetDirPath);
         let actualFileName = alias;
         let targetPath = path.join(targetDir, alias);
+        assertSafeTargetPath(absoluteRoot, targetPath);
 
         if (!await this.pathExistsNoFollow(targetPath)) {
             const found = await this.findWithCommonSuffix(targetDir, alias);
@@ -139,6 +167,7 @@ export class DotfileManager {
                     const absoluteRoot = path.resolve(this.targetRoot);
                     const targetDirAbsolute = path.join(absoluteRoot, targetDirPath);
                     const targetPath = path.join(targetDirAbsolute, targetName);
+                    assertSafeTargetPath(absoluteRoot, targetPath);
 
                     await fs.ensureDir(targetDirAbsolute);
 
@@ -377,25 +406,35 @@ export class DotfileManager {
         await fs.copy(targetFilePath, sourcePath);
         console.log(chalk.green(`Copied "${name}" to source.`));
 
-        // Remove original
+        // Remove original and replace with symlink — roll back to original user file on failure
         await fs.remove(targetFilePath);
+        try {
+            await this.doLink(sourcePath, targetFilePath);
+            console.log(chalk.green(`Linked "${name}" back to "${targetFilePath}".`));
 
-        // Create symlink
-        await this.doLink(sourcePath, targetFilePath);
-        console.log(chalk.green(`Linked "${name}" back to "${targetFilePath}".`));
+            const targetName = alias || path.basename(targetFilePath);
 
-        const targetName = alias || path.basename(targetFilePath);
+            // Write to manifest if one is provided
+            if (this.opts.manifest) {
+                const manifestEntry: ManifestEntry = {
+                    sourceName: name,
+                    meta: { alias, repoUrl },
+                };
+                await this.opts.manifest.write(targetName, manifestEntry);
+            }
 
-        // Write to manifest if one is provided
-        if (this.opts.manifest) {
-            const manifestEntry: ManifestEntry = {
-                sourceName: name,
-                meta: { alias, repoUrl },
-            };
-            await this.opts.manifest.write(targetName, manifestEntry);
+            return { sourceName: name, targetName, linked: true, targetPath: targetFilePath };
+        } catch (err) {
+            // Roll back: remove partial symlink if created and restore user file from sourcePath
+            const cur = await this.lstatIfExists(targetFilePath);
+            if (cur?.isSymbolicLink()) {
+                await fs.remove(targetFilePath).catch(() => {});
+            }
+            if (!await this.pathExistsNoFollow(targetFilePath) && await fs.pathExists(sourcePath)) {
+                await fs.copy(sourcePath, targetFilePath).catch(() => {});
+            }
+            throw err;
         }
-
-        return { sourceName: name, targetName, linked: true, targetPath: targetFilePath };
     }
 
     /**
@@ -412,22 +451,45 @@ export class DotfileManager {
      */
     private async doLink(source: string, target: string): Promise<'linked' | 'noop' | 'conflict'> {
         const st = await this.lstatIfExists(target);
+        let removedPreviousTarget: string | null = null;
         if (st) {
             if (!st.isSymbolicLink()) return 'conflict';
-            const current = await fs.readlink(target);
-            if (current !== source) {
-                // linkany rejects migrating an existing symlink; remove first via linkany.
-                await this.unlinkSymlinkWithLinkany(target);
+            const currentRaw = await fs.readlink(target);
+            const currentResolved = path.isAbsolute(currentRaw)
+                ? path.resolve(currentRaw)
+                : path.resolve(path.dirname(target), currentRaw);
+            if (currentResolved === path.resolve(source)) {
+                return 'noop';
             }
-            // current === source: linkany will detect isSymlinkTo → noop
+            // linkany rejects migrating an existing symlink; remove first via linkany
+            // and remember previous target so we can restore it on failure.
+            removedPreviousTarget = currentRaw;
+            await this.unlinkSymlinkWithLinkany(target);
         }
-        const { result } = await linkanyAdd(
-            { version: 1 as const, installs: [] },
-            { source, target, atomic: true }
-        );
-        if (!result.ok) throw new Error(result.errors.join('; ') || 'Failed to link');
-        const actuallyLinked = result.changes.some(c => c.action === 'symlink' || c.action === 'move');
-        return actuallyLinked ? 'linked' : 'noop';
+        try {
+            const { result } = await linkanyAdd(
+                { version: 1 as const, installs: [] },
+                { source, target, atomic: true }
+            );
+            if (!result.ok) throw new Error(result.errors.join('; ') || 'Failed to link');
+            const actuallyLinked = result.changes.some(c => c.action === 'symlink' || c.action === 'move');
+            return actuallyLinked ? 'linked' : 'noop';
+        } catch (err) {
+            if (removedPreviousTarget !== null) {
+                await this.restoreSymlinkState(target, removedPreviousTarget);
+            }
+            throw err;
+        }
+    }
+
+    private async restoreSymlinkState(target: string, previousTarget: string | null): Promise<void> {
+        const cur = await this.lstatIfExists(target);
+        if (cur?.isSymbolicLink()) {
+            await fs.remove(target).catch(() => {});
+        }
+        if (previousTarget !== null && !(await this.lstatIfExists(target))) {
+            await fs.symlink(previousTarget, target).catch(() => {});
+        }
     }
 
     /**
