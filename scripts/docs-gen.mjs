@@ -143,6 +143,10 @@ const TARGET_FILES = [
   'docs/zh/reference/verification.md',
   'docs/reference/cli.md',
   'docs/zh/reference/cli.md',
+  'docs/guide/ai-agents.md',
+  'docs/zh/guide/ai-agents.md',
+  'docs/guide/link-modes.md',
+  'docs/zh/guide/link-modes.md',
   'skills/ais/SKILL.md',
 ];
 

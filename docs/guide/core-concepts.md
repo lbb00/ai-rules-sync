@@ -1,89 +1,50 @@
 # Core Concepts
 
-## Cache, then compose
+Understanding five simple primitives unlocks everything in AIS 1.0.
 
-AIS never copies assets into your project.
+## 1. Single Source of Truth (Global Cache → Projects)
 
-```
-Git repositories  ──clone──►  ~/.config/ai-rules-sync/repos/  ──symlink──►  your projects
-```
+Rules repositories are Git repositories cloned once into your global cache:
 
-- Each Git remote is cloned **once** into the global cache
-- Each project’s [`ai-rules-sync.json`](/reference/configuration) lists which repos to use and where they land
-- A repo can feed many projects; a project can mix many repos and remap directories (Cursor rules → Claude rules)
+- Default config home: `~/.config/ai-rules-sync/`
+- Override via environment variable: `AIS_CONFIG_HOME` (highest priority) or `XDG_CONFIG_HOME`
+- Cached repositories live under `<config-home>/repos/<repo-name>/`
 
-Local checkouts work too: `ais use ~/my-rules-repo` puts a symlink in the cache.
+Every project links directly into the cache rather than copying files. Run `ais update` once and every linked workspace sees the latest changes immediately.
 
-## Asset repository
+## 2. Explicit Command Surface & Asset Subtypes
 
-A repository is a normal Git repo using each tool’s native paths:
+AIS 1.0 never guesses which tool or asset type you meant. Every adapter is addressed explicitly:
 
-```
-my-rules-repo/
-├── .cursor/rules/
-├── .cursor/skills/
-├── .claude/skills/
-├── .claude/CLAUDE.md
-├── AGENTS.md
-└── ai-rules-sync.json    # optional: custom sourceDir / rootPath
-```
+- **Single tool**: `ais <tool> <subtype> <add|remove|import|install|add-all> [name]`
+- **Broadcast group**: `ais <subtype> <add|remove|list> [name] --tools <list>|--profile <name>|--all`
 
-```bash
-ais use https://github.com/your-org/rules-repo.git
-ais ls
-ais use company-rules
-```
+Common subtypes across the 84 tools include `rules`, `skills`, `commands`, `agents`, `instructions`, `prompts`, `tools`, and instruction files (`claude-md`, `gemini-md`, `agents-md`).
 
-## Three operations
+## 3. Three Config Layers
 
-### `add` — consume
+| File | Scope | Committed to Git | Purpose |
+|---|---|---|---|
+| `ai-rules-sync.json` | Project shared | Yes | Team-wide rules, skills, optional `plugins`, and `requiresAis` |
+| `ai-rules-sync.local.json` | Project private | No (auto-gitignored) | Personal overrides and private rules in a shared repo |
+| `user.json` (`<config-home>/user.json`) | User / Global (`--global` / `--user`) | Optional (dotfiles) | Personal `$HOME` assets and trusted user plugins |
 
-Link an entry from a repository into this project (or `$HOME` with `--user`).
+## 4. Named Profiles
+
+Profiles save reusable tool sets for broadcast commands so you don't repeat `--tools`:
 
 ```bash
-ais cursor rules add react -t https://github.com/org/rules.git
-ais cursor rules add react --user
+ais config profile set personal --tools claude,codex,cursor
+ais config profile list
+ais skills add code-review --profile personal
 ```
 
-### `import` — publish
+## 5. Cross-Platform Link Modes & Out-of-Tree State
 
-Copy an existing project file into the repository, commit it, replace the original with a symlink.
+By default (`--link-mode auto`), AIS creates symbolic links on macOS/Linux and falls back gracefully on Windows (`symlink → junction → copy`). Pure symlink workspaces write zero extra state files. Managed `copy` and `hardlink` entries store metadata outside the project tree in `~/.ais/state/<project-hash>.json` so your Git working tree stays clean.
 
-```bash
-ais cursor rules import my-custom-rule
-```
+## Next Steps
 
-### `install` — restore
-
-Read the manifest and recreate every symlink. Use this after clone, on CI, or on a new machine.
-
-```bash
-ais install          # project: ai-rules-sync.json
-ais install -g       # user: ~/.config/ai-rules-sync/user.json
-```
-
-## Three config layers
-
-| File | Scope | Git |
-|------|-------|-----|
-| `ai-rules-sync.json` | Shared, this project | Yes |
-| `ai-rules-sync.local.json` | Private, this project | No |
-| `user.json` | Personal, this machine | Optional (dotfiles) |
-
-Merge order (highest first): local → project → user. Schema: [Configuration](/reference/configuration).
-
-## Two scopes
-
-- **[Project-level](./project-level)** — `cwd`, team-shared
-- **[User-level](./user-level)** — `$HOME`, personal `CLAUDE.md` / `GEMINI.md` / style rules
-
-## Keep repos current
-
-```bash
-ais check              # behind upstream?
-ais update --dry-run
-ais update             # pull + reinstall
-ais init               # template a new asset repo
-```
-
-See [Multiple Repositories](./multiple-repos) for mixing sources, remapping, `add-all`, and `ais git`.
+- [Project-Level Sync](/guide/project-level) & [User-Level Sync](/guide/user-level)
+- [Multiple Repositories](/guide/multiple-repos) & [Monorepo & Custom Dirs](/guide/monorepo)
+- [Configuration Reference](/reference/configuration)

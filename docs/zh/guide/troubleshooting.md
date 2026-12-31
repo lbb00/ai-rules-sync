@@ -1,111 +1,81 @@
-# 故障排查
+# 故障排查与常见问题
 
-使用 AIS 时的常见问题及解决方案。
-
-## 首次设置
-
-### 需要指定仓库或 `-t` 标志
-
-**现象：** 添加规则失败，提示需要指定仓库。
-
-**解决：** 在项目首次 `add`（或未设置当前仓库）时，需指定仓库：
+遇到任何问题时，先运行这两条只读诊断命令：
 
 ```bash
-ais cursor rules add react -t https://github.com/your-org/rules-repo.git
+ais env --json
+ais doctor --user --json
 ```
 
-之后 `ais use` 会记住仓库，可省略 `-t`。
+## 按退出码快速定位
 
-### 导入失败：「entry not found」
+| 退出码 | 含义 | 首选排查动作 |
+|---:|---|---|
+| `1` | 一般运行时错误，或 `ais doctor` 发现 `missing` / `stale` 链接 | 运行 `ais install`（或 `ais install --global`）重建缺失链接 |
+| `2` | 参数非法、未知工具/Profile、非法 `--link-mode`、配置损坏或 `NEEDS_INPUT` | 用 `ais schema` 核对合法参数；在 CI / 非 TTY 环境下移除 `-i` |
+| `3` | 目标冲突（目标存在真实文件/目录、受管副本被本地改写，或 `PLUGIN_ABORTED`） | 检查目标文件；确认可覆盖时再加 `--force`，或检查插件 `before*` 钩子 |
+| `4` | Git 操作、鉴权或网络失败 | 检查 SSH 密钥 / HTTPS 令牌；运行 `ais git status --json` 检查缓存仓库 |
 
-**现象：** `ais cursor rules import my-rule` 失败，提示「entry not found」。
+## 常见问题
 
-**解决：** 导入前项目中必须已有规则文件。确保项目根目录存在如 `.cursor/rules/my-rule.mdc`（或 `.md`）。
+### Windows 创建符号链接失败（`EPERM`）
 
-## 符号链接
-
-### 一次性检查所有符号链接是否健康
-
-运行 `ais doctor` 扫描所有已配置条目，报告哪些是 `missing`、`conflict` 或 `stale`（只读，不会做任何修改）。这是发现下面两种症状最快的方式，不用逐条手动排查。
-
-### 克隆后符号链接损坏
-
-**现象：** 克隆项目后，`.cursor/rules/` 显示损坏的符号链接。
-
-**解决：** 运行 `ais doctor` 确认是 `missing`，然后在项目根目录运行 `ais install`。AIS 会读取 `ai-rules-sync.json` 并重建所有符号链接。
-
-### 符号链接指向错误位置
-
-**现象：** 修改源仓库后规则未更新。
-
-**解决：** 运行 `ais doctor`——`stale` 状态说明符号链接跟当前仓库源对不上。检查符号链接目标是否存在，运行 `ais status` 验证。若仓库已移动，运行 `ais use <正确仓库>` 和 `ais install`。
-
-## 仓库
-
-### add/import 使用了错误仓库
-
-**现象：** 规则被添加到错误的仓库。
-
-**解决：**
+未开启开发者模式或无管理员权限的 Windows 会阻止创建原生符号链接。可使用默认的 `--link-mode auto`（自动降级为目录联接或受 SHA-256 保护的副本），或显式指定 `--link-mode copy`：
 
 ```bash
-ais ls                    # 列出所有仓库
-ais use correct-repo      # 切换当前仓库
-ais cursor rules add react -t https://github.com/org/correct-repo.git  # 或显式指定 -t
+ais install --link-mode copy
 ```
 
-### 仓库落后于上游
+详见[跨平台与链接模式](/zh/guide/link-modes)。
 
-**现象：** 需要从远程拉取最新规则。
+### 警告：项目插件未受信任而被跳过
 
-**解决：**
+出于安全设计，项目 `ai-rules-sync.json` 中声明的插件绝不会静默执行。审阅插件源码后，可通过以下任一方式显式放行：
 
 ```bash
-ais check                 # 检查仓库是否落后
-ais update                # 拉取并重新安装
-ais update --dry-run      # 仅预览不执行
+ais plugin list --json
+ais --allow-plugins install
+ais plugin trust ./scripts/my-plugin.mjs
 ```
 
-## 用户级配置
-
-### `ais install -g` 无效果
-
-**现象：** 运行 `ais install -g` 完成，但 `~/.claude/` 等目录无文件。
-
-**解决：** 确保 `~/.config/ai-rules-sync/user.json` 中有条目。先添加：
+排障时若需彻底关闭所有插件：
 
 ```bash
-ais use https://github.com/me/my-rules.git
-ais claude md add CLAUDE --user
-ais install -g
+ais --no-plugins doctor
 ```
 
-### 用户配置路径
+### 克隆项目或调整仓库目录后出现失效软链接
 
-**现象：** 想将 `user.json` 存到 dotfiles。
-
-**解决：**
+用 `ais doctor` 扫描失效链接，再运行 `ais install` 按 `ai-rules-sync.json` 幂等重建：
 
 ```bash
-ais config user set ~/dotfiles/ai-rules-sync/user.json
-ais config user show      # 验证
+ais doctor
+ais install
 ```
 
-## Monorepo
+### 提示需要指定仓库或用错了默认仓库
 
-### 同一规则用于不同包
-
-**现象：** 需要在 `packages/frontend` 和 `packages/backend` 使用同一规则。
-
-**解决：** 使用别名，使同一仓库条目映射到不同本地名称：
+查看已注册的缓存仓库并切换当前默认仓库：
 
 ```bash
-ais cursor rules add auth-rules -d packages/frontend/.cursor/rules
-ais cursor rules add auth-rules backend-auth -d packages/backend/.cursor/rules
+ais ls
+ais use <repo-name>
 ```
+
+### `ais install --global` 没有执行任何操作
+
+检查当前用户配置路径与状态：
+
+```bash
+ais config user-path
+ais status --user
+```
+
+### 受管副本触发冲突（`CONFLICT`，退出码 `3`）
+
+如果你在本地修改了 `--link-mode copy` 同步出的文件，AIS 会通过 SHA-256 指纹检测到改动并拒绝静默覆盖。你可以先用 `ais <tool> <subtype> import <name> --force` 把改动同步回上游仓库，或确认放弃本地改动时显式传入 `--force`。
 
 ## 获取帮助
 
-- 运行 `ais status` 查看项目概览
-- 运行 `ais status --json` 获取机器可读输出
-- [GitHub Issues](https://github.com/lbb00/ai-rules-sync/issues)
+- 提 Issue 时请附上 `ais env` 的输出。
+- 问题反馈：[github.com/lbb00/ai-rules-sync/issues](https://github.com/lbb00/ai-rules-sync/issues)。
