@@ -15,7 +15,7 @@
 
 ## Checklist
 - [x] Step 1: Architecture review (`docs/architecture/review-1.0.md`) + checkpoint file
-- [ ] Step 2: Golden contract tests (`src/__tests__/golden-contract.test.ts`)
+- [x] Step 2: Golden contract tests (`src/__tests__/golden-contract.test.ts`, 4 tests / 18 snapshots green)
 - [ ] Step 3: Break cycle, fix 11 layering violations, centralize error hierarchy & eliminate ad-hoc `process.exit`
 - [ ] Step 4: Split `src/index.ts` into `src/cli/commands/*` + deduplicate `broadcast.ts` / `register.ts` / `tool-group.ts`
 - [ ] Step 5: Split `src/commands/handlers.ts` by use case + clean up dead exports
@@ -23,4 +23,4 @@
 - [ ] Step 7: Traceability check/update, full verification (`verify:all`, `verify:tla`, `verify:lean`, `verify:diff-lean`, `check:drift`, `docs:check`, `docs:build`, `npm pack --dry-run`, coverage)
 
 ## Next Step
-Implement Step 2: `src/__tests__/golden-contract.test.ts` and verify all golden contract assertions pass on baseline.
+Implement Step 3: Break cycle (`src/invariants.ts`), fix 11 layering violations (`src/errors.ts`, `src/runtime.ts`, `src/action-plan.ts`, decouple `adapters/base.ts` from `sync-engine.ts`), centralize CLI error handling & eliminate scattered `process.exit`.
