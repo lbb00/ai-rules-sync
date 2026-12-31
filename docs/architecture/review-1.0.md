@@ -149,3 +149,37 @@ infra (src/errors.ts, src/runtime.ts, src/invariants.ts, src/action-plan.ts, src
 - **P2-1**: Remove or unexport dead exports (~50 unused exports outside verification contracts).
 - **P2-2**: Add ESLint flat config (`eslint.config.mjs` with `typescript-eslint`) achieving 0 errors and **0 warnings**, wired into `npm run lint` and CI.
 - **P2-3**: Add edge-case tests for typed errors, exit-code mapping, CLI runner, and split handler modules; report Vitest coverage.
+
+---
+
+## 5. Resolution Summary — 1.0 Complete (Zero Deferred Items)
+
+Every finding in this review — including all items originally considered for follow-up — has been resolved in 1.0 on `feat/cli-1.0-redesign`:
+
+| Item | Before | After | Guard / Verification |
+| --- | --- | --- | --- |
+| Circular dependencies (SCC) | 1 | **0** | `scripts/check-architecture.mjs` (Tarjan SCC) |
+| Wrong-direction cross-layer imports | 11 | **0** | `scripts/check-architecture.mjs` |
+| `process.exit` call sites | 71 (4 files) | **1** (`src/index.ts` only) | `scripts/check-architecture.mjs` |
+| Raw `console.*` in core/infra/dotany/adapters/plugin | 25 (`sync-engine`, `dotany/manager`, `git`) | **0** (injectable `src/logger.ts`) | `scripts/check-architecture.mjs` + ESLint `no-console` |
+| `src/index.ts` | 1,800 LOC | **161 LOC** + `src/cli/commands/*` | Golden CLI contract snapshots (18/18) |
+| `src/cli/broadcast.ts` | 1,024 LOC | **13 LOC** barrel + 7 modules (`src/cli/broadcast/*`) | Golden CLI contract snapshots (18/18) |
+| `src/dotany/manager.ts` | 1,002 LOC | **414 LOC** facade + 4 modules (`target-safety`, `link-ops`, `query-ops`, `import-ops`) | TLA+ replay + Lean oracle + `verify:trace` |
+| `src/project-config.ts` | 797 LOC | **59 LOC** barrel + 5 modules (`types`, `paths`, `merge`, `resolve`, `io`) | Lean oracle + `verify:trace` (AST hashes preserved) |
+| `src/commands/lifecycle.ts` | 681 LOC | **20 LOC** barrel + 4 modules (`types`, `check`, `update`, `init`) | Full Vitest + golden contracts |
+| `src/commands/handlers.ts` | 575 LOC | **19 LOC** barrel + 4 modules (`context`, `add`, `remove`, `import`) | Full Vitest + golden contracts |
+| `src/commands/add-all.ts` | 570 LOC | **18 LOC** barrel + 3 modules (`types`, `discover`, `install`) | Full Vitest |
+| `src/commands/install.ts` | 487 LOC | **21 LOC** barrel + 3 modules (`types`, `project`, `user`) | Full Vitest + golden contracts |
+| ESLint (`--max-warnings=0`) | none | **0 errors, 0 warnings** | `npm run lint` + CI |
+| Deferred items remaining | — | **0** | All resolved in 1.0 |
+
+### Final 1.0 Verification Baseline
+- `tsc` (`build` & `--noEmit`): **0 errors**
+- `npm run lint`: **0 errors, 0 warnings**
+- `npm run check:arch`: **338 files, 0 cycles, 0 layer violations, 0 core `console.*` calls, single exit boundary in `src/index.ts`**
+- Vitest (with `AIS_VERIFY_INVARIANTS=1`): **66 files / 530 tests** (100% pass, including 18 golden CLI contract snapshots, 6 injectable logger tests, 18 fuzz tests, TLA+ trace replay, and Lean differential oracle)
+- TLA+ / TLC: `SyncEngine` **166,718 states** (31,519 distinct) / 6 invariants (0 violations); `DotfileAnySync` **1,641,081 states** (243,800 distinct) / 10 invariants (0 violations)
+- Lean 4 (`v4.14.0`): **39 theorems, 0 `sorry`** + Lean ↔ TS differential oracle pass
+- `npm run check:drift`: all 6 drift checks pass (architecture, model conformance, traceability 76 AST hashes, TLA+ trace corpus, generated docs, docs examples & links)
+- VitePress docs build: **0 errors**
+- `npm pack --dry-run`: **342 files**, 140.5 kB packed, **0 test files**

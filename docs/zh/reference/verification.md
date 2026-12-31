@@ -102,7 +102,7 @@ pnpm run verify:all     # 依次运行 test:fuzz、verify:tla、verify:lean
 ```
 
 <!-- AUTO-GENERATED:VITEST_STATS_ZH START -->
-包含模糊测试、TLA+ 轨迹回放与 Lean 差分测试在内的完整套件（**65 个测试文件 / 524 项测试**）可通过 `pnpm exec vitest run` 运行。
+包含模糊测试、TLA+ 轨迹回放与 Lean 差分测试在内的完整套件（**66 个测试文件 / 530 项测试**）可通过 `pnpm exec vitest run` 运行。
 <!-- AUTO-GENERATED:VITEST_STATS_ZH END -->
 
 ## 防漂移机制（模型 ↔ 代码 ↔ 文档）
