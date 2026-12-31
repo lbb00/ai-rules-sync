@@ -1,0 +1,19 @@
+:root {
+  --vp-home-hero-name-color: transparent;
+  --vp-home-hero-name-background: -webkit-linear-gradient(120deg, #3b82f6 25%, #06b6d4 100%);
+}
+
+.vp-doc table {
+  display: table;
+  width: 100%;
+  font-size: 0.92rem;
+}
+
+.vp-doc th,
+.vp-doc td {
+  padding: 0.55rem 0.75rem;
+}
+
+.vp-doc code {
+  font-size: 0.88em;
+}

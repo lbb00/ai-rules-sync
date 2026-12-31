@@ -4,44 +4,41 @@ layout: home
 hero:
   name: AI Rules Sync
   text: Native assets. Many repos. Many projects.
-  tagline: Federation via symbolic links — not a format converter. Compose skills, rules, commands, and agents from Git repositories into every project, across 84 verified tools.
+  tagline: Asset federation via symlinks and cross-platform fallbacks — not a format converter. Compose skills, rules, commands, and agents from any Git repository across 84 verified AI coding tools.
   actions:
     - theme: brand
       text: Get Started
       link: /guide/getting-started
     - theme: alt
-      text: What is AIS?
-      link: /guide/what-is-ais
+      text: CLI Reference
+      link: /reference/cli
     - theme: alt
       text: GitHub
       link: https://github.com/lbb00/ai-rules-sync
 
 features:
-  - icon: 🔗
-    title: Symlinks, not copies
-    details: Edit the source repository once. Every linked project sees the change immediately.
-  - icon: 🧩
-    title: Many-to-many compose
-    details: Mix company, personal, and community repos in one project. Remap directories across tools.
-  - icon: 📦
-    title: Native files
-    details: AIS never rewrites your assets. Skills stay skills, rules stay rules.
-  - icon: 👥
-    title: Team restore
-    details: Commit ai-rules-sync.json. Teammates and CI run ais install.
-  - icon: 🏠
-    title: User-level configs
-    details: Sync CLAUDE.md, GEMINI.md, and personal rules into $HOME. Restore with ais install -g.
   - icon: 🛠️
-    title: 84 verified tools / 241 adapters
-    details: Strictly A-Z. Every adapter path checked against the tool's own source, package, or official docs.
+    title: 84 Verified Tools & 241 Adapters
+    details: Strictly A–Z. Every adapter path, mode, and file suffix is audited against the tool's own source code, package, or official documentation.
     link: /reference/supported-tools
   - icon: 🤖
-    title: AI Agent-friendly CLI
-    details: "--json output, --dry-run previews, --no-input safety, semantic exit codes 0–4, plus ais schema and a built-in ais skill."
-    link: /reference/cli#ai-agent-non-interactive-usage
+    title: AI-Agent Native CLI
+    details: Structured --json output, --dry-run action plans, --no-input safety, semantic exit codes 0–4, live ais schema introspection, and a bundled ais skill.
+    link: /guide/ai-agents
+  - icon: 🔀
+    title: Cross-Platform dotany Fallback
+    details: Per-target --link-mode (auto, symlink, junction, hardlink, copy) with SHA-256 copy drift protection, inode hardlink tracking, out-of-tree state, and atomic rollback.
+    link: /guide/link-modes
+  - icon: 🔌
+    title: Lightweight ESM Plugins
+    details: Extend AIS with definePlugin() from ai-rules-sync/plugin to add custom declarative Tool Adapters and 10 JS lifecycle hooks behind a default-deny trust boundary.
+    link: /guide/plugins
   - icon: ✅
-    title: Formally verified core
-    details: TLA+/TLC model checking, Lean 4 machine-checked proofs, and fast-check property and fuzz tests.
+    title: Formal Verification & Drift Guards
+    details: TLA+/TLC model checking, Lean 4 machine-checked proofs (0 sorry), fast-check stateful fuzzing, and mechanical Model ↔ Code ↔ Docs drift guards in CI.
     link: /reference/verification
+  - icon: 🌐
+    title: Global & Team Workflows
+    details: Layer project, private local, and user-level (--global) configs, broadcast across tool profiles, and restore any workspace or new machine with one ais install command.
+    link: /guide/getting-started
 ---
