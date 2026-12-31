@@ -13,31 +13,32 @@
 <p align="center">
   <a href="./README.md">English</a> ·
   <a href="./README_ZH.md">中文</a> ·
-  <a href="https://lbb00.github.io/ai-rules-sync/"><strong>Documentation</strong></a>
+  <a href="https://lbb00.github.io/ai-rules-sync/"><strong>Documentation</strong></a> ·
+  <a href="./docs/guide/migration.md">0.x → 1.0 Migration</a>
 </p>
 
-**AI Rules Sync (AIS)** — Install, compose, update, and publish native agent assets from multiple Git repositories across all your projects.
+**AI Rules Sync (`ais`)** installs, composes, updates, and publishes native AI coding assets — skills, rules, commands, agents, prompts, and instruction files — from multiple Git repositories across all your projects and machines.
 
-> **AIS is an asset federation toolkit, not a format converter.** It keeps your files exactly as they are — skills, rules, commands, agents — and syncs them via symbolic links. Edit once, update everywhere.
-
----
-
-## Why AIS
-
-| AIS | Other tools |
-|---|---|
-| **Symlinks** — upstream changes are instant | Copy files — must re-run to update |
-| **Many repos → many projects** — compose and remap per project | One project at a time |
-| **Native assets** — no format conversion | Rewrite / re-generate your files |
-| **Import → publish → review** workflow | One-way consumption only |
-| **370 KB, 5 dependencies** | Often 10+ MB with deep dependency trees |
-| **Git-native** — works with any Git remote | Tied to specific registries or APIs |
-
-AIS is complementary to format-conversion tools. Use AIS to manage and sync native assets; use another tool if you need to rewrite formats.
+> **AIS is an asset federation toolkit, not a format converter.** It keeps your native files intact and links them from a local Git cache via symlinks (with cross-platform fallbacks on Windows). Edit once, update everywhere.
 
 ---
 
-## Installation
+## Why AIS 1.0?
+
+| Capability | AIS 1.0 | Typical copy/convert tools |
+|---|---|---|
+| **Live symlinks + cross-platform fallback** | Instant upstream updates; automatic `symlink → junction → copy` fallback on Windows | Copies files — must re-run after every edit |
+| **Many repos → many projects** | Compose company, personal, and community repos per project with directory remapping | Single source or single project at a time |
+| **Native files, zero lock-in** | Never rewrites or transpiles your skills, rules, or `AGENTS.md` | Converts formats and drops tool-specific fields |
+| **AI-Agent native CLI** | `--json`, `--dry-run`, `--no-input`, exit codes `0`–`4`, `ais schema`, `ais skill` | Human-only interactive prompts |
+| **Extensible & verified** | Lightweight ESM plugins (`ai-rules-sync/plugin`), TLA+/TLC + Lean 4 + fuzzing + drift guards | Ad-hoc scripts without formal invariants |
+| **84 verified tools / 241 adapters** | Strictly A–Z; every adapter path audited against first-party source or docs | Partial or unverified tool coverage |
+
+---
+
+## 30-Second Quick Start
+
+### 1. Install
 
 ```bash
 npm install -g ai-rules-sync
@@ -50,86 +51,84 @@ brew tap lbb00/ai-rules-sync https://github.com/lbb00/ai-rules-sync
 brew install ais
 ```
 
+Verify and optionally enable shell completion:
+
 ```bash
 ais --version
-ais completion install    # optional tab completion
+ais env
+ais completion install
 ```
 
----
+### 2. Core Workflows
 
-## Quick Start
-
-**Use assets from a repository**
+**Link assets into a project**
 
 ```bash
 cd your-project
 ais cursor rules add react -t https://github.com/your-org/rules-repo.git
 
-# After the first add, omit -t
+# After the first add, -t is remembered automatically
 ais cursor rules add vue
-ais copilot instructions add coding-standards
 ais claude skills add code-review
+ais copilot instructions add coding-standards
 ```
 
-**Share existing assets**
+**Broadcast one asset across multiple tools or a saved profile**
+
+```bash
+ais skills add code-review --tools claude,codex,cursor
+ais config profile set personal --tools claude,pi,codex
+ais skills add code-review --profile personal --global
+```
+
+**Restore for teammates, CI, or a new machine**
+
+```bash
+ais install            # restores from ai-rules-sync.json
+ais install --global   # restores personal ~/.config/ai-rules-sync/user.json
+```
+
+**Publish local assets back to a rules repository**
 
 ```bash
 ais cursor rules import my-custom-rule
-ais cursor rules import my-rule --push
+ais cursor rules import my-custom-rule --push
 ```
-
-**Restore for teammates / CI**
-
-```bash
-ais install    # reads ai-rules-sync.json
-```
-
-**Personal configs (`--global`, alias `--user`)**
-
-```bash
-ais config profile set personal --tools claude,pi,codex
-ais skills add code-review --profile personal --global
-ais install --global    # restore on a new machine
-ais doctor --user --remote
-```
-
-Use `ais env` to confirm the executable, version, config paths, build identity, and current rules repository.
 
 ---
 
-## How it works
+## How It Works
 
-1. **Clone** — repositories land in `~/.config/ai-rules-sync/repos/`
-2. **Compose** — each project picks repos from the cache and remaps directories
-3. **Symlink** — projects link into the cache; they do not copy files
-4. **Update** — `git pull` in the cache updates every linked project
+1. **Clone** — Git repositories are cached under `~/.config/ai-rules-sync/repos/` (respecting `AIS_CONFIG_HOME` / `XDG_CONFIG_HOME`).
+2. **Compose** — Projects declare which assets to pull from which repositories in layered JSON config files.
+3. **Link** — Projects link directly into the cache via symlinks (or a configured `--link-mode`).
+4. **Update** — Running `ais update` pulls upstream Git changes so every linked workspace sees updates immediately.
 
-| File | Scope | Committed |
-|------|-------|-----------|
+| Config File | Scope | Committed to Git |
+|---|---|---|
 | `ai-rules-sync.json` | Shared, per-project | Yes |
-| `ai-rules-sync.local.json` | Private, per-project | No |
-| `user.json` (`~/.config/ai-rules-sync/`) | Personal, per-machine | Optional (dotfiles) |
+| `ai-rules-sync.local.json` | Private, per-project | No (auto-gitignored) |
+| `user.json` (`~/.config/ai-rules-sync/`) | Personal, per-machine (`--global` / `--user`) | Optional (dotfiles) |
 
-| Command | Role |
-|---------|------|
-| `ais add` | Link an asset from a repository into this project |
-| `ais import` | Copy an asset into the repository, then replace it with a symlink |
-| `ais install` | Recreate all symlinks from `ai-rules-sync.json` |
-
-Full command list, config schema, and per-tool guides: **[Documentation](https://lbb00.github.io/ai-rules-sync/)**.
+| Command Pattern | Role |
+|---|---|
+| `ais <tool> <subtype> add <name>` | Link a single asset from a repository into this project (or `--global`) |
+| `ais <subtype> add <name> --tools ...` | Broadcast an asset across multiple tools or a named `--profile` |
+| `ais <tool> <subtype> import <name>` | Copy a local asset into the rules repo and replace it with a managed link |
+| `ais install [--global]` | Idempotently recreate all configured links from config |
+| `ais doctor [--user] [--remote]` | Audit link health, conflicts, and upstream sync status |
 
 ---
 
-## AI Agent-Friendly CLI
+## AI-Agent Native CLI
 
-`ais` is built to be driven by AI coding agents and CI, not only by humans at a terminal.
+`ais` is designed to be operated reliably by AI coding agents and CI pipelines as well as humans.
 
-- **`--json`** — structured result on `stdout` (including errors); incidental logs go to `stderr`. Implies `--no-input`.
-- **`--dry-run`** — preview every mutating command (`add`, `remove`, `install`, `add-all`, `import`, `init`, `use`, `update`, `config repo remove/prune`) without writing; with `--json` the plan is returned as `actions`.
-- **`--no-input` / `--non-interactive`** — never block on prompts. Interactive-only flags fail fast with exit code `2`. Non-interactive mode is also automatic when `CI=true` or stdin/stdout is not a TTY, and Git subprocesses get `GIT_TERMINAL_PROMPT=0` (plus `GCM_INTERACTIVE=never`) so they never wait for credentials.
-- **Idempotent** — re-running `add`, `init`, or `install` when already in the desired state is a no-op (`changed: false`, exit `0`).
-- **Self-describing** — `ais schema [command...]` (alias `ais --help --json`) prints the live command tree, tools (A-Z), and config JSON Schema.
-- **Built-in skill** — `ais skill` prints the bundled [`skills/ais/SKILL.md`](./skills/ais/SKILL.md); `ais skill --install <dir>` installs it for an agent.
+- **`--json`** — emits structured JSON on `stdout` (including errors) and routes incidental logs to `stderr`; implies `--no-input`.
+- **`--dry-run`** — previews every mutating command without touching disk; combined with `--json`, returns the exact `actions` plan.
+- **`--no-input` / `--non-interactive`** — never hangs on TTY prompts; interactive-only flags fail fast with exit code `2` (`NEEDS_INPUT`), and Git subprocesses run with `GIT_TERMINAL_PROMPT=0`.
+- **Idempotent** — re-running `add`, `init`, or `install` when already in sync is a clean no-op (`changed: false`, exit `0`).
+- **Self-describing** — `ais schema [command...]` (alias `ais --help --json`) exposes the live command tree, tools (A–Z), and config schemas; `ais skill` prints or installs the bundled agent skill.
 
 <!-- AUTO-GENERATED:EXIT_CODES_EN START -->
 | Exit Code | Name | Meaning |
@@ -148,25 +147,47 @@ ais schema
 ais skill
 ```
 
----
-
-## Cross-Platform Link Fallback (`--link-mode`)
-
-The underlying `dotany` engine supports per-target link strategies via `--link-mode <auto|symlink|junction|hardlink|copy>` on `add`, `add-all`, `install`, and `import` (persisted per-entry as `linkMode` in `ai-rules-sync.json`):
-
-- **`auto` (default)**: `symlink` → `junction` (Windows directories) → `copy` (files and directories). Pure symlink workspaces create zero extra state files.
-- **`copy`**: stores canonical SHA-256 fingerprints outside the project tree (`~/.ais/state/<project-hash>.json`) so `git status` stays clean and user-modified copies are never silently overwritten or deleted.
-- **`hardlink`** *(explicit opt-in for files only)*: tracked by inode `(dev, ino)` identity rather than snapshot hashes, so upstream source updates never trigger false conflicts.
+Full guide: [AI Agents & Automation](./docs/guide/ai-agents.md).
 
 ---
 
-## Lightweight ESM Plugin System
+## Cross-Platform Link Modes (`--link-mode`)
 
-AIS 1.0 supports lightweight ESM plugins (`import { definePlugin } from 'ai-rules-sync/plugin'`) for registering **custom Tool Adapters** and **JS lifecycle hooks** (`before*/after*` on `add`, `remove`, `install`, `update`, `import`). Project-level plugins in `ai-rules-sync.json` are never executed silently — pass `--allow-plugins`, set `AIS_ALLOW_PLUGINS=1`, or run `ais plugin trust <specifier>`. See [docs/guide/plugins.md](./docs/guide/plugins.md).
+The underlying `dotany` engine supports per-target link strategies via `--link-mode <auto|symlink|junction|hardlink|copy>` on `add`, `add-all`, `install`, and `import` (persisted as `linkMode` in `ai-rules-sync.json`):
 
-## Formal Verification & High-Intensity Testing
+<!-- AUTO-GENERATED:LINK_MODES_EN START -->
+| Value | Behavior |
+|---|---|
+| `auto` *(default)* | `symlink` → `junction` (Windows directories) → `copy` (files & directories) |
+| `symlink` | Symbolic link only |
+| `junction` | Windows directory junction only (directories) |
+| `hardlink` | Explicit opt-in hardlink (files only; tracked by inode `(dev, ino)`, never false-conflicted by upstream source edits) |
+| `copy` | Independent copy with canonical SHA-256 fingerprint stored in `~/.ais/state/<project-hash>.json` (protects user-modified copies) |
+<!-- AUTO-GENERATED:LINK_MODES_EN END -->
 
-The 1.0 sync engine is checked by three complementary layers, plus a first-party audit of every adapter path:
+```bash
+ais cursor rules add react --link-mode copy
+ais install --link-mode auto
+```
+
+Full guide: [Cross-Platform & Link Modes](./docs/guide/link-modes.md).
+
+---
+
+## Lightweight ESM Plugins
+
+Extend AIS 1.0 with lightweight ESM plugins (`import { definePlugin } from 'ai-rules-sync/plugin'`) to register **custom declarative Tool Adapters** and **JS lifecycle hooks** (`before*` / `after*` on `add`, `remove`, `install`, `update`, and `import`).
+
+- **Default-deny trust boundary**: plugins declared in a repository's `ai-rules-sync.json` are **never imported automatically**. Pass `--allow-plugins`, set `AIS_ALLOW_PLUGINS=1`, or persist per-project trust with `ais plugin trust <specifier>`.
+- **Deterministic debugging**: disable all plugins at any time with `--no-plugins`, or inspect active/skipped plugins with `ais plugin list --json`.
+
+Full guide: [ESM Plugins](./docs/guide/plugins.md).
+
+---
+
+## Formal Verification & Drift Guards
+
+The 1.0 sync engine is verified across three complementary layers and protected by mechanical Model ↔ Code ↔ Docs drift guards in CI:
 
 <!-- AUTO-GENERATED:VERIFICATION_SUMMARY_EN START -->
 | Layer | Location | Result |
@@ -178,17 +199,17 @@ The 1.0 sync engine is checked by three complementary layers, plus a first-party
 <!-- AUTO-GENERATED:VERIFICATION_SUMMARY_EN END -->
 
 ```bash
-pnpm run test:fuzz      # fast-check property & fuzz tests
-pnpm run verify:tla     # TLC model checking (Java + tla2tools.jar)
-pnpm run verify:lean    # Lean 4 lake build
-pnpm run verify:all     # all three
+npm run test:fuzz     # fast-check property & stateful fuzz tests
+npm run verify:tla    # TLC model checking (Java + tla2tools.jar)
+npm run verify:lean   # Lean 4 lake build (0 sorry)
+npm run check:drift   # architecture, model conformance, traceability, and docs checks
 ```
 
-Details: [Formal Verification](https://lbb00.github.io/ai-rules-sync/reference/verification) · [`verification/README.md`](./verification/README.md).
+Details: [Formal Verification & Drift Guards](./docs/reference/verification.md) · [Architecture & Security](./docs/reference/architecture.md) · [`verification/README.md`](./verification/README.md).
 
 ---
 
-## Supported Tools
+## Supported Tools (A–Z)
 
 _This table is generated from `docs/supported-tools.json` via `npm run docs:sync-tools`._
 
@@ -281,18 +302,16 @@ _This table is generated from `docs/supported-tools.json` via `npm run docs:sync
 | Zoo Code | ✅ | ✅ | ✅ | — | ✅ | — | — | — |
 <!-- SUPPORTED_TOOLS_TABLE:END -->
 
-[Directory reference](./docs/reference/supported-tools.md) — source paths, modes, suffixes, and docs links. User mode (`--user`) syncs personal configs into `$HOME`.
+Full paths, modes, and file suffixes: [Supported Tools Reference](./docs/reference/supported-tools.md).
 
 ---
 
-## Learn more
+## Documentation
 
-- [Getting Started](https://lbb00.github.io/ai-rules-sync/guide/getting-started)
-- [Core Concepts](https://lbb00.github.io/ai-rules-sync/guide/core-concepts)
-- [Multiple Repositories](https://lbb00.github.io/ai-rules-sync/guide/multiple-repos)
-- [Formal Verification](https://lbb00.github.io/ai-rules-sync/reference/verification)
-- [CLI Reference](https://lbb00.github.io/ai-rules-sync/reference/cli)
-- [Configuration](https://lbb00.github.io/ai-rules-sync/reference/configuration)
+- [Getting Started](https://lbb00.github.io/ai-rules-sync/guide/getting-started) · [Core Concepts](https://lbb00.github.io/ai-rules-sync/guide/core-concepts)
+- [AI Agents & Automation](https://lbb00.github.io/ai-rules-sync/guide/ai-agents) · [Cross-Platform & Link Modes](https://lbb00.github.io/ai-rules-sync/guide/link-modes) · [ESM Plugins](https://lbb00.github.io/ai-rules-sync/guide/plugins)
+- [Migrating from 0.x to 1.0](https://lbb00.github.io/ai-rules-sync/guide/migration) · [Troubleshooting & FAQ](https://lbb00.github.io/ai-rules-sync/guide/troubleshooting)
+- [CLI Reference](https://lbb00.github.io/ai-rules-sync/reference/cli) · [Configuration](https://lbb00.github.io/ai-rules-sync/reference/configuration) · [Formal Verification](https://lbb00.github.io/ai-rules-sync/reference/verification) · [Architecture & Security](https://lbb00.github.io/ai-rules-sync/reference/architecture)
 - [Issues](https://github.com/lbb00/ai-rules-sync/issues) · [npm](https://www.npmjs.com/package/ai-rules-sync)
 
 ## License
