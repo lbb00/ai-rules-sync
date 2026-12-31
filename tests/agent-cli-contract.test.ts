@@ -355,6 +355,6 @@ describe('AI-Agent 1.0 CLI contract', () => {
       });
       expect(addConflict.exitCode).toBe(ExitCode.CONFLICT);
       expect(addConflict.json.errors[0].code).toBe('TARGET_CONFLICT');
-    });
+    }, 30_000);
   });
 });

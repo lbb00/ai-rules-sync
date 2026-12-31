@@ -2,7 +2,7 @@ name: Verify & Drift Guards
 
 on:
   push:
-    branches: [main, 'feat/**']
+    branches: [main]
   pull_request:
 
 concurrency:
