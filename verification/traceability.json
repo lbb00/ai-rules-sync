@@ -8,12 +8,12 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.apply",
-          "bodyHash": "68767d5d5757c940"
+          "bodyHash": "3e5c98b85bbd1312"
         },
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.doLink",
-          "bodyHash": "51e8d6ace2123d67"
+          "file": "src/dotany/link-ops.ts",
+          "symbol": "doLink",
+          "bodyHash": "61e6ddc2e818b286"
         }
       ],
       "tests": [
@@ -26,14 +26,14 @@
       "invariant": "BackupAndRollbackConsistency",
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.import",
-          "bodyHash": "a53817a561a5b135"
+          "file": "src/dotany/import-ops.ts",
+          "symbol": "importTarget",
+          "bodyHash": "7236446663df6610"
         },
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.doLink",
-          "bodyHash": "51e8d6ace2123d67"
+          "file": "src/dotany/link-ops.ts",
+          "symbol": "doLink",
+          "bodyHash": "61e6ddc2e818b286"
         }
       ],
       "tests": [
@@ -48,12 +48,12 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.unstow",
-          "bodyHash": "03971e3d230cf46e"
+          "bodyHash": "97589b5f2ae6a13e"
         },
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.doUnlink",
-          "bodyHash": "2b05982593b026ac"
+          "file": "src/dotany/link-ops.ts",
+          "symbol": "doUnlink",
+          "bodyHash": "88dff901247f9a76"
         }
       ],
       "tests": [
@@ -65,9 +65,9 @@
       "invariant": "HardlinkNeverFalseConflict",
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.classifyExistingTarget",
-          "bodyHash": "0cd6a92490bb7df3"
+          "file": "src/dotany/target-safety.ts",
+          "symbol": "classifyExistingTarget",
+          "bodyHash": "45547da0166a1f34"
         },
         {
           "file": "src/dotany/link-strategy.ts",
@@ -84,9 +84,9 @@
       "invariant": "NoLeakedBackupsWhenIdle",
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.import",
-          "bodyHash": "a53817a561a5b135"
+          "file": "src/dotany/import-ops.ts",
+          "symbol": "importTarget",
+          "bodyHash": "7236446663df6610"
         }
       ],
       "tests": [
@@ -101,12 +101,12 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.add",
-          "bodyHash": "821415e824095b09"
+          "bodyHash": "2420086ffc127ed8"
         },
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.remove",
-          "bodyHash": "0fd668bacafd9773"
+          "bodyHash": "d09fa98d7445f2b1"
         }
       ],
       "tests": [
@@ -118,7 +118,7 @@
       "invariant": "RootBoundarySafety",
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
+          "file": "src/dotany/target-safety.ts",
           "symbol": "assertSafeTargetPath",
           "bodyHash": "d9bb44a38c4f0161"
         }
@@ -133,9 +133,9 @@
       "invariant": "TypeOK",
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.classifyExistingTarget",
-          "bodyHash": "0cd6a92490bb7df3"
+          "file": "src/dotany/target-safety.ts",
+          "symbol": "classifyExistingTarget",
+          "bodyHash": "45547da0166a1f34"
         }
       ],
       "tests": [
@@ -147,14 +147,14 @@
       "invariant": "UserFilePreservation",
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.doLink",
-          "bodyHash": "51e8d6ace2123d67"
+          "file": "src/dotany/link-ops.ts",
+          "symbol": "doLink",
+          "bodyHash": "61e6ddc2e818b286"
         },
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.doUnlink",
-          "bodyHash": "2b05982593b026ac"
+          "file": "src/dotany/link-ops.ts",
+          "symbol": "doUnlink",
+          "bodyHash": "88dff901247f9a76"
         }
       ],
       "tests": [
@@ -167,9 +167,9 @@
       "invariant": "UserModifiedCopyPreservation",
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.classifyExistingTarget",
-          "bodyHash": "0cd6a92490bb7df3"
+          "file": "src/dotany/target-safety.ts",
+          "symbol": "classifyExistingTarget",
+          "bodyHash": "45547da0166a1f34"
         },
         {
           "file": "src/dotany/link-strategy.ts",
@@ -189,7 +189,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.apply",
-          "bodyHash": "68767d5d5757c940"
+          "bodyHash": "3e5c98b85bbd1312"
         }
       ],
       "tests": [
@@ -203,7 +203,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.unstow",
-          "bodyHash": "03971e3d230cf46e"
+          "bodyHash": "97589b5f2ae6a13e"
         }
       ],
       "tests": [
@@ -217,12 +217,12 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.add",
-          "bodyHash": "821415e824095b09"
+          "bodyHash": "2420086ffc127ed8"
         },
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.remove",
-          "bodyHash": "0fd668bacafd9773"
+          "bodyHash": "d09fa98d7445f2b1"
         }
       ],
       "tests": [
@@ -236,12 +236,12 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.add",
-          "bodyHash": "821415e824095b09"
+          "bodyHash": "2420086ffc127ed8"
         },
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.import",
-          "bodyHash": "a53817a561a5b135"
+          "file": "src/dotany/import-ops.ts",
+          "symbol": "importTarget",
+          "bodyHash": "7236446663df6610"
         }
       ],
       "tests": [
@@ -255,12 +255,12 @@
         {
           "file": "src/sync-engine.ts",
           "symbol": "linkEntry",
-          "bodyHash": "1a814fd3c9394935"
+          "bodyHash": "527a63cd806d578a"
         },
         {
           "file": "src/sync-engine.ts",
           "symbol": "unlinkEntry",
-          "bodyHash": "e2df9c00efb7e12f"
+          "bodyHash": "7bfa3388219ad8b7"
         }
       ],
       "tests": [
@@ -274,12 +274,12 @@
         {
           "file": "src/sync-engine.ts",
           "symbol": "linkEntry",
-          "bodyHash": "1a814fd3c9394935"
+          "bodyHash": "527a63cd806d578a"
         },
         {
           "file": "src/sync-engine.ts",
           "symbol": "unlinkEntry",
-          "bodyHash": "e2df9c00efb7e12f"
+          "bodyHash": "7bfa3388219ad8b7"
         }
       ],
       "tests": [
@@ -295,7 +295,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.add",
-          "bodyHash": "821415e824095b09"
+          "bodyHash": "2420086ffc127ed8"
         }
       ],
       "tests": [
@@ -309,7 +309,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.add",
-          "bodyHash": "821415e824095b09"
+          "bodyHash": "2420086ffc127ed8"
         },
         {
           "file": "src/dotany/link-strategy.ts",
@@ -328,7 +328,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.add",
-          "bodyHash": "821415e824095b09"
+          "bodyHash": "2420086ffc127ed8"
         },
         {
           "file": "src/dotany/link-strategy.ts",
@@ -345,9 +345,9 @@
       "action": "BeginImportBackup",
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.import",
-          "bodyHash": "a53817a561a5b135"
+          "file": "src/dotany/import-ops.ts",
+          "symbol": "importTarget",
+          "bodyHash": "7236446663df6610"
         }
       ],
       "tests": [
@@ -361,7 +361,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.remove",
-          "bodyHash": "0fd668bacafd9773"
+          "bodyHash": "d09fa98d7445f2b1"
         }
       ],
       "tests": [
@@ -375,7 +375,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.unstow",
-          "bodyHash": "03971e3d230cf46e"
+          "bodyHash": "97589b5f2ae6a13e"
         }
       ],
       "tests": [
@@ -389,7 +389,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.add",
-          "bodyHash": "821415e824095b09"
+          "bodyHash": "2420086ffc127ed8"
         }
       ],
       "tests": [
@@ -401,9 +401,9 @@
       "action": "BeginImport",
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.import",
-          "bodyHash": "a53817a561a5b135"
+          "file": "src/dotany/import-ops.ts",
+          "symbol": "importTarget",
+          "bodyHash": "7236446663df6610"
         }
       ],
       "tests": [
@@ -643,9 +643,9 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.doLink",
-          "bodyHash": "51e8d6ace2123d67"
+          "file": "src/dotany/link-ops.ts",
+          "symbol": "doLink",
+          "bodyHash": "61e6ddc2e818b286"
         }
       ],
       "tests": [
@@ -661,9 +661,9 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.doLink",
-          "bodyHash": "51e8d6ace2123d67"
+          "file": "src/dotany/link-ops.ts",
+          "symbol": "doLink",
+          "bodyHash": "61e6ddc2e818b286"
         }
       ],
       "tests": [
@@ -680,7 +680,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.apply",
-          "bodyHash": "68767d5d5757c940"
+          "bodyHash": "3e5c98b85bbd1312"
         }
       ],
       "tests": [
@@ -695,9 +695,9 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.doUnlink",
-          "bodyHash": "2b05982593b026ac"
+          "file": "src/dotany/link-ops.ts",
+          "symbol": "doUnlink",
+          "bodyHash": "88dff901247f9a76"
         }
       ],
       "tests": [
@@ -712,9 +712,9 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.doUnlink",
-          "bodyHash": "2b05982593b026ac"
+          "file": "src/dotany/link-ops.ts",
+          "symbol": "doUnlink",
+          "bodyHash": "88dff901247f9a76"
         }
       ],
       "tests": [
@@ -731,7 +731,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.add",
-          "bodyHash": "821415e824095b09"
+          "bodyHash": "2420086ffc127ed8"
         }
       ],
       "tests": [
@@ -747,7 +747,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
+          "file": "src/dotany/target-safety.ts",
           "symbol": "assertSafeTargetPath",
           "bodyHash": "d9bb44a38c4f0161"
         }
@@ -767,7 +767,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.add",
-          "bodyHash": "821415e824095b09"
+          "bodyHash": "2420086ffc127ed8"
         }
       ],
       "tests": [
@@ -784,7 +784,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.apply",
-          "bodyHash": "68767d5d5757c940"
+          "bodyHash": "3e5c98b85bbd1312"
         }
       ],
       "tests": [
@@ -802,7 +802,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.unstow",
-          "bodyHash": "03971e3d230cf46e"
+          "bodyHash": "97589b5f2ae6a13e"
         }
       ],
       "tests": [
@@ -819,7 +819,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.unstow",
-          "bodyHash": "03971e3d230cf46e"
+          "bodyHash": "97589b5f2ae6a13e"
         }
       ],
       "tests": [
@@ -835,9 +835,9 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.classifyExistingTarget",
-          "bodyHash": "0cd6a92490bb7df3"
+          "file": "src/dotany/target-safety.ts",
+          "symbol": "classifyExistingTarget",
+          "bodyHash": "45547da0166a1f34"
         }
       ],
       "tests": [
@@ -852,9 +852,9 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.doUnlink",
-          "bodyHash": "2b05982593b026ac"
+          "file": "src/dotany/link-ops.ts",
+          "symbol": "doUnlink",
+          "bodyHash": "88dff901247f9a76"
         }
       ],
       "tests": [
@@ -870,9 +870,9 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.import",
-          "bodyHash": "a53817a561a5b135"
+          "file": "src/dotany/import-ops.ts",
+          "symbol": "importTarget",
+          "bodyHash": "7236446663df6610"
         }
       ],
       "tests": [
@@ -888,9 +888,9 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.import",
-          "bodyHash": "a53817a561a5b135"
+          "file": "src/dotany/import-ops.ts",
+          "symbol": "importTarget",
+          "bodyHash": "7236446663df6610"
         }
       ],
       "tests": [
@@ -905,7 +905,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
+          "file": "src/dotany/target-safety.ts",
           "symbol": "assertSafeTargetPath",
           "bodyHash": "d9bb44a38c4f0161"
         }
@@ -922,7 +922,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
+          "file": "src/dotany/target-safety.ts",
           "symbol": "assertSafeTargetPath",
           "bodyHash": "d9bb44a38c4f0161"
         }
@@ -939,7 +939,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
+          "file": "src/dotany/target-safety.ts",
           "symbol": "assertSafeTargetPath",
           "bodyHash": "d9bb44a38c4f0161"
         }
@@ -957,7 +957,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
+          "file": "src/dotany/target-safety.ts",
           "symbol": "assertSafeTargetPath",
           "bodyHash": "d9bb44a38c4f0161"
         }
@@ -977,7 +977,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.add",
-          "bodyHash": "821415e824095b09"
+          "bodyHash": "2420086ffc127ed8"
         }
       ],
       "tests": [
@@ -994,7 +994,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.apply",
-          "bodyHash": "68767d5d5757c940"
+          "bodyHash": "3e5c98b85bbd1312"
         }
       ],
       "tests": [
@@ -1011,7 +1011,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.apply",
-          "bodyHash": "68767d5d5757c940"
+          "bodyHash": "3e5c98b85bbd1312"
         }
       ],
       "tests": [
@@ -1027,9 +1027,9 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/dotany/manager.ts",
-          "symbol": "DotfileManager.import",
-          "bodyHash": "a53817a561a5b135"
+          "file": "src/dotany/import-ops.ts",
+          "symbol": "importTarget",
+          "bodyHash": "7236446663df6610"
         }
       ],
       "tests": [
@@ -1046,7 +1046,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.remove",
-          "bodyHash": "0fd668bacafd9773"
+          "bodyHash": "d09fa98d7445f2b1"
         }
       ],
       "tests": [
@@ -1064,7 +1064,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.unstow",
-          "bodyHash": "03971e3d230cf46e"
+          "bodyHash": "97589b5f2ae6a13e"
         }
       ],
       "tests": [
@@ -1081,7 +1081,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.unstow",
-          "bodyHash": "03971e3d230cf46e"
+          "bodyHash": "97589b5f2ae6a13e"
         }
       ],
       "tests": [

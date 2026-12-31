@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * A1: Mechanical conformance checker between TypeScript single-source-of-truth
- * (src/verification-contract.ts, src/dotany/types.ts, src/dotany/manager.ts, src/errors.ts)
+ * (src/verification-contract.ts, src/dotany/types.ts, src/dotany/target-safety.ts, src/errors.ts)
  * and formal models (verification/tla/*.tla, verification/lean/AiRulesSync/*.lean).
  *
  * Exits 0 on full agreement, 1 with clear AI-readable diagnostics on any drift.
@@ -129,7 +129,7 @@ function assertEqualArrays(label, expected, actual, { ordered = true } = {}) {
 
 const contractSf = parseTsSource('src/verification-contract.ts');
 const typesSf = parseTsSource('src/dotany/types.ts');
-const managerSf = parseTsSource('src/dotany/manager.ts');
+const managerSf = parseTsSource('src/dotany/target-safety.ts');
 const errorsSf = parseTsSource('src/errors.ts');
 const syncTla = readText('verification/tla/SyncEngine.tla');
 const dotTla = readText('verification/tla/DotfileAnySync.tla');
@@ -147,10 +147,10 @@ const contractEffModes = extractTsStringArray(contractSf, 'EFFECTIVE_LINK_MODES'
 const typesEffModes = extractTsStringUnion(typesSf, 'EffectiveLinkMode');
 assertEqualArrays('EffectiveLinkMode: verification-contract.ts == dotany/types.ts', contractEffModes, typesEffModes);
 
-// 2. TargetClassification kinds: verification-contract.ts == dotany/manager.ts
+// 2. TargetClassification kinds: verification-contract.ts == dotany/target-safety.ts
 const contractClassifications = extractTsStringArray(contractSf, 'TARGET_CLASSIFICATIONS');
 const managerClassifications = extractTsDiscriminatedKinds(managerSf, 'TargetClassification');
-assertEqualArrays('TargetClassification: verification-contract.ts == dotany/manager.ts', contractClassifications, managerClassifications);
+assertEqualArrays('TargetClassification: verification-contract.ts == dotany/target-safety.ts', contractClassifications, managerClassifications);
 
 // 3. TLA+ Phases: verification-contract.ts == SyncEngine.tla & DotfileAnySync.tla
 assertEqualArrays(
