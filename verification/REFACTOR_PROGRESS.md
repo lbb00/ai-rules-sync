@@ -16,11 +16,11 @@
 ## Checklist
 - [x] Step 1: Architecture review (`docs/architecture/review-1.0.md`) + checkpoint file
 - [x] Step 2: Golden contract tests (`src/__tests__/golden-contract.test.ts`, 4 tests / 18 snapshots green)
-- [ ] Step 3: Break cycle, fix 11 layering violations, centralize error hierarchy & eliminate ad-hoc `process.exit`
+- [x] Step 3: Break cycle (0 SCC), fix 11 layering violations (0 wrong-direction edges), centralize error hierarchy (`src/errors.ts`, `src/runtime.ts`, `src/invariants.ts`, `src/action-plan.ts`, `src/cli/runner.ts`) & confine `process.exit` to 1 call in `src/index.ts`
 - [ ] Step 4: Split `src/index.ts` into `src/cli/commands/*` + deduplicate `broadcast.ts` / `register.ts` / `tool-group.ts`
 - [ ] Step 5: Split `src/commands/handlers.ts` by use case + clean up dead exports
 - [ ] Step 6: Add `scripts/check-architecture.mjs`, ESLint (0 errors / 0 warnings), CI wiring, edge-case tests
 - [ ] Step 7: Traceability check/update, full verification (`verify:all`, `verify:tla`, `verify:lean`, `verify:diff-lean`, `check:drift`, `docs:check`, `docs:build`, `npm pack --dry-run`, coverage)
 
 ## Next Step
-Implement Step 3: Break cycle (`src/invariants.ts`), fix 11 layering violations (`src/errors.ts`, `src/runtime.ts`, `src/action-plan.ts`, decouple `adapters/base.ts` from `sync-engine.ts`), centralize CLI error handling & eliminate scattered `process.exit`.
+Implement Step 4: Split `src/index.ts` (1,800 LOC -> thin bootstrap) into `src/cli/commands/*` and deduplicate `broadcast.ts` / `register.ts` / `tool-group.ts`.

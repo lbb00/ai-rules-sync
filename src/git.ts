@@ -2,8 +2,8 @@ import path from 'path';
 import { execa } from 'execa';
 import fs from 'fs-extra';
 import { RepoConfig } from './config.js';
-import { getGitEnv, isJsonMode } from './cli/runtime.js';
-import { CliError, ExitCode } from './cli/errors.js';
+import { getGitEnv, isJsonMode } from './runtime.js';
+import { CliError, ExitCode } from './errors.js';
 
 /**
  * Check if a repo config refers to a local path (not a remote URL).

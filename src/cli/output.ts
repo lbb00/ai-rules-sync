@@ -3,19 +3,11 @@
  */
 
 import chalk from 'chalk';
-import { classifyError, CliError, ExitCode, ExitCodeValue, StructuredError } from './errors.js';
+import { CliExitSignal, classifyError, CliError, ExitCode, ExitCodeValue, StructuredError } from '../errors.js';
 import { isJsonMode } from './runtime.js';
 
-export interface ActionPlanItem {
-  op: 'link' | 'unlink' | 'write-config' | 'ignore' | 'clone' | 'pull' | 'commit' | 'mkdir' | 'skip' | 'conflict' | 'error';
-  tool?: string;
-  subtype?: string;
-  entry?: string;
-  sourcePath?: string;
-  targetPath?: string;
-  status: 'will-do' | 'done' | 'noop' | 'skip' | 'conflict' | 'error';
-  reason?: string;
-}
+import type { ActionPlanItem } from '../action-plan.js';
+export type { ActionPlanItem };
 
 /**
  * Write a structured JSON payload to stdout.
@@ -74,6 +66,9 @@ export function emitCommandError(
   const useJson = Boolean(options.json || isJsonMode());
 
   if (useJson) {
+  if (error instanceof CliExitSignal) {
+    throw error;
+  }
     emitJson({
       ok: false,
       command,

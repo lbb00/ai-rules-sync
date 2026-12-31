@@ -27,7 +27,7 @@ import {
     isValidLinkMode,
     ManagedLinkStateStore,
 } from './link-strategy.js';
-import { assertInvariant } from '../verification-contract.js';
+import { assertInvariant } from '../invariants.js';
 
 /**
  * Core dotfile manager: handles cross-platform link creation (symlink / junction / hardlink / copy),

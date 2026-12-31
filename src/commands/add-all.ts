@@ -8,8 +8,8 @@ import type { LinkMode } from '../dotany/types.js';
 import { getRepoSourceConfig, getSourceDir, getCombinedProjectConfig, getConfigSectionWithFallback, isSourceNameConfigured, ProjectConfig } from '../project-config.js';
 import { resolveToolByCliName, cliNameForTool } from '../adapters/cli-groups.js';
 import { manageEntryIgnore, manageLocalConfigIgnore } from './handlers.js';
-import { assertInteractive } from '../cli/runtime.js';
-import { ActionPlanItem } from '../cli/output.js';
+import { assertInteractive } from '../runtime.js';
+import { ActionPlanItem } from '../action-plan.js';
 
 /**
  * Simple yes/no prompt using readline

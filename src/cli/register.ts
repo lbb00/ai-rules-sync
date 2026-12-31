@@ -4,6 +4,7 @@
  */
 
 import os from 'os';
+import { exitWithCode } from './runner.js';
 import path from 'path';
 import fs from 'fs-extra';
 import { Command } from 'commander';
@@ -154,7 +155,7 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
           }
 
           if (exitCode !== ExitCode.SUCCESS) {
-            process.exit(exitCode);
+            exitWithCode(exitCode);
           }
           return;
         }
@@ -213,7 +214,7 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
         }
       } catch (error: any) {
         const code = emitCommandError(`${cmdPrefix}.add`, error, { json: useJson });
-        process.exit(code);
+        exitWithCode(code);
       }
     });
 
@@ -261,7 +262,7 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
         }
       } catch (error: any) {
         const code = emitCommandError(`${cmdPrefix}.remove`, error, { json: useJson });
-        process.exit(code);
+        exitWithCode(code);
       }
     });
 
@@ -315,11 +316,11 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
         }
 
         if (exitCode !== ExitCode.SUCCESS) {
-          process.exit(exitCode);
+          exitWithCode(exitCode);
         }
       } catch (error: any) {
         const code = emitCommandError(`${cmdPrefix}.install`, error, { json: useJson });
-        process.exit(code);
+        exitWithCode(code);
       }
     });
 
@@ -411,11 +412,11 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
         }
 
         if (exitCode !== ExitCode.SUCCESS) {
-          process.exit(exitCode);
+          exitWithCode(exitCode);
         }
       } catch (error: any) {
         const code = emitCommandError(`${cmdPrefix}.add-all`, error, { json: useJson });
-        process.exit(code);
+        exitWithCode(code);
       }
     });
 
@@ -503,7 +504,7 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
         }
       } catch (error: any) {
         const code = emitCommandError(`${cmdPrefix}.import`, error, { json: useJson });
-        process.exit(code);
+        exitWithCode(code);
       }
     });
 }

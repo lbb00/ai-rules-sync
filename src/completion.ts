@@ -4,7 +4,7 @@ import os from 'os';
 import chalk from 'chalk';
 import readline from 'readline';
 import { getConfig, setConfig } from './config.js';
-import { isNonInteractive } from './cli/runtime.js';
+import { isNonInteractive } from './runtime.js';
 
 export type ShellType = 'bash' | 'zsh' | 'fish' | 'unknown';
 

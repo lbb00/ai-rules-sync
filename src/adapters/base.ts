@@ -1,8 +1,9 @@
 import fs from 'fs-extra';
 import path from 'path';
 import { SyncAdapter, SyncOptions, LinkResult, ResolvedSource } from './types.js';
-import { unlinkEntry as engineUnlinkEntry } from '../sync-engine.js';
-import { addDependencyGeneric, removeDependencyGeneric } from '../project-config.js';
+import { removeIgnoreEntry } from '../utils.js';
+import { assertSafeTargetPath } from '../dotany/manager.js';
+import { addDependencyGeneric, removeDependencyGeneric, getCombinedProjectConfig, getTargetDir } from '../project-config.js';
 import { dotfile } from '../dotany/index.js';
 import { GitRepoSource } from '../plugin/git-repo-source.js';
 import { AiRulesSyncManifest } from '../plugin/ai-rules-sync-manifest.js';
@@ -96,7 +97,54 @@ export function createBaseAdapter(config: AdapterConfig): SyncAdapter {
         },
 
         async unlink(projectPath: string, alias: string, isUser?: boolean): Promise<void> {
-            return engineUnlinkEntry(this, projectPath, alias, isUser);
+            const absoluteProjectPath = path.resolve(projectPath);
+            let targetDirPath: string;
+            if (isUser && config.userTargetDir) {
+                targetDirPath = config.userTargetDir;
+            } else {
+                const projectConfig = await getCombinedProjectConfig(absoluteProjectPath);
+                targetDirPath = getTargetDir(projectConfig, config.tool, config.subtype, alias, config.targetDir);
+            }
+            const targetDir = path.resolve(absoluteProjectPath, targetDirPath);
+            let actualFileName = alias;
+            let targetPath = path.resolve(targetDir, alias);
+            await assertSafeTargetPath(absoluteProjectPath, targetPath);
+            let targetStats = await fs.lstat(targetPath).catch(() => null);
+            if (!targetStats) {
+                const suffixes = config.fileSuffixes || config.hybridFileSuffixes;
+                if (suffixes) {
+                    for (const suffix of suffixes) {
+                        if (!alias.endsWith(suffix)) {
+                            const candidatePath = path.join(targetDir, `${alias}${suffix}`);
+                            const candidateStats = await fs.lstat(candidatePath).catch(() => null);
+                            if (candidateStats) {
+                                actualFileName = `${alias}${suffix}`;
+                                targetPath = candidatePath;
+                                targetStats = candidateStats;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+            const manager = dotfile.create({
+                name: config.name,
+                source: { async resolve() { throw new Error('resolve() is not used during unlink'); } },
+                targetDir: targetDirPath,
+                targetRoot: absoluteProjectPath,
+                knownSuffixes: config.mode === 'hybrid' ? config.hybridFileSuffixes : config.fileSuffixes,
+            });
+            const classified = await manager.classifyTarget(targetPath);
+            if (classified.kind !== 'unmanaged') {
+                await manager.remove(alias);
+            }
+            const ignoreEntries = [`${targetDirPath}/${alias}`, `${targetDirPath}/${actualFileName}`];
+            const gitignorePath = path.join(absoluteProjectPath, '.gitignore');
+            const gitInfoExclude = path.join(absoluteProjectPath, '.git', 'info', 'exclude');
+            for (const ignoreEntry of ignoreEntries) {
+                await removeIgnoreEntry(gitignorePath, ignoreEntry);
+                await removeIgnoreEntry(gitInfoExclude, ignoreEntry);
+            }
         },
     };
 }

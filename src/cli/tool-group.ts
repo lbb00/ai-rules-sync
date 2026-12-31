@@ -3,6 +3,7 @@
  */
 
 import path from 'path';
+import { exitWithCode } from './runner.js';
 import fs from 'fs-extra';
 import chalk from 'chalk';
 import { Command } from 'commander';
@@ -224,11 +225,11 @@ export function registerToolGroup(program: Command, tool: string): void {
         }
 
         if (exitCode !== ExitCode.SUCCESS) {
-          process.exit(exitCode);
+          exitWithCode(exitCode);
         }
       } catch (error: any) {
         const code = emitCommandError(`${cliName}.install`, error, { json: useJson });
-        process.exit(code);
+        exitWithCode(code);
       }
     });
 
@@ -318,11 +319,11 @@ export function registerToolGroup(program: Command, tool: string): void {
         }
 
         if (exitCode !== ExitCode.SUCCESS) {
-          process.exit(exitCode);
+          exitWithCode(exitCode);
         }
       } catch (error: any) {
         const code = emitCommandError(`${cliName}.add-all`, error, { json: useJson });
-        process.exit(code);
+        exitWithCode(code);
       }
     });
 
@@ -412,7 +413,7 @@ export function registerToolGroup(program: Command, tool: string): void {
         }
       } catch (error: any) {
         const code = emitCommandError(`${cliName}.import`, error, { json: useJson });
-        process.exit(code);
+        exitWithCode(code);
       }
     });
 
@@ -421,13 +422,13 @@ export function registerToolGroup(program: Command, tool: string): void {
     .command('add <name> [alias]', { hidden: true })
     .action((name: string, alias: string | undefined) => {
       printStubRedirect({ action: 'add', cliName, adapters, primaryArg: name, secondaryArg: alias });
-      process.exit(ExitCode.INVALID_USAGE);
+      exitWithCode(ExitCode.INVALID_USAGE);
     });
 
   group
     .command('remove <alias>', { hidden: true })
     .action((alias: string) => {
       printStubRedirect({ action: 'remove', cliName, adapters, primaryArg: alias });
-      process.exit(ExitCode.INVALID_USAGE);
+      exitWithCode(ExitCode.INVALID_USAGE);
     });
 }

@@ -3,6 +3,7 @@ import path from 'path';
 import chalk from 'chalk';
 import { runGitStreaming } from './git.js';
 import { dotfile } from './dotany/index.js';
+import { assertSafeTargetPath } from './dotany/manager.js';
 import type { LinkMode } from './dotany/types.js';
 import { RepoConfig } from './config.js';
 import { SyncAdapter, LinkResult, SyncOptions } from './adapters/types.js';
@@ -16,41 +17,6 @@ import { getRepoSourceConfig, getSourceDir, getSourceFileOverride, getSourceDirO
 /**
  * Link an entry using the specified adapter
  */
-
-async function safeRealpath(p: string): Promise<string> {
-    try {
-        if (typeof fs.realpath !== 'function') return p;
-        const result = await fs.realpath(p);
-        return typeof result === 'string' && result.length > 0 ? result : p;
-    } catch {
-        return p;
-    }
-}
-
-async function assertSafeTargetPath(absoluteRoot: string, targetPath: string): Promise<void> {
-    if (targetPath.includes('\0')) {
-        throw new Error(`Invalid target path containing null byte: "${targetPath}"`);
-    }
-    const resolvedRoot = path.resolve(absoluteRoot);
-    const resolvedTarget = path.resolve(targetPath);
-    const rel = path.relative(resolvedRoot, resolvedTarget);
-    if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
-        throw new Error(`Target path "${targetPath}" escapes project root "${resolvedRoot}"`);
-    }
-    // Also verify symlinked parent directories cannot escape project root
-    const realRoot = await safeRealpath(resolvedRoot);
-    let ancestor = path.dirname(resolvedTarget);
-    while (ancestor !== resolvedRoot && !(await fs.pathExists(ancestor))) {
-        const parent = path.dirname(ancestor);
-        if (parent === ancestor) break;
-        ancestor = parent;
-    }
-    const realAncestor = await safeRealpath(ancestor);
-    const realRel = path.relative(realRoot, realAncestor);
-    if (realRel === '..' || realRel.startsWith(`..${path.sep}`) || path.isAbsolute(realRel)) {
-        throw new Error(`Target path "${targetPath}" escapes project root via symlinked parent directory "${realAncestor}"`);
-    }
-}
 
 export async function linkEntry(
     adapter: SyncAdapter,

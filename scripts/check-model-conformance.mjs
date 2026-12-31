@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * A1: Mechanical conformance checker between TypeScript single-source-of-truth
- * (src/verification-contract.ts, src/dotany/types.ts, src/dotany/manager.ts, src/cli/errors.ts)
+ * (src/verification-contract.ts, src/dotany/types.ts, src/dotany/manager.ts, src/errors.ts)
  * and formal models (verification/tla/*.tla, verification/lean/AiRulesSync/*.lean).
  *
  * Exits 0 on full agreement, 1 with clear AI-readable diagnostics on any drift.
@@ -130,7 +130,7 @@ function assertEqualArrays(label, expected, actual, { ordered = true } = {}) {
 const contractSf = parseTsSource('src/verification-contract.ts');
 const typesSf = parseTsSource('src/dotany/types.ts');
 const managerSf = parseTsSource('src/dotany/manager.ts');
-const errorsSf = parseTsSource('src/cli/errors.ts');
+const errorsSf = parseTsSource('src/errors.ts');
 const syncTla = readText('verification/tla/SyncEngine.tla');
 const dotTla = readText('verification/tla/DotfileAnySync.tla');
 const cfgLean = readText('verification/lean/AiRulesSync/ConfigMerge.lean');
@@ -141,7 +141,7 @@ const contractLinkModes = extractTsStringArray(contractSf, 'LINK_MODES');
 const typesLinkModes = extractTsStringUnion(typesSf, 'LinkMode');
 const cliLinkModes = extractTsStringArray(errorsSf, 'LINK_MODE_VALUES');
 assertEqualArrays('LinkMode: verification-contract.ts == dotany/types.ts', contractLinkModes, typesLinkModes);
-assertEqualArrays('LinkMode: verification-contract.ts == cli/errors.ts', contractLinkModes, cliLinkModes);
+assertEqualArrays('LinkMode: verification-contract.ts == errors.ts', contractLinkModes, cliLinkModes);
 
 const contractEffModes = extractTsStringArray(contractSf, 'EFFECTIVE_LINK_MODES');
 const typesEffModes = extractTsStringUnion(typesSf, 'EffectiveLinkMode');

@@ -11,6 +11,7 @@
  */
 
 import os from 'os';
+import { exitWithCode } from './runner.js';
 import path from 'path';
 import fs from 'fs-extra';
 import chalk from 'chalk';
@@ -535,7 +536,7 @@ async function runAdd(
       }
 
       if (strictFailures.length > 0) {
-        process.exit(1);
+        exitWithCode(1);
       }
       return;
     }
@@ -602,11 +603,11 @@ async function runAdd(
     }
 
     if (exitCode !== ExitCode.SUCCESS) {
-      process.exit(exitCode);
+      exitWithCode(exitCode);
     }
   } catch (error: any) {
     const code = emitCommandError(`${groupName}.add`, error, { json: Boolean(options.json || program.opts().json || isJsonMode()) });
-    process.exit(code);
+    exitWithCode(code);
   }
 }
 
@@ -732,7 +733,7 @@ async function runAddAll(
         installed,
         skipped
       });
-      if (exitCode !== ExitCode.SUCCESS) process.exit(exitCode);
+      if (exitCode !== ExitCode.SUCCESS) exitWithCode(exitCode);
       return;
     }
 
@@ -765,11 +766,11 @@ async function runAddAll(
     }
 
     if (exitCode !== ExitCode.SUCCESS) {
-      process.exit(exitCode);
+      exitWithCode(exitCode);
     }
   } catch (error: any) {
     const code = emitCommandError(`${groupName}.add-all`, error, { json: Boolean(options.json || program.opts().json || isJsonMode()) });
-    process.exit(code);
+    exitWithCode(code);
   }
 }
 
@@ -886,11 +887,11 @@ async function runRemove(
     }
 
     if (exitCode !== ExitCode.SUCCESS) {
-      process.exit(exitCode);
+      exitWithCode(exitCode);
     }
   } catch (error: any) {
     const code = emitCommandError(`${groupName}.remove`, error, { json: Boolean(options.json || isJsonMode()) });
-    process.exit(code);
+    exitWithCode(code);
   }
 }
 
@@ -944,7 +945,7 @@ async function runList(
     }
   } catch (error: any) {
     const code = emitCommandError(`${groupName}.list`, error, { json: Boolean(options.json || isJsonMode()) });
-    process.exit(code);
+    exitWithCode(code);
   }
 }
 

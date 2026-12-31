@@ -13,7 +13,7 @@ import { cloneOrUpdateRepo } from '../git.js';
 import { parseConfigEntry } from './helpers.js';
 import { isLocalPath, resolveLocalPath } from '../utils.js';
 import type { LinkMode, RepoResolverFn } from '../dotany/types.js';
-import { ActionPlanItem } from '../cli/output.js';
+import { ActionPlanItem } from '../action-plan.js';
 
 export interface InstallConflict {
     tool: string;

@@ -7,9 +7,9 @@ import { RepoConfig, getConfig, setConfig, getReposBaseDir, getUserProjectConfig
 import { cloneOrUpdateRepo } from '../git.js';
 import { ProjectConfig, RuleEntry, SourceDirConfig, getCombinedProjectConfig, getRuleSection, CURRENT_CONFIG_VERSION, WILDCARD_TOOL } from '../project-config.js';
 import { installAllUserEntries, installEntriesForAdapter } from './install.js';
-import { getGitEnv } from '../cli/runtime.js';
-import { CliError, ExitCode } from '../cli/errors.js';
-import { ActionPlanItem } from '../cli/output.js';
+import { getGitEnv } from '../runtime.js';
+import { CliError, ExitCode } from '../errors.js';
+import { ActionPlanItem } from '../action-plan.js';
 
 type CheckStatus =
   | 'up-to-date'

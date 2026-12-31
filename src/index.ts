@@ -41,8 +41,9 @@ import { buildEnvironmentInfo } from './commands/environment.js';
 import { resolveStatusRepository } from './commands/status.js';
 import { buildSupportedSections, inspectConfigCompatibility } from './commands/config-compatibility.js';
 import { groupSearchEntries } from './commands/search.js';
-import { CliError, ExitCode, parseLinkModeOption } from './cli/errors.js';
-import { configureRuntime, initRuntimeFromArgv, isJsonMode } from './cli/runtime.js';
+import { CliError, CliExitSignal, ExitCode, type ExitCodeValue, parseLinkModeOption } from './errors.js';
+import { exitWithCode } from './cli/runner.js';
+import { configureRuntime, initRuntimeFromArgv, isJsonMode } from './runtime.js';
 import { emitCommandError, emitJson, runWithStderrLogs } from './cli/output.js';
 import { buildCliSchema, buildConfigSchema, ConfigSchemaKind } from './cli/schema.js';
 import { installBundledSkill, readBundledSkill } from './cli/skill.js';
@@ -50,25 +51,6 @@ import { installBundledSkill, readBundledSkill } from './cli/skill.js';
 initRuntimeFromArgv(process.argv);
 
 const versionInfo = await getVersionInfo();
-
-// Only intercept top-level -v / --version (argv[2]) so subcommands like
-// `ais git commit -v` or `ais git log --version` pass through to git cleanly.
-if (process.argv.length >= 3 && (process.argv[2] === '-v' || process.argv[2] === '--version')) {
-  if (process.argv.includes('--json')) {
-    emitJson({
-      ok: true,
-      command: 'version',
-      exitCode: ExitCode.SUCCESS,
-      version: versionInfo.projectVersion,
-      linkanyVersion: versionInfo.linkanyVersion,
-      errors: [],
-    });
-  } else {
-    const output = await getFormattedVersion();
-    console.log(output);
-  }
-  process.exit(ExitCode.SUCCESS);
-}
 
 const program = new Command();
 
@@ -428,7 +410,7 @@ program
       }
     } catch (error: any) {
       const code = emitCommandError('use', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -482,7 +464,7 @@ program
       }
     } catch (error: any) {
       const code = emitCommandError('list', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -593,7 +575,7 @@ program
       }
     } catch (error: any) {
       const code = emitCommandError('status', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -622,7 +604,7 @@ program
       }
     } catch (error: any) {
       const code = emitCommandError('env', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -735,7 +717,7 @@ program
       }
     } catch (error: any) {
       const code = emitCommandError('search', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -788,7 +770,7 @@ program
       }
     } catch (error: any) {
       const code = emitCommandError('check', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -874,11 +856,11 @@ program
       }
 
       if (exitCode !== ExitCode.SUCCESS) {
-        process.exit(exitCode);
+        exitWithCode(exitCode);
       }
     } catch (error: any) {
       const code = emitCommandError('doctor', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -913,7 +895,7 @@ program
             .filter(e => e.action === 'error')
             .map(e => ({ code: 'GIT_ERROR', entry: e.repoName || e.repoUrl, message: e.message || 'Update failed' })),
         });
-        if (exitCode !== ExitCode.SUCCESS) process.exit(exitCode);
+        if (exitCode !== ExitCode.SUCCESS) exitWithCode(exitCode);
         return;
       }
 
@@ -949,11 +931,11 @@ program
       }
 
       if (exitCode !== ExitCode.SUCCESS) {
-        process.exit(exitCode);
+        exitWithCode(exitCode);
       }
     } catch (error: any) {
       const code = emitCommandError('update', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1004,7 +986,7 @@ program
       }
     } catch (error: any) {
       const code = emitCommandError('init', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1053,7 +1035,7 @@ program
             })),
           });
         }
-        if (exitCode !== ExitCode.SUCCESS) process.exit(exitCode);
+        if (exitCode !== ExitCode.SUCCESS) exitWithCode(exitCode);
         return;
       }
 
@@ -1087,10 +1069,10 @@ program
           })),
         });
       }
-      if (exitCode !== ExitCode.SUCCESS) process.exit(exitCode);
+      if (exitCode !== ExitCode.SUCCESS) exitWithCode(exitCode);
     } catch (error: any) {
       const code = emitCommandError('install', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1187,11 +1169,11 @@ program
       }
 
       if (exitCode !== ExitCode.SUCCESS) {
-        process.exit(exitCode);
+        exitWithCode(exitCode);
       }
     } catch (error: any) {
       const code = emitCommandError('add-all', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1291,7 +1273,7 @@ program
       }
     } catch (error: any) {
       const code = emitCommandError('import', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1309,7 +1291,7 @@ const schemaCmd = program
         hint: 'Run "ais schema" without arguments to list all commands.',
         next: ['ais schema'],
       }), { json: true });
-      process.exit(code);
+      exitWithCode(code);
     }
     emitJson(schema);
   });
@@ -1326,7 +1308,7 @@ schemaCmd
         exitCode: ExitCode.INVALID_USAGE,
         next: ['ais schema config project'],
       }), { json: true });
-      process.exit(code);
+      exitWithCode(code);
     }
     emitJson(buildConfigSchema(kind as ConfigSchemaKind | undefined));
   });
@@ -1381,7 +1363,7 @@ program
       }
     } catch (error: any) {
       const code = emitCommandError('skill', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1437,13 +1419,13 @@ program
             message: res.stderr.trim() || `git ${gitArgs.join(' ')} exited with code ${res.exitCode}`,
           }],
         });
-        if (!ok) process.exit(ExitCode.GIT_ERROR);
+        if (!ok) exitWithCode(ExitCode.GIT_ERROR);
         return;
       }
       await runGitCommand(args, currentRepo.path);
     } catch (error: any) {
       const code = emitCommandError('git', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1458,24 +1440,24 @@ program
       const currentRepo = config.currentRepo ? config.repos?.[config.currentRepo] : undefined;
 
       if (!currentRepo) {
-        process.exit(0);
+        exitWithCode(0);
       }
 
       const repoDir = currentRepo.path;
       if (!await fs.pathExists(repoDir)) {
-        process.exit(0);
+        exitWithCode(0);
       }
 
       const repoConfig = await getRepoSourceConfig(repoDir);
       const adapter = resolveCompletionAdapter(type);
       if (!adapter) {
-        process.exit(0);
+        exitWithCode(0);
       }
 
       const sourceDir = getSourceDir(repoConfig, adapter.tool, adapter.subtype, adapter.defaultSourceDir);
       const fullPath = path.join(repoDir, sourceDir);
       if (!await fs.pathExists(fullPath)) {
-        process.exit(0);
+        exitWithCode(0);
       }
 
       const items = await fs.readdir(fullPath);
@@ -1485,7 +1467,7 @@ program
         }
       }
     } catch {
-      process.exit(0);
+      exitWithCode(0);
     }
   });
 
@@ -1520,7 +1502,7 @@ const completionCmd = program
       }
     } catch (error: any) {
       const code = emitCommandError('completion', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1540,7 +1522,7 @@ completionCmd
       }
     } catch (error: any) {
       const code = emitCommandError('completion.install', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1563,7 +1545,7 @@ configRepo
       await setRepoSourceDir(repoName, toolSubtype, sourcePath, { json: useJson });
     } catch (error: any) {
       const code = emitCommandError('config.repo.set-source', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1577,7 +1559,7 @@ configRepo
       await clearRepoSourceDir(repoName, toolSubtype, { json: useJson });
     } catch (error: any) {
       const code = emitCommandError('config.repo.clear-source', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1591,7 +1573,7 @@ configRepo
       await showRepoConfig(repoName, { json: useJson });
     } catch (error: any) {
       const code = emitCommandError('config.repo.show', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1606,7 +1588,7 @@ configRepo
       await listRepos({ json: useJson });
     } catch (error: any) {
       const code = emitCommandError('config.repo.list', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1622,7 +1604,7 @@ configRepo
       await removeRepoConfig(repoName, { dryRun: options.dryRun, json: useJson });
     } catch (error: any) {
       const code = emitCommandError('config.repo.remove', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1637,7 +1619,7 @@ configRepo
       await pruneRepoConfigs({ dryRun: options.dryRun, json: useJson });
     } catch (error: any) {
       const code = emitCommandError('config.repo.prune', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1665,7 +1647,7 @@ configProfile
       await setProfile(name, tools, { json: useJson });
     } catch (error: any) {
       const code = emitCommandError('config.profile.set', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1680,7 +1662,7 @@ configProfile
       await removeProfile(name, { json: useJson });
     } catch (error: any) {
       const code = emitCommandError('config.profile.remove', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1695,7 +1677,7 @@ configProfile
       await listProfiles({ json: useJson });
     } catch (error: any) {
       const code = emitCommandError('config.profile.list', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1713,7 +1695,7 @@ configUser
       await handleUserConfigShow({ json: useJson });
     } catch (error: any) {
       const code = emitCommandError('config.user.show', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1727,7 +1709,7 @@ configUser
       await handleUserConfigSet(customPath, { json: useJson });
     } catch (error: any) {
       const code = emitCommandError('config.user.set', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1741,7 +1723,7 @@ configUser
       await handleUserConfigReset({ json: useJson });
     } catch (error: any) {
       const code = emitCommandError('config.user.reset', error, { json: useJson });
-      process.exit(code);
+      exitWithCode(code);
     }
   });
 
@@ -1754,7 +1736,26 @@ if (isJsonMode()) {
 }
 
 // ============ Run CLI ============
-async function main() {
+async function main(): Promise<number> {
+  // Only intercept top-level -v / --version (argv[2]) so subcommands like
+  // `ais git commit -v` or `ais git log --version` pass through to git cleanly.
+  if (process.argv.length >= 3 && (process.argv[2] === '-v' || process.argv[2] === '--version')) {
+    if (process.argv.includes('--json')) {
+      emitJson({
+        ok: true,
+        command: 'version',
+        exitCode: ExitCode.SUCCESS,
+        version: versionInfo.projectVersion,
+        linkanyVersion: versionInfo.linkanyVersion,
+        errors: [],
+      });
+    } else {
+      const output = await getFormattedVersion();
+      console.log(output);
+    }
+    return ExitCode.SUCCESS;
+  }
+
   const rawArgs = process.argv.slice(2);
 
   // Support `ais --help --json` (and `ais <subcommand> --help --json`) as schema alias
@@ -1762,14 +1763,13 @@ async function main() {
     const cmdSegments = rawArgs.filter(arg => !arg.startsWith('-'));
     const schema = buildCliSchema(program, versionInfo.projectVersion, cmdSegments.length > 0 ? cmdSegments : undefined);
     if (schema.ok === false) {
-      const code = emitCommandError('help', new CliError(String(schema.error), {
+      return emitCommandError('help', new CliError(String(schema.error), {
         code: 'INVALID_USAGE',
         exitCode: ExitCode.INVALID_USAGE,
       }), { json: true });
-      process.exit(code);
     }
     emitJson(schema);
-    process.exit(ExitCode.SUCCESS);
+    return ExitCode.SUCCESS;
   }
 
   // Never block on first-run completion prompt for introspection/help/non-interactive/JSON runs
@@ -1787,13 +1787,19 @@ async function main() {
 
   try {
     await program.parseAsync(process.argv);
+    return ExitCode.SUCCESS;
   } catch (error: any) {
-    if (error?.code === 'commander.helpDisplayed' || error?.code === 'commander.version') {
-      process.exit(ExitCode.SUCCESS);
+    if (error instanceof CliExitSignal) {
+      return error.exitCode;
     }
-    const code = emitCommandError('cli', error, { json: isJsonMode() });
-    process.exit(code);
+    if (error?.code === 'commander.helpDisplayed' || error?.code === 'commander.version') {
+      return ExitCode.SUCCESS;
+    }
+    return emitCommandError('cli', error, { json: isJsonMode() });
   }
 }
 
-main();
+const finalExitCode = await main();
+if (finalExitCode !== ExitCode.SUCCESS) {
+  process.exit(finalExitCode);
+}

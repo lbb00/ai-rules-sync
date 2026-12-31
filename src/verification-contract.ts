@@ -4,7 +4,7 @@
  * by scripts/check-model-conformance.mjs.
  */
 
-import { ExitCode, type ExitCodeValue } from './cli/errors.js';
+import { ExitCode, type ExitCodeValue } from './errors.js';
 import type { EffectiveLinkMode, LinkMode } from './dotany/types.js';
 import type { TargetClassification } from './dotany/manager.js';
 
@@ -69,15 +69,4 @@ export const LEAN_HARDLINK_CLASSES = ['liveHardlink', 'unmanaged'] as const;
 /** Canonical CLI semantic exit codes (re-exported from src/cli/errors.ts). */
 export const VERIFICATION_EXIT_CODES: Readonly<Record<keyof typeof ExitCode, ExitCodeValue>> = ExitCode;
 
-/**
- * Runtime invariant assertion hook.
- * Zero-cost no-op unless AIS_VERIFY_INVARIANTS=1 is set (enabled in fuzz & conformance tests).
- */
-export function assertInvariant(condition: boolean, invariantName: string, detail?: string): void {
-  if (process.env.AIS_VERIFY_INVARIANTS !== '1') return;
-  if (!condition) {
-    throw new Error(
-      `[AIS_INVARIANT_VIOLATION] ${invariantName}${detail ? `: ${detail}` : ''}`
-    );
-  }
-}
+export { assertInvariant } from './invariants.js';
