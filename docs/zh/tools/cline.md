@@ -1,11 +1,13 @@
 # Cline
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 文档 |
-|------|------|------------|----------|------|
-| Rules | file | `.clinerules/` | `.md`, `.txt` | [文档](https://docs.cline.bot/customization/cline-rules) |
-| Skills | directory | `.cline/skills/` | - | [文档](https://docs.cline.bot/customization/skills) |
-| Commands | file | `.clinerules/workflows/` | `.md` | [文档](https://docs.cline.bot) |
-| Agents | file | `.cline/agents/` | `.yaml`、`.yml` | [文档](https://docs.cline.bot) |
+<!-- AUTO-GENERATED:TOOL_PATHS:cline START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 代理 | `agents` | file | `.cline/agents/` | — | `.yaml`, `.yml` | [文档](https://docs.cline.bot) |
+| 命令 | `commands` | file | `.clinerules/workflows/` | — | `.md` | [文档](https://docs.cline.bot) |
+| 规则 | `rules` | file | `.clinerules/` | — | `.md`, `.txt` | [文档](https://docs.cline.bot) |
+| 技能 | `skills` | directory | `.cline/skills/` | — | — | [文档](https://docs.cline.bot) |
+<!-- AUTO-GENERATED:TOOL_PATHS:cline END -->
 
 ## Rules
 

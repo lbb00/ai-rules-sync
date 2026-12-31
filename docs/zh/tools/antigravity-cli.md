@@ -2,12 +2,14 @@
 
 Google Antigravity CLI。命令组名为 `agy`，也接受工具名 `antigravity-cli`。
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 用户级（`--user`） | 文档 |
-|------|------|------------|----------|--------------------|------|
-| Agents | file | `.agents/agents/` | `.md` | `~/.gemini/config/agents/` | [文档](https://antigravity.google/docs/customization-discovery.md) |
-| Rules | file | `.agents/rules/` | `.md` | `~/.gemini/config/rules/` | [文档](https://antigravity.google/docs) |
-| Skills | directory | `.agents/skills/` | - | `~/.gemini/config/skills/` | [文档](https://antigravity.google/docs) |
-| Workflows | file | `.agents/workflows/` | `.md` | `~/.agents/workflows/` | [文档](https://antigravity.google/docs) |
+<!-- AUTO-GENERATED:TOOL_PATHS:antigravity-cli START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 智能体 | `agents` | file | `.agents/agents/` | `~/.gemini/config/agents` | `.md` | [文档](https://antigravity.google/docs/customization-discovery.md) |
+| 规则 | `rules` | file | `.agents/rules/` | `~/.gemini/config/rules` | `.md` | [文档](https://antigravity.google/docs) |
+| 技能 | `skills` | directory | `.agents/skills/` | `~/.gemini/config/skills` | — | [文档](https://antigravity.google/docs) |
+| 工作流 | `workflows` | file | `.agents/workflows/` | — | `.md` | [文档](https://antigravity.google/docs) |
+<!-- AUTO-GENERATED:TOOL_PATHS:antigravity-cli END -->
 
 ## Agents
 

@@ -1,11 +1,13 @@
 # Gemini CLI
 
-| Type | Mode | Default Source Directory | File Suffixes | User-Level (`--user`) | Documentation |
-|------|------|--------------------------|---------------|-----------------------|---------------|
-| Commands | file | `.gemini/commands/` | `.toml` | `~/.gemini/commands/` | [Docs](https://geminicli.com/docs/cli/custom-commands/) |
-| Skills | directory | `.gemini/skills/` | - | `~/.gemini/skills/` | [Docs](https://geminicli.com/docs/cli/skills/) |
-| Agents | file | `.gemini/agents/` | `.md` | `~/.gemini/agents/` | [Docs](https://geminicli.com/docs/core/subagents/) |
-| GEMINI.md | file | `.gemini/` | `.md` | `~/.gemini/` | [Website](https://geminicli.com/) |
+<!-- AUTO-GENERATED:TOOL_PATHS:gemini START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.gemini/agents/` | `~/.gemini/agents` | `.md` | [Docs](https://github.com/google-gemini/gemini-cli) |
+| Commands | `commands` | file | `.gemini/commands/` | `~/.gemini/commands` | `.toml` | [Docs](https://github.com/google-gemini/gemini-cli) |
+| AGENTS.md | `md` | file | `.gemini/` | — | `.md` | [Docs](https://github.com/google-gemini/gemini-cli) |
+| Skills | `skills` | directory | `.gemini/skills/` | `~/.gemini/skills` | — | [Docs](https://github.com/google-gemini/gemini-cli) |
+<!-- AUTO-GENERATED:TOOL_PATHS:gemini END -->
 
 ## Commands
 

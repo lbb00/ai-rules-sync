@@ -1,12 +1,14 @@
 # Trae
 
-| Type | Mode | Default Source Directory | File Suffixes | Documentation |
-|------|------|--------------------------|---------------|---------------|
-| Rules | file | `.trae/rules/` | `.md` | [Docs](https://docs.trae.ai/ide/rules) |
-| Skills | directory | `.trae/skills/` | - | [Docs](https://docs.trae.ai/ide/skills) |
-| Agents | file | `.trae/agents/` | `.md` | [Docs](https://docs.trae.ai) |
-| Commands | file | `.trae/commands/` | `.md` | [Docs](https://docs.trae.ai) |
-| AGENTS.md | file | `.` (root) | `.md` | [Docs](https://docs.trae.ai) |
+<!-- AUTO-GENERATED:TOOL_PATHS:trae START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.trae/agents/` | — | `.md` | [Docs](https://docs.trae.ai) |
+| Commands | `commands` | file | `.trae/commands/` | — | `.md` | [Docs](https://docs.trae.ai) |
+| AGENTS.md | `md` | file | `.` (root) | — | `.md` | [Docs](https://docs.trae.ai) |
+| Rules | `rules` | file | `.trae/rules/` | — | `.md` | [Docs](https://docs.trae.ai) |
+| Skills | `skills` | directory | `.trae/skills/` | — | — | [Docs](https://docs.trae.ai) |
+<!-- AUTO-GENERATED:TOOL_PATHS:trae END -->
 
 ## Rules
 

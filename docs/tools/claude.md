@@ -1,13 +1,15 @@
 # Claude Code
 
-| Type | Mode | Default Source Directory | File Suffixes | Documentation |
-|------|------|--------------------------|---------------|---------------|
-| Rules | file | `.claude/rules/` | `.md` | [Docs](https://code.claude.com/docs/en/memory) |
-| Skills | directory | `.claude/skills/` | - | [Docs](https://code.claude.com/docs/en/skills) |
-| Subagents | file | `.claude/agents/` | `.md` | [Docs](https://code.claude.com/docs/en/sub-agents) |
-| Commands | file | `.claude/commands/` | `.md` | [Docs](https://code.claude.com/docs) |
-| Workflows | file | `.claude/workflows/` | `.md` | [Docs](https://code.claude.com/docs) |
-| CLAUDE.md | file | `.claude/` | `.md` | [Docs](https://docs.anthropic.com/en/docs/claude-code/memory) |
+<!-- AUTO-GENERATED:TOOL_PATHS:claude START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.claude/agents/` | — | `.md` | [Docs](https://code.claude.com/docs) |
+| Commands | `commands` | file | `.claude/commands/` | `~/.claude/commands` | `.md` | [Docs](https://code.claude.com/docs) |
+| AGENTS.md | `md` | file | `.claude/` | — | `.md` | [Docs](https://code.claude.com/docs) |
+| Rules | `rules` | file | `.claude/rules/` | — | `.md` | [Docs](https://code.claude.com/docs) |
+| Skills | `skills` | directory | `.claude/skills/` | — | — | [Docs](https://code.claude.com/docs) |
+| Workflows | `workflows` | file | `.claude/workflows/` | `~/.claude/workflows` | `.md` | [Docs](https://code.claude.com/docs) |
+<!-- AUTO-GENERATED:TOOL_PATHS:claude END -->
 
 ## Rules
 

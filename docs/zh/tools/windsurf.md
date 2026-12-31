@@ -1,10 +1,12 @@
 # Windsurf
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 用户级（`--user`） | 文档 |
-|------|------|------------|----------|--------------------|------|
-| Rules | file | `.windsurf/rules/` | `.md` | `~/.codeium/windsurf/memories/` | [文档](https://docs.windsurf.com/windsurf/cascade/memories) |
-| Skills | directory | `.windsurf/skills/` | - | `~/.codeium/windsurf/skills/` | [文档](https://docs.windsurf.com/windsurf/cascade/skills) |
-| Commands | file | `.windsurf/workflows/` | `.md` | `~/.codeium/windsurf/global_workflows/` | [文档](https://docs.windsurf.com) |
+<!-- AUTO-GENERATED:TOOL_PATHS:windsurf START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 命令 | `commands` | file | `.windsurf/workflows/` | `~/.codeium/windsurf/global_workflows` | `.md` | [文档](https://docs.windsurf.com) |
+| 规则 | `rules` | file | `.windsurf/rules/` | `~/.codeium/windsurf/memories` | `.md` | [文档](https://docs.windsurf.com) |
+| 技能 | `skills` | directory | `.windsurf/skills/` | `~/.codeium/windsurf/skills` | — | [文档](https://docs.windsurf.com) |
+<!-- AUTO-GENERATED:TOOL_PATHS:windsurf END -->
 
 ## Rules
 

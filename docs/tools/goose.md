@@ -1,11 +1,13 @@
 # Goose
 
-| Type | Mode | Default Source Directory | File Suffixes | User-Level (`--user`) | Documentation |
-|------|------|--------------------------|---------------|-----------------------|---------------|
-| Agents | file | `.goose/agents/` | `.md` | `~/.config/goose/agents/` | [Docs](https://goose-docs.ai) |
-| Commands (recipes) | file | `.goose/recipes/` | `.md` | `~/.config/goose/recipes/` | [Docs](https://goose-docs.ai) |
-| Rules | file | `.` (root) | `.goosehints`, `.md` | `~/.config/goose/` | [Docs](https://goose-docs.ai) |
-| Skills | directory | `.goose/skills/` | - | `~/.config/goose/skills/` | [Docs](https://goose-docs.ai) |
+<!-- AUTO-GENERATED:TOOL_PATHS:goose START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.goose/agents/` | `~/.config/goose/agents` | `.md` | [Docs](https://goose-docs.ai) |
+| Commands | `commands` | file | `.goose/recipes/` | `~/.config/goose/recipes` | `.md` | [Docs](https://goose-docs.ai) |
+| Rules | `rules` | file | `.` (root) | `~/.config/goose` | `.goosehints`, `.md` | [Docs](https://goose-docs.ai) |
+| Skills | `skills` | directory | `.goose/skills/` | `~/.config/goose/skills` | — | [Docs](https://goose-docs.ai) |
+<!-- AUTO-GENERATED:TOOL_PATHS:goose END -->
 
 ## Rules
 

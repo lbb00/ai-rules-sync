@@ -1,10 +1,12 @@
 # Mistral Vibe
 
-| Type | Mode | Default Source Directory | File Suffixes | User-Level (`--user`) | Documentation |
-|------|------|--------------------------|---------------|-----------------------|---------------|
-| Agents | file | `.vibe/agents/` | `.md` | `~/.vibe/agents/` | [Docs](https://github.com/mistralai/mistral-vibe) |
-| Prompts | file | `.vibe/prompts/` | `.md` | `~/.vibe/prompts/` | [Docs](https://github.com/mistralai/mistral-vibe) |
-| Skills | directory | `.vibe/skills/` | - | `~/.vibe/skills/` | [Docs](https://github.com/mistralai/mistral-vibe) |
+<!-- AUTO-GENERATED:TOOL_PATHS:mistral-vibe START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.vibe/agents/` | `~/.vibe/agents` | `.md` | [Docs](https://github.com/mistralai/mistral-vibe) |
+| Prompts | `prompts` | file | `.vibe/prompts/` | `~/.vibe/prompts` | `.md` | [Docs](https://github.com/mistralai/mistral-vibe) |
+| Skills | `skills` | directory | `.vibe/skills/` | `~/.vibe/skills` | — | [Docs](https://github.com/mistralai/mistral-vibe) |
+<!-- AUTO-GENERATED:TOOL_PATHS:mistral-vibe END -->
 
 ## Skills
 

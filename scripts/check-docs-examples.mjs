@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { validateConfigDocument } from '../dist/generated/config-protocol.generated.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
@@ -153,20 +154,11 @@ for (const rel of mdFiles) {
               const obj = JSON.parse(joined);
               if (obj && typeof obj === 'object' && ('version' in obj || 'sourceDir' in obj || 'cursor' in obj || 'claude' in obj)) {
                 checkedJsonBlocks++;
-                if ('version' in obj && obj.version !== 1) {
-                  errors.push({ file: rel, line: fenceStartLine, reason: 'Unsupported config version ' + obj.version });
-                }
-                for (const [k, v] of Object.entries(obj)) {
-                  if (v && typeof v === 'object' && !Array.isArray(v) && k !== 'sourceDir') {
-                    for (const subVal of Object.values(v)) {
-                      if (subVal && typeof subVal === 'object' && !Array.isArray(subVal)) {
-                        for (const entry of Object.values(subVal)) {
-                          if (entry && typeof entry === 'object' && 'linkMode' in entry && !VALID_LINK_MODES.has(entry.linkMode)) {
-                            errors.push({ file: rel, line: fenceStartLine, reason: 'Invalid linkMode "' + entry.linkMode + '"' });
-                          }
-                        }
-                      }
-                    }
+                const kind = ('repos' in obj || 'currentRepo' in obj || 'profiles' in obj) ? 'global' : 'project';
+                const res = validateConfigDocument(obj, kind);
+                if (!res.valid) {
+                  for (const errMsg of res.errors) {
+                    errors.push({ file: rel, line: fenceStartLine, reason: 'Config schema violation (' + kind + '): ' + errMsg });
                   }
                 }
               }

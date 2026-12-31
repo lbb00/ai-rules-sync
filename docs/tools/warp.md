@@ -1,9 +1,11 @@
 # Warp
 
-| Type | Mode | Default Source Directory | File Suffixes | Documentation |
-|------|------|--------------------------|---------------|---------------|
-| WARP.md | file | `.` (root) | `.md` | [Docs](https://docs.warp.dev/agent-platform/capabilities/rules) |
-| Skills | directory | `.agents/skills/` | - | [Docs](https://docs.warp.dev/agent-platform/capabilities/skills) |
+<!-- AUTO-GENERATED:TOOL_PATHS:warp START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| AGENTS.md | `md` | file | `.` (root) | — | `.md` | [Docs](https://docs.warp.dev) |
+| Skills | `skills` | directory | `.agents/skills/` | — | — | [Docs](https://docs.warp.dev) |
+<!-- AUTO-GENERATED:TOOL_PATHS:warp END -->
 
 ## WARP.md
 

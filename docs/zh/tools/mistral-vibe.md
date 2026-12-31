@@ -1,10 +1,12 @@
 # Mistral Vibe
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 用户级（`--user`） | 文档 |
-|------|------|------------|----------|--------------------|------|
-| Agents | file | `.vibe/agents/` | `.md` | `~/.vibe/agents/` | [文档](https://github.com/mistralai/mistral-vibe) |
-| Prompts | file | `.vibe/prompts/` | `.md` | `~/.vibe/prompts/` | [文档](https://github.com/mistralai/mistral-vibe) |
-| Skills | directory | `.vibe/skills/` | - | `~/.vibe/skills/` | [文档](https://github.com/mistralai/mistral-vibe) |
+<!-- AUTO-GENERATED:TOOL_PATHS:mistral-vibe START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 代理 | `agents` | file | `.vibe/agents/` | `~/.vibe/agents` | `.md` | [文档](https://github.com/mistralai/mistral-vibe) |
+| 提示词 | `prompts` | file | `.vibe/prompts/` | `~/.vibe/prompts` | `.md` | [文档](https://github.com/mistralai/mistral-vibe) |
+| 技能 | `skills` | directory | `.vibe/skills/` | `~/.vibe/skills` | — | [文档](https://github.com/mistralai/mistral-vibe) |
+<!-- AUTO-GENERATED:TOOL_PATHS:mistral-vibe END -->
 
 ## Skills
 

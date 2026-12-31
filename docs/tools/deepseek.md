@@ -2,10 +2,12 @@
 
 DeepSeek Harness. The CLI group is `dsh`; `deepseek` is also accepted as the tool name.
 
-| Type | Mode | Default Source Directory | File Suffixes | User-Level (`--user`) | Documentation |
-|------|------|--------------------------|---------------|-----------------------|---------------|
-| AGENTS.md | file | `.dsh/` | `.md` | `~/.dsh/` | [Docs](https://github.com/deepseek-ai/deepseek-harness) |
-| Skills | hybrid | `.dsh/skills/` | `.md` | `~/.dsh/skills/` | [Docs](https://github.com/deepseek-ai/deepseek-harness) |
+<!-- AUTO-GENERATED:TOOL_PATHS:deepseek START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| AGENTS.md | `md` | file | `.` (root) | `~/.dsh` | `.md` | [Docs](https://github.com/deepseek-ai/deepseek-harness) |
+| Skills | `skills` | hybrid | `.dsh/skills/` | `~/.dsh/skills` | `.md` | [Docs](https://github.com/deepseek-ai/deepseek-harness) |
+<!-- AUTO-GENERATED:TOOL_PATHS:deepseek END -->
 
 ## Skills
 

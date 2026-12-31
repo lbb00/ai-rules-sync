@@ -16,6 +16,55 @@ ais rules add react --all         # 所有带 rules 适配器的工具
 
 `ais ls` 用于列出仓库（`ais list` 同样可用）。没有顶层的 `add`/`remove` 命令——始终需要指定工具、广播命令组，或者两者都指定。
 
+
+## 协议参考表（由 `spec/cli.json` 自动生成）
+
+### 全局选项
+
+<!-- AUTO-GENERATED:CLI_GLOBAL_OPTIONS_ZH START -->
+| 选项 | 说明 |
+|---|---|
+| `-v, --version` | 显示当前版本号 |
+| `-t, --target <repoName>` | 指定目标规则仓库（名称或 URL） |
+| `--no-input` | 禁用交互式提示，需要输入时立即以退出码 2 失败 |
+| `--non-interactive` | --no-input 的别名 |
+| `-y, --yes` | 对非破坏性确认提示自动回答 yes |
+| `--json` | 向 stdout 输出机器可读的 JSON（隐含 --no-input） |
+| `--allow-plugins` | 允许加载项目 ai-rules-sync.json 中声明的插件 |
+| `--no-plugins` | 本次命令禁用所有插件加载 |
+<!-- AUTO-GENERATED:CLI_GLOBAL_OPTIONS_ZH END -->
+
+### 顶层命令一览
+
+<!-- AUTO-GENERATED:CLI_COMMANDS_ZH START -->
+| 命令 | 子命令 | `--json` | `--dry-run` | 说明 |
+|---|---|:---:|:---:|---|
+| `ais add-all` | — | ✅ | ✅ | 从规则仓库发现并批量安装所有配置条目 |
+| `ais agents` | `add`, `add-all`, `list`, `remove` | — | — | 跨工具广播操作 agents 资产 |
+| `ais check` | — | ✅ | — | 检查已同步条目的更新状态 |
+| `ais commands` | `add`, `add-all`, `list`, `remove` | — | — | 跨工具广播操作 commands 资产 |
+| `ais completion` | `install` | — | — | 生成或安装 Shell 自动补全脚本 |
+| `ais config` | `profile`, `repo`, `user` | — | — | 管理全局配置、规则仓库、源目录与命名工具 Profile |
+| `ais doctor` | — | ✅ | — | 诊断符号链接、硬链接、受控副本和配置健康状态 |
+| `ais env` | — | ✅ | — | 显示运行环境、配置路径与调试信息 |
+| `ais git` | — | — | — | 在当前激活的规则仓库中执行 Git 命令 |
+| `ais import` | — | ✅ | ✅ | 将项目中的本地资产导入规则仓库并转为受控链接 |
+| `ais init` | — | ✅ | ✅ | 初始化新的规则仓库或项目配置 |
+| `ais install` | — | ✅ | ✅ | 根据项目或用户配置安装全部受控条目 |
+| `ais list`（`ls`） | — | ✅ | — | 列出规则仓库中的可用条目或当前配置条目 |
+| `ais md` | `add`, `add-all`, `list`, `remove` | — | — | 跨工具广播操作指令 Markdown（AGENTS.md / CLAUDE.md 等）资产 |
+| `ais plugin` | `list`, `trust`, `untrust` | — | — | 查看、信任或取消信任 ESM 插件 |
+| `ais prompts` | `add`, `add-all`, `list`, `remove` | — | — | 跨工具广播操作 prompts 资产 |
+| `ais rules` | `add`, `add-all`, `list`, `remove` | — | — | 跨工具广播操作 rules 资产 |
+| `ais schema` | `config` | ✅ | — | 输出机器可读的 CLI 命令树、退出码或配置 JSON Schema |
+| `ais search` | — | ✅ | — | 在规则仓库中按关键字搜索可用资产 |
+| `ais skill` | — | ✅ | ✅ | 输出或安装供 AI Agent 使用的内置 ais SKILL.md |
+| `ais skills` | `add`, `add-all`, `list`, `remove` | — | — | 跨工具广播操作 skills 资产 |
+| `ais status` | — | ✅ | — | 查看当前仓库、链接状态与配置摘要 |
+| `ais update` | — | ✅ | ✅ | 拉取规则仓库更新并重新同步受控条目 |
+| `ais use` | — | ✅ | ✅ | 设置或切换当前默认规则仓库（URL 或本地路径） |
+<!-- AUTO-GENERATED:CLI_COMMANDS_ZH END -->
+
 ## 全局命令
 
 ### `ais use <repo>`

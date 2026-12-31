@@ -1,10 +1,12 @@
 # Kimi Code CLI
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 用户级（`--user`） | 文档 |
-|------|------|------------|----------|--------------------|------|
-| Agents | file | `.kimi/agents/` | `.md` | `~/.kimi/agents/` | [文档](https://github.com/MoonshotAI/kimi-cli) |
-| AGENTS.md | file | `.` （根目录） | `.md` | `~/.kimi/` | [文档](https://github.com/MoonshotAI/kimi-cli) |
-| Skills | directory | `.kimi/skills/` | - | `~/.kimi/skills/` | [文档](https://github.com/MoonshotAI/kimi-cli) |
+<!-- AUTO-GENERATED:TOOL_PATHS:kimi START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 代理 | `agents` | file | `.kimi/agents/` | `~/.kimi/agents` | `.md` | [文档](https://github.com/MoonshotAI/kimi-cli) |
+| AGENTS.md | `md` | file | `.`（根目录） | `~/.kimi` | `.md` | [文档](https://github.com/MoonshotAI/kimi-cli) |
+| 技能 | `skills` | directory | `.kimi/skills/` | `~/.kimi/skills` | — | [文档](https://github.com/MoonshotAI/kimi-cli) |
+<!-- AUTO-GENERATED:TOOL_PATHS:kimi END -->
 
 ## Skills
 

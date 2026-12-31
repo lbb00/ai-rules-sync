@@ -16,6 +16,55 @@ ais rules add react --all         # every tool with a rules adapter
 
 `ais ls` lists repositories (`ais list` also works). There's no top-level `add`/`remove` — always name a tool, a broadcast group, or both.
 
+
+## Protocol Reference (Generated from `spec/cli.json`)
+
+### Global Options
+
+<!-- AUTO-GENERATED:CLI_GLOBAL_OPTIONS_EN START -->
+| Flag | Description |
+|---|---|
+| `-v, --version` | Display version information |
+| `-t, --target <repoName>` | Specify target rule repository (name or URL) |
+| `--no-input` | Disable interactive prompts and fail fast if input is required |
+| `--non-interactive` | Alias for --no-input |
+| `-y, --yes` | Automatically answer yes to non-destructive prompts |
+| `--json` | Output machine-readable JSON to stdout (implies --no-input) |
+| `--allow-plugins` | Allow loading plugins declared in project ai-rules-sync.json |
+| `--no-plugins` | Disable all plugin loading for this command |
+<!-- AUTO-GENERATED:CLI_GLOBAL_OPTIONS_EN END -->
+
+### Top-Level Commands
+
+<!-- AUTO-GENERATED:CLI_COMMANDS_EN START -->
+| Command | Subcommands | `--json` | `--dry-run` | Description |
+|---|---|:---:|:---:|---|
+| `ais add-all` | — | ✅ | ✅ | Discover and install all configurations from rules repository |
+| `ais agents` | `add`, `add-all`, `list`, `remove` | — | — | Broadcast agents across tools (agy, aider-desk, augment, claude, cline, codebuddy, codewhale, codex, command-code, continue, copilot, copilot-cli, cortex-code, cursor, deepagents, devin, droid, fx, gemini, gitlab-duo, goose, grok-build, junie, kilo, kimi, kiro, letta-code, mimocode, mistral-vibe, musecode, openbitfun, opencode, openhands, qoder, qoder-cn, qwen, rovodev, tabnine, takt, theia, trae, xum, zcode, zero) |
+| `ais check` | — | ✅ | — | Check for repository updates used by current config |
+| `ais commands` | `add`, `add-all`, `list`, `remove` | — | — | Broadcast commands across tools (aider-desk, augment, bob, claude, cline, codebuddy, codewhale, command-code, crush, cursor, droid, gemini, gitlab-duo, goose, grok-build, junie, kilo, mimocode, opencode, qoder, qoder-cn, qwen, reasonix, roo, rovodev, tabnine, takt, theia, trae, windsurf, zcode, zoocode) |
+| `ais completion` | `install` | — | — | Output shell completion script |
+| `ais config` | `profile`, `repo`, `user` | — | — | Manage repository, profile, and user configuration |
+| `ais doctor` | — | ✅ | — | Verify configured entries have healthy symlinks (read-only) |
+| `ais env` | — | ✅ | — | Show AIS runtime, config, and repository diagnostics |
+| `ais git` | — | — | — | Run git commands in the rules repository |
+| `ais import` | — | ✅ | ✅ | Import an existing file/directory to rules repository (auto-detects tool) |
+| `ais init` | — | ✅ | ✅ | Initialize an ai-rules-sync repository template (idempotent) |
+| `ais install` | — | ✅ | ✅ | Install all entries from config (project scope by default) |
+| `ais list` (`ls`) | — | ✅ | — | List all configured rules git repositories |
+| `ais md` | `add`, `add-all`, `list`, `remove` | — | — | Broadcast md across tools (agents-md, aider, amp, bb, claude, codebuddy, codebuff, codewhale, codex, command-code, cortex-code, crush, deepagents, devin, droid, dsh, forgecode, fx, gemini, grok-build, hermes, kilo, kimi, kode, mimocode, musecode, openclaw, opencode, pi, qoder, qoder-cn, qwen, reasonix, replit, roo, rovodev, tabnine, theia, trae, warp, xum, zcode, zed, zero, zoocode) |
+| `ais plugin` | `list`, `trust`, `untrust` | — | — | Inspect and manage ESM plugins and trust permissions |
+| `ais prompts` | `add`, `add-all`, `list`, `remove` | — | — | Broadcast prompts across tools (codex, continue, copilot, kiro, mistral-vibe, pi) |
+| `ais rules` | `add`, `add-all`, `list`, `remove` | — | — | Broadcast rules across tools (agy, aiassistant, aider-desk, augment, bob, claude, cline, codebuddy, codex, continue, cursor, gitlab-duo, goose, grok-build, junie, kiro, opencode, openhands, qoder, qoder-cn, qwen, roo, trae, trae-cn, windsurf, zoocode) |
+| `ais schema` | `config` | ✅ | — | Output machine-readable JSON schema for CLI commands and options |
+| `ais search` | — | ✅ | — | Search entries available in the rules repository |
+| `ais skill` | — | ✅ | ✅ | Output or install the bundled SKILL.md for AI coding agents |
+| `ais skills` | `add`, `add-all`, `list`, `remove` | — | — | Broadcast skills across tools (adal, agy, aiassistant, aider-desk, amp, android-studio, augment, autohand-code, bb, bob, claude, cline, codearts-agent, codebuddy, codewhale, codex, command-code, continue, copilot, copilot-cli, cortex-code, crush, cursor, deepagents, devin, droid, dsh, firebender, forgecode, fx, gemini, gitlab-duo, goose, grok-build, hermes, jcode, junie, kilo, kimchi, kimi, kiro, kode, letta-code, lingma, mcpjam, mimocode, minimax-code, mistral-vibe, musecode, mux, neovate, ona, openbitfun, openclaw, opencode, openhands, pi, pochi, pool, qoder, qoder-cn, qwen, reasonix, replit, roo, rovodev, tabnine, takt, theia, trae, trae-cn, warp, windsurf, workbuddy, xum, zcode, zed, zencoder, zenflow, zero, zoocode) |
+| `ais status` | — | ✅ | — | Show repository and configuration status |
+| `ais update` | — | ✅ | ✅ | Update repositories used by current config and reinstall entries |
+| `ais use` | — | ✅ | ✅ | Configure rules repository (URL or local path) |
+<!-- AUTO-GENERATED:CLI_COMMANDS_EN END -->
+
 ## Global Commands
 
 ### `ais use <repo>`

@@ -1,12 +1,14 @@
 # Codex
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 文档 |
-|------|------|------------|----------|------|
-| Rules | file | `.codex/rules/` | `.rules` | [文档](https://developers.openai.com/codex/rules) |
-| Skills | directory | `.agents/skills/` | - | [文档](https://developers.openai.com/codex/skills) |
-| Agents | file | `.codex/agents/` | `.toml` | [文档](https://developers.openai.com/codex) |
-| Prompts | file | `.codex/prompts/` | `.md` | [文档](https://developers.openai.com/codex) |
-| AGENTS.md | file | `.codex/` | `.md` | [文档](https://developers.openai.com/codex) |
+<!-- AUTO-GENERATED:TOOL_PATHS:codex START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 代理 | `agents` | file | `.codex/agents/` | — | `.toml` | [文档](https://developers.openai.com/codex) |
+| AGENTS.md | `md` | file | `.codex/` | — | `.md` | [文档](https://developers.openai.com/codex) |
+| 提示词 | `prompts` | file | `.codex/prompts/` | `~/.codex/prompts` | `.md` | [文档](https://developers.openai.com/codex) |
+| 规则 | `rules` | file | `.codex/rules/` | — | `.rules` | [文档](https://developers.openai.com/codex) |
+| 技能 | `skills` | directory | `.agents/skills/` | — | — | [文档](https://developers.openai.com/codex) |
+<!-- AUTO-GENERATED:TOOL_PATHS:codex END -->
 
 ## Rules
 

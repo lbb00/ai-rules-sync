@@ -34,7 +34,7 @@ Source overview: [`verification/README.md`](https://github.com/lbb00/ai-rules-sy
 Two specifications are exhaustively checked by TLC with **0 invariant violations**:
 
 - **`SyncEngine.tla`** (3 slots, 2 sources): **166,718 states (31,519 distinct)**, 6 invariants.
-- **`DotfileAnySync.tla`** (2 inside targets, 1 outside escape target, 2 sources): **1,641,081 states (243,800 distinct)**, 10 invariants — covering root-boundary safety, `copy` SHA-256 drift protection (`UserModifiedCopyPreservation`), explicit `hardlink` inode live-link semantics (`HardlinkNeverFalseConflict`), and `import(force: true)` rollback across both copy-failure and link-failure windows (`BackupAndRollbackConsistency`, `NoLeakedBackupsWhenIdle`).
+- **`DotfileAnySync.tla`** (2 slots, 2 sources, symlink / junction / hardlink / copy + atomic import rollback): **1,641,081 states (243,800 distinct)**, 10 invariants.
 <!-- AUTO-GENERATED:TLA_STATS_EN END -->
 
 | Invariant | Meaning |
@@ -49,7 +49,7 @@ Two specifications are exhaustively checked by TLC with **0 invariant violations
 ### 3. Lean 4 machine-checked proofs
 
 <!-- AUTO-GENERATED:LEAN_STATS_EN START -->
-Lean is pinned to `v4.14.0`. `lake build` checks **39 theorems**, with **0 `sorry`** (`ConfigMerge.lean`: 13, `SyncModel.lean`: 7, `DotfileAny.lean`: 19).
+Currently **39 machine-checked theorems**, **0 `sorry`** (Lean v4.14.0), verified by `npm run verify:lean`.
 <!-- AUTO-GENERATED:LEAN_STATS_EN END -->
 
 `AiRulesSync/ConfigMerge.lean` — 13 theorems modeling `mergeCombined`, `mergeLayeredConfigs`, and `resolveSourceDir`:
@@ -105,7 +105,7 @@ pnpm run verify:all     # test:fuzz, then verify:tla, then verify:lean
 ```
 
 <!-- AUTO-GENERATED:VITEST_STATS_EN START -->
-The full unit, CLI contract, TLA+ trace conformance, Lean differential, and fuzz suite (**67 test files / 541 tests**) runs with `pnpm exec vitest run`.
+Full suite: **68 test files / 548 tests** (including **3 fuzz suites / 18 fuzz tests**), verified with `AIS_VERIFY_INVARIANTS=1`.
 <!-- AUTO-GENERATED:VITEST_STATS_EN END -->
 
 ## Drift Guards (Model ↔ Code ↔ Docs)
@@ -132,14 +132,15 @@ Formal specs and documentation only stay trustworthy if divergence from TypeScri
 4. **Lean 4 ↔ TS differential testing (`verification/lean/AiRulesSync/Oracle.lean` + `src/__tests__/lean-differential.test.ts`)**: compiles an executable Lean oracle (`ais-lean-oracle`) and compares randomized `fast-check` inputs against the real TS `mergeLayeredConfigs`, `resolveSourceDir`, `assertSafeTargetPath`, and `DotfileManager.classifyTarget`.
 5. **Runtime invariant hooks (`assertInvariant`)**: enabled under `AIS_VERIFY_INVARIANTS=1` in fuzz/CI runs to assert key state-machine invariants inside `DotfileManager`.
 
-### B. Code ↔ Docs
-1. **Auto-generated doc blocks (`scripts/docs-gen.mjs`)**: renders `<!-- AUTO-GENERATED:<NAME> START/END -->` blocks (exit codes, link modes, verification stats) and `SUPPORTED_TOOLS_TABLE` across READMEs, CLI/verification docs, and `skills/ais/SKILL.md`. `--check` fails on any diff.
+### B. Single Protocol (`spec/`) → Code & Docs
+1. **Single-protocol code + docs generation (`spec/` + `scripts/spec-gen.mjs`)**: three canonical protocol files (`spec/tools.json`, `spec/config.schema.json`, `spec/cli.json`) plus TS Compiler API introspection of `src/plugins/{types,public}.ts` generate **both** runtime TypeScript modules (`src/generated/*.generated.ts`: tool/adapter descriptors, embedded config JSON Schemas + runtime validator, CLI exit codes/broadcast groups) **and** all structured EN/ZH reference docs (84-tool / 241-adapter matrices, 44 per-tool asset path tables, CLI global options & command tables, configuration reference, plugin API & lifecycle hooks). Hand-maintained `docs/supported-tools.json` has been eliminated. `npm run spec:check` fails on any code or doc drift, and `src/__tests__/spec-protocol.test.ts` verifies exact 1:1 parity against the live `adapterRegistry` and Commander tree.
+2. **Verification stats doc blocks (`scripts/docs-gen.mjs`)**: renders `verification/results.json`-driven `<!-- AUTO-GENERATED:<NAME> START/END -->` stats blocks across READMEs and verification docs; `--check` fails on any diff.
 2. **Data-driven verification stats (`verification/results.json` + `scripts/verify-all.mjs`)**: stores live Vitest/fuzz/TLC/Lean/adapter counts plus SHA-256 hashes of spec/Lean/test inputs; `docs:check` fails if `results.json` is stale.
-3. **CLI example, JSON config & link validation (`scripts/check-docs-examples.mjs`)**: parses every `ais ...` command in fenced bash blocks against `ais schema --json`, validates JSON config snippets, and checks internal relative links and GitHub `main` links.
+4. **CLI example, JSON config & link validation (`scripts/check-docs-examples.mjs`)**: parses every `ais ...` command in fenced bash blocks against `ais schema --json`, validates JSON config snippets with the generated `validateConfigDocument` from `spec/config.schema.json`, and checks internal relative links and GitHub `main` links.
 
 ### Legitimate Update Workflow
 When you intentionally change modeled TS code, a TLA+/Lean spec, or CLI flags:
 1. Update the corresponding TLA+/Lean model (if semantics changed) and run `pnpm run verify:tla && pnpm run verify:lean`.
 2. Refresh trace corpus & traceability hashes: `pnpm run verify:traces:gen && pnpm run verify:trace -- --update`.
-3. Rebuild & refresh verification numbers and generated docs: `pnpm run build && pnpm run verify:all && pnpm run docs:gen`.
+3. Regenerate protocol code & docs, rebuild, and refresh verification numbers: `pnpm run spec:gen && pnpm run build && pnpm run verify:all && pnpm run docs:gen`.
 4. Confirm everything is green: `pnpm run check:drift`.

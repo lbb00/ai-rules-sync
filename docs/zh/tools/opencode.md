@@ -1,13 +1,15 @@
 # OpenCode
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 用户级（`--user`） | 文档 |
-|------|------|------------|----------|--------------------|------|
-| Commands | file | `.opencode/commands/` | `.md` | `~/.config/opencode/commands/` | [文档](https://opencode.ai/docs/commands/) |
-| Skills | directory | `.opencode/skills/` | - | `~/.config/opencode/skills/` | [文档](https://opencode.ai/docs/skills/) |
-| Agents | file | `.opencode/agents/` | `.md` | `~/.config/opencode/agents/` | [文档](https://opencode.ai/docs/agents/) |
-| Tools | file | `.opencode/tools/` | `.ts`, `.js` | `~/.config/opencode/tools/` | [文档](https://opencode.ai/docs/tools/) |
-| Rules | file | `.opencode/rules/` | `.md` | `~/.config/opencode/rules/` | [文档](https://opencode.ai) |
-| AGENTS.md | file | `.`（根目录） | `.md` | `~/.config/opencode/` | [文档](https://opencode.ai/docs) |
+<!-- AUTO-GENERATED:TOOL_PATHS:opencode START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 代理 | `agents` | file | `.opencode/agents/` | `~/.config/opencode/agents` | `.md` | [文档](https://opencode.ai/docs) |
+| 命令 | `commands` | file | `.opencode/commands/` | `~/.config/opencode/commands` | `.md` | [文档](https://opencode.ai/docs) |
+| AGENTS.md | `md` | file | `.`（根目录） | `~/.config/opencode` | `.md` | [文档](https://opencode.ai/docs) |
+| 规则 | `rules` | file | `.opencode/rules/` | `~/.config/opencode/rules` | `.md` | [文档](https://opencode.ai/docs) |
+| 技能 | `skills` | directory | `.opencode/skills/` | `~/.config/opencode/skills` | — | [文档](https://opencode.ai/docs) |
+| 工具 | `tools` | file | `.opencode/tools/` | `~/.config/opencode/tools` | `.ts`, `.js` | [文档](https://opencode.ai/docs) |
+<!-- AUTO-GENERATED:TOOL_PATHS:opencode END -->
 
 ## Commands
 

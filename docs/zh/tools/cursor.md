@@ -1,11 +1,13 @@
 # Cursor
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 文档 |
-|------|------|------------|----------|------|
-| Rules | hybrid | `.cursor/rules/` | `.mdc`, `.md` | [文档](https://cursor.com/docs/context/rules) |
-| Commands | file | `.cursor/commands/` | `.md` | [文档](https://cursor.com/docs/context/commands) |
-| Skills | directory | `.cursor/skills/` | - | [文档](https://cursor.com/docs/context/skills) |
-| Subagents | directory | `.cursor/agents/` | - | [文档](https://cursor.com/docs/context/subagents) |
+<!-- AUTO-GENERATED:TOOL_PATHS:cursor START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 代理 | `agents` | file | `.cursor/agents/` | — | `.md` | [文档](https://cursor.com/docs) |
+| 命令 | `commands` | file | `.cursor/commands/` | — | `.md` | [文档](https://cursor.com/docs) |
+| 规则 | `rules` | hybrid | `.cursor/rules/` | — | `.mdc`, `.md` | [文档](https://cursor.com/docs) |
+| 技能 | `skills` | directory | `.cursor/skills/` | — | — | [文档](https://cursor.com/docs) |
+<!-- AUTO-GENERATED:TOOL_PATHS:cursor END -->
 
 ## Rules（混合模式）
 

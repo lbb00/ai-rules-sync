@@ -1,11 +1,13 @@
 # GitHub Copilot
 
-| Type | Mode | Default Source Directory | File Suffixes | Documentation |
-|------|------|--------------------------|---------------|---------------|
-| Instructions | file | `.github/instructions/` | `.instructions.md`, `.md` | [Docs](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions) |
-| Prompts | file | `.github/prompts/` | `.prompt.md`, `.md` | [Docs](https://docs.github.com/en/copilot/tutorials/customization-library/prompt-files/your-first-prompt-file) |
-| Skills | directory | `.github/skills/` | - | [Docs](https://docs.github.com/en/copilot/using-github-copilot/using-extensions-to-integrate-external-tools-with-copilot-chat) |
-| Agents | file | `.github/agents/` | `.agent.md`, `.md` | [Docs](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/create-custom-agents) |
+<!-- AUTO-GENERATED:TOOL_PATHS:copilot START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.github/agents/` | — | `.agent.md`, `.md` | [Docs](https://docs.github.com/copilot) |
+| Instructions | `instructions` | file | `.github/instructions/` | — | `.instructions.md`, `.md` | [Docs](https://docs.github.com/copilot) |
+| Prompts | `prompts` | file | `.github/prompts/` | — | `.prompt.md`, `.md` | [Docs](https://docs.github.com/copilot) |
+| Skills | `skills` | directory | `.github/skills/` | — | — | [Docs](https://docs.github.com/copilot) |
+<!-- AUTO-GENERATED:TOOL_PATHS:copilot END -->
 
 ## Instructions
 

@@ -65,8 +65,9 @@ Formal specs and documentation only stay trustworthy if divergence from TypeScri
 4. **Lean 4 ↔ TS differential testing (`verification/lean/AiRulesSync/Oracle.lean` + `src/__tests__/lean-differential.test.ts`)**: compiles an executable Lean oracle (`ais-lean-oracle`) and compares randomized `fast-check` inputs against the real TS `mergeLayeredConfigs`, `resolveSourceDir`, `assertSafeTargetPath`, and `DotfileManager.classifyTarget`.
 5. **Runtime invariant hooks (`assertInvariant`)**: enabled under `AIS_VERIFY_INVARIANTS=1` in fuzz/CI runs to assert key state-machine invariants inside `DotfileManager`.
 
-### B. Code ↔ Docs
-1. **Auto-generated doc blocks (`scripts/docs-gen.mjs`)**: renders `<!-- AUTO-GENERATED:<NAME> START/END -->` blocks (exit codes, link modes, verification stats) and `SUPPORTED_TOOLS_TABLE` across READMEs, CLI/verification docs, and `skills/ais/SKILL.md`. `--check` fails on any diff.
+### B. Single Protocol (`spec/`) → Code & Docs
+1. **Single-protocol code + docs generation (`spec/` + `scripts/spec-gen.mjs`)**: `spec/tools.json`, `spec/config.schema.json`, `spec/cli.json`, and TS Compiler API parsing of `src/plugins/{types,public}.ts` generate both `src/generated/*.generated.ts` and all structured EN/ZH reference docs (eliminating hand-maintained `docs/supported-tools.json`). Verified by `npm run spec:check` and `src/__tests__/spec-protocol.test.ts`.
+2. **Verification stats doc blocks (`scripts/docs-gen.mjs`)**: renders `verification/results.json`-driven `<!-- AUTO-GENERATED:<NAME> START/END -->` stats blocks across READMEs and verification docs; `--check` fails on any diff.
 2. **Data-driven verification stats (`verification/results.json` + `scripts/verify-all.mjs`)**: stores live Vitest/fuzz/TLC/Lean/adapter counts plus SHA-256 hashes of spec/Lean/test inputs; `docs:check` fails if `results.json` is stale.
 3. **CLI example, JSON config & link validation (`scripts/check-docs-examples.mjs`)**: parses every `ais ...` command in fenced bash blocks against `ais schema --json`, validates JSON config snippets, and checks internal relative links and GitHub `main` links.
 
@@ -74,5 +75,5 @@ Formal specs and documentation only stay trustworthy if divergence from TypeScri
 When you intentionally change modeled TS code, a TLA+/Lean spec, or CLI flags:
 1. Update the corresponding TLA+/Lean model (if semantics changed) and run `pnpm run verify:tla && pnpm run verify:lean`.
 2. Refresh trace corpus & traceability hashes: `pnpm run verify:traces:gen && pnpm run verify:trace -- --update`.
-3. Rebuild & refresh verification numbers and generated docs: `pnpm run build && pnpm run verify:all && pnpm run docs:gen`.
+3. Regenerate protocol code & docs, rebuild, and refresh verification numbers: `pnpm run spec:gen && pnpm run build && pnpm run verify:all && pnpm run docs:gen`.
 4. Confirm everything is green: `pnpm run check:drift`.

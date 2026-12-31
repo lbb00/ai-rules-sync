@@ -147,3 +147,37 @@ Every hook receives a `HookContext`:
 - `logger`: always use `ctx.logger` instead of `console.log` so `--json` stdout remains 100% clean.
 
 Returning `{ cancel: true, reason?: string }` from a `before*` hook aborts the operation cleanly with exit code `3` (`PLUGIN_ABORTED`) before any filesystem or config mutation occurs.
+
+### Generated Lifecycle Hooks Table (from `src/plugins/types.ts`)
+
+<!-- AUTO-GENERATED:PLUGIN_HOOKS_EN START -->
+| Hook | Command | Phase | Can Cancel (`PLUGIN_ABORTED`) | Signature |
+|---|---|---|:---:|---|
+| `beforeAdd` | `add` | `before` | ✅ | `beforeAdd?(ctx: HookContext): BeforeHookResult \| Promise<BeforeHookResult>;` |
+| `afterAdd` | `add` | `after` | — | `afterAdd?(ctx: HookContext): void \| Promise<void>;` |
+| `beforeRemove` | `remove` | `before` | ✅ | `beforeRemove?(ctx: HookContext): BeforeHookResult \| Promise<BeforeHookResult>;` |
+| `afterRemove` | `remove` | `after` | — | `afterRemove?(ctx: HookContext): void \| Promise<void>;` |
+| `beforeInstall` | `install` | `before` | ✅ | `beforeInstall?(ctx: HookContext): BeforeHookResult \| Promise<BeforeHookResult>;` |
+| `afterInstall` | `install` | `after` | — | `afterInstall?(ctx: HookContext): void \| Promise<void>;` |
+| `beforeUpdate` | `update` | `before` | ✅ | `beforeUpdate?(ctx: HookContext): BeforeHookResult \| Promise<BeforeHookResult>;` |
+| `afterUpdate` | `update` | `after` | — | `afterUpdate?(ctx: HookContext): void \| Promise<void>;` |
+| `beforeImport` | `import` | `before` | ✅ | `beforeImport?(ctx: HookContext): BeforeHookResult \| Promise<BeforeHookResult>;` |
+| `afterImport` | `import` | `after` | — | `afterImport?(ctx: HookContext): void \| Promise<void>;` |
+<!-- AUTO-GENERATED:PLUGIN_HOOKS_EN END -->
+
+## Public API Reference (Generated from `src/plugins/public.ts`)
+
+<!-- AUTO-GENERATED:PLUGIN_API_EN START -->
+| Export (`ai-rules-sync/plugin`) | Kind | Signature / Fields |
+|---|---|---|
+| `AisLifecycleHooks` | `interface` | `beforeAdd?, afterAdd?, beforeRemove?, afterRemove?, beforeInstall?, afterInstall?, beforeUpdate?, afterUpdate?, beforeImport?, afterImport?` |
+| `AisPlugin` | `interface` | `name, version?, adapters?, hooks?, setup?` |
+| `BeforeHookResult` | `type` | `void \| { cancel?: boolean; reason?: string; }` |
+| `definePlugin` | `function` | `(plugin: AisPlugin) => AisPlugin` |
+| `HookContext` | `interface` | `command, phase, cwd, userMode, dryRun, jsonMode, tool?, subtype?, targetDir?, args?, results?, logger` |
+| `LifecycleCommand` | `type` | `'add' \| 'remove' \| 'install' \| 'update' \| 'import'` |
+| `LifecycleHookName` | `type` | `\| 'beforeAdd' \| 'afterAdd' \| 'beforeRemove' \| 'afterRemove' \| 'beforeInstall' \| 'afterInstall' \| 'beforeUpdate' \| 'afterUpdate' \| 'beforeImport' \| 'afterImport'` |
+| `PluginAdapterDefinition` | `interface` | `tool, subtype, targetDir, userTargetDir?, mode, defaultSourceDir?, fileName?, fileExtension?, knownSuffixes?, configPath?, linkMode?, description?, override?` |
+| `PluginFactory` | `type` | `( options: Record<string, unknown> ) => AisPlugin \| Promise<AisPlugin>` |
+| `PluginSetupContext` | `interface` | `cwd, options, logger, registerAdapter` |
+<!-- AUTO-GENERATED:PLUGIN_API_EN END -->

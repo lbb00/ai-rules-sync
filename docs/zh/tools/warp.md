@@ -1,9 +1,11 @@
 # Warp
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 文档 |
-|------|------|------------|----------|------|
-| WARP.md | file | `.`（根目录） | `.md` | [文档](https://docs.warp.dev/agent-platform/capabilities/rules) |
-| Skills | directory | `.agents/skills/` | - | [文档](https://docs.warp.dev/agent-platform/capabilities/skills) |
+<!-- AUTO-GENERATED:TOOL_PATHS:warp START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| AGENTS.md | `md` | file | `.`（根目录） | — | `.md` | [文档](https://docs.warp.dev) |
+| 技能 | `skills` | directory | `.agents/skills/` | — | — | [文档](https://docs.warp.dev) |
+<!-- AUTO-GENERATED:TOOL_PATHS:warp END -->
 
 ## WARP.md
 

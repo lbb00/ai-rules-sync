@@ -147,3 +147,37 @@ ais --no-plugins status --json
 - `logger`：请始终使用 `ctx.logger`（不要直接 `console.log`），确保 `--json` 模式下 stdout 保持纯净 JSON。
 
 `before*` 钩子返回 `{ cancel: true, reason?: string }` 会在任何文件或配置改动前中止操作，并以退出码 `3`（`PLUGIN_ABORTED`）返回结构化错误。
+
+### 生命周期钩子签名表（由 `src/plugins/types.ts` 自动生成）
+
+<!-- AUTO-GENERATED:PLUGIN_HOOKS_ZH START -->
+| 钩子 | 命令 | 阶段 | 可中止（`PLUGIN_ABORTED`） | 签名 |
+|---|---|---|:---:|---|
+| `beforeAdd` | `add` | `before` | ✅ | `beforeAdd?(ctx: HookContext): BeforeHookResult \| Promise<BeforeHookResult>;` |
+| `afterAdd` | `add` | `after` | — | `afterAdd?(ctx: HookContext): void \| Promise<void>;` |
+| `beforeRemove` | `remove` | `before` | ✅ | `beforeRemove?(ctx: HookContext): BeforeHookResult \| Promise<BeforeHookResult>;` |
+| `afterRemove` | `remove` | `after` | — | `afterRemove?(ctx: HookContext): void \| Promise<void>;` |
+| `beforeInstall` | `install` | `before` | ✅ | `beforeInstall?(ctx: HookContext): BeforeHookResult \| Promise<BeforeHookResult>;` |
+| `afterInstall` | `install` | `after` | — | `afterInstall?(ctx: HookContext): void \| Promise<void>;` |
+| `beforeUpdate` | `update` | `before` | ✅ | `beforeUpdate?(ctx: HookContext): BeforeHookResult \| Promise<BeforeHookResult>;` |
+| `afterUpdate` | `update` | `after` | — | `afterUpdate?(ctx: HookContext): void \| Promise<void>;` |
+| `beforeImport` | `import` | `before` | ✅ | `beforeImport?(ctx: HookContext): BeforeHookResult \| Promise<BeforeHookResult>;` |
+| `afterImport` | `import` | `after` | — | `afterImport?(ctx: HookContext): void \| Promise<void>;` |
+<!-- AUTO-GENERATED:PLUGIN_HOOKS_ZH END -->
+
+## 公开 API 参考（由 `src/plugins/public.ts` 自动生成）
+
+<!-- AUTO-GENERATED:PLUGIN_API_ZH START -->
+| 导出符号（`ai-rules-sync/plugin`） | 类型 | 签名 / 字段 |
+|---|---|---|
+| `AisLifecycleHooks` | `interface` | `beforeAdd?, afterAdd?, beforeRemove?, afterRemove?, beforeInstall?, afterInstall?, beforeUpdate?, afterUpdate?, beforeImport?, afterImport?` |
+| `AisPlugin` | `interface` | `name, version?, adapters?, hooks?, setup?` |
+| `BeforeHookResult` | `type` | `void \| { cancel?: boolean; reason?: string; }` |
+| `definePlugin` | `function` | `(plugin: AisPlugin) => AisPlugin` |
+| `HookContext` | `interface` | `command, phase, cwd, userMode, dryRun, jsonMode, tool?, subtype?, targetDir?, args?, results?, logger` |
+| `LifecycleCommand` | `type` | `'add' \| 'remove' \| 'install' \| 'update' \| 'import'` |
+| `LifecycleHookName` | `type` | `\| 'beforeAdd' \| 'afterAdd' \| 'beforeRemove' \| 'afterRemove' \| 'beforeInstall' \| 'afterInstall' \| 'beforeUpdate' \| 'afterUpdate' \| 'beforeImport' \| 'afterImport'` |
+| `PluginAdapterDefinition` | `interface` | `tool, subtype, targetDir, userTargetDir?, mode, defaultSourceDir?, fileName?, fileExtension?, knownSuffixes?, configPath?, linkMode?, description?, override?` |
+| `PluginFactory` | `type` | `( options: Record<string, unknown> ) => AisPlugin \| Promise<AisPlugin>` |
+| `PluginSetupContext` | `interface` | `cwd, options, logger, registerAdapter` |
+<!-- AUTO-GENERATED:PLUGIN_API_ZH END -->

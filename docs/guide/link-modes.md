@@ -40,7 +40,7 @@ When set during `add`, the chosen mode is persisted per entry as `linkMode` in `
   "cursor": {
     "rules": {
       "react": {
-        "repo": "company-rules",
+        "url": "https://github.com/org/company-rules.git",
         "linkMode": "copy"
       }
     }

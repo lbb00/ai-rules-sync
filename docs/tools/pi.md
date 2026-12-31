@@ -1,10 +1,12 @@
 # Pi Coding Agent
 
-| Type | Mode | Default Source Directory | File Suffixes | User-Level (`--user`) | Documentation |
-|------|------|--------------------------|---------------|-----------------------|---------------|
-| AGENTS.md | file | `.` (root) | `.md` | `~/.pi/agent/` | [Docs](https://github.com/earendil-works/pi) |
-| Prompts | file | `.pi/prompts/` | `.md` | `~/.pi/agent/prompts/` | [Docs](https://github.com/earendil-works/pi) |
-| Skills | directory | `.pi/skills/` | - | `~/.pi/agent/skills/` | [Docs](https://github.com/earendil-works/pi) |
+<!-- AUTO-GENERATED:TOOL_PATHS:pi START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| AGENTS.md | `md` | file | `.` (root) | `~/.pi/agent` | `.md` | [Docs](https://github.com/earendil-works/pi) |
+| Prompts | `prompts` | file | `.pi/prompts/` | `~/.pi/agent/prompts` | `.md` | [Docs](https://github.com/earendil-works/pi) |
+| Skills | `skills` | directory | `.pi/skills/` | `~/.pi/agent/skills` | — | [Docs](https://github.com/earendil-works/pi) |
+<!-- AUTO-GENERATED:TOOL_PATHS:pi END -->
 
 ## Skills
 

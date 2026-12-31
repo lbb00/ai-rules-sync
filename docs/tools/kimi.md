@@ -1,10 +1,12 @@
 # Kimi Code CLI
 
-| Type | Mode | Default Source Directory | File Suffixes | User-Level (`--user`) | Documentation |
-|------|------|--------------------------|---------------|-----------------------|---------------|
-| Agents | file | `.kimi/agents/` | `.md` | `~/.kimi/agents/` | [Docs](https://github.com/MoonshotAI/kimi-cli) |
-| AGENTS.md | file | `.` (root) | `.md` | `~/.kimi/` | [Docs](https://github.com/MoonshotAI/kimi-cli) |
-| Skills | directory | `.kimi/skills/` | - | `~/.kimi/skills/` | [Docs](https://github.com/MoonshotAI/kimi-cli) |
+<!-- AUTO-GENERATED:TOOL_PATHS:kimi START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.kimi/agents/` | `~/.kimi/agents` | `.md` | [Docs](https://github.com/MoonshotAI/kimi-cli) |
+| AGENTS.md | `md` | file | `.` (root) | `~/.kimi` | `.md` | [Docs](https://github.com/MoonshotAI/kimi-cli) |
+| Skills | `skills` | directory | `.kimi/skills/` | `~/.kimi/skills` | — | [Docs](https://github.com/MoonshotAI/kimi-cli) |
+<!-- AUTO-GENERATED:TOOL_PATHS:kimi END -->
 
 ## Skills
 

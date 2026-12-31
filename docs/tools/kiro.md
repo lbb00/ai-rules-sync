@@ -1,11 +1,13 @@
 # Kiro
 
-| Type | Mode | Default Source Directory | File Suffixes | User-Level (`--user`) | Documentation |
-|------|------|--------------------------|---------------|-----------------------|---------------|
-| Agents | file | `.kiro/agents/` | `.md` | `~/.kiro/agents/` | [Docs](https://kiro.dev/docs) |
-| Prompts | file | `.kiro/prompts/` | `.md` | `~/.kiro/prompts/` | [Docs](https://kiro.dev/docs) |
-| Rules (steering) | file | `.kiro/steering/` | `.md` | `~/.kiro/steering/` | [Docs](https://kiro.dev/docs) |
-| Skills | directory | `.kiro/skills/` | - | `~/.kiro/skills/` | [Docs](https://kiro.dev/docs) |
+<!-- AUTO-GENERATED:TOOL_PATHS:kiro START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.kiro/agents/` | `~/.kiro/agents` | `.md` | [Docs](https://kiro.dev/docs) |
+| Prompts | `prompts` | file | `.kiro/prompts/` | `~/.kiro/prompts` | `.md` | [Docs](https://kiro.dev/docs) |
+| Rules | `rules` | file | `.kiro/steering/` | `~/.kiro/steering` | `.md` | [Docs](https://kiro.dev/docs) |
+| Skills | `skills` | directory | `.kiro/skills/` | `~/.kiro/skills` | — | [Docs](https://kiro.dev/docs) |
+<!-- AUTO-GENERATED:TOOL_PATHS:kiro END -->
 
 ## Rules (steering)
 

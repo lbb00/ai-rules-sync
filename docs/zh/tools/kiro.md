@@ -1,11 +1,13 @@
 # Kiro
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 用户级（`--user`） | 文档 |
-|------|------|------------|----------|--------------------|------|
-| Agents | file | `.kiro/agents/` | `.md` | `~/.kiro/agents/` | [文档](https://kiro.dev/docs) |
-| Prompts | file | `.kiro/prompts/` | `.md` | `~/.kiro/prompts/` | [文档](https://kiro.dev/docs) |
-| Rules（steering） | file | `.kiro/steering/` | `.md` | `~/.kiro/steering/` | [文档](https://kiro.dev/docs) |
-| Skills | directory | `.kiro/skills/` | - | `~/.kiro/skills/` | [文档](https://kiro.dev/docs) |
+<!-- AUTO-GENERATED:TOOL_PATHS:kiro START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 代理 | `agents` | file | `.kiro/agents/` | `~/.kiro/agents` | `.md` | [文档](https://kiro.dev/docs) |
+| 提示词 | `prompts` | file | `.kiro/prompts/` | `~/.kiro/prompts` | `.md` | [文档](https://kiro.dev/docs) |
+| 规则 | `rules` | file | `.kiro/steering/` | `~/.kiro/steering` | `.md` | [文档](https://kiro.dev/docs) |
+| 技能 | `skills` | directory | `.kiro/skills/` | `~/.kiro/skills` | — | [文档](https://kiro.dev/docs) |
+<!-- AUTO-GENERATED:TOOL_PATHS:kiro END -->
 
 ## Rules（steering）
 

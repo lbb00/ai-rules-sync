@@ -1,11 +1,13 @@
 # Gemini CLI
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 用户级（`--user`） | 文档 |
-|------|------|------------|----------|--------------------|------|
-| Commands | file | `.gemini/commands/` | `.toml` | `~/.gemini/commands/` | [文档](https://geminicli.com/docs/cli/custom-commands/) |
-| Skills | directory | `.gemini/skills/` | - | `~/.gemini/skills/` | [文档](https://geminicli.com/docs/cli/skills/) |
-| Agents | file | `.gemini/agents/` | `.md` | `~/.gemini/agents/` | [文档](https://geminicli.com/docs/core/subagents/) |
-| GEMINI.md | file | `.gemini/` | `.md` | `~/.gemini/` | [网站](https://geminicli.com/) |
+<!-- AUTO-GENERATED:TOOL_PATHS:gemini START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 代理 | `agents` | file | `.gemini/agents/` | `~/.gemini/agents` | `.md` | [文档](https://github.com/google-gemini/gemini-cli) |
+| 命令 | `commands` | file | `.gemini/commands/` | `~/.gemini/commands` | `.toml` | [文档](https://github.com/google-gemini/gemini-cli) |
+| AGENTS.md | `md` | file | `.gemini/` | — | `.md` | [文档](https://github.com/google-gemini/gemini-cli) |
+| 技能 | `skills` | directory | `.gemini/skills/` | `~/.gemini/skills` | — | [文档](https://github.com/google-gemini/gemini-cli) |
+<!-- AUTO-GENERATED:TOOL_PATHS:gemini END -->
 
 ## Commands
 

@@ -1,11 +1,13 @@
 # Roo Code
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 用户级（`--user`） | 文档 |
-|------|------|------------|----------|--------------------|------|
-| AGENTS.md | file | `.` （根目录） | `.md` | `~/AGENTS.md` | [文档](https://docs.roocode.com) |
-| Commands | file | `.roo/commands/` | `.md` | `~/.roo/commands/` | [文档](https://docs.roocode.com) |
-| Rules | file | `.roo/rules/` | `.md` | `~/.roo/rules/` | [文档](https://docs.roocode.com) |
-| Skills | directory | `.roo/skills/` | - | `~/.roo/skills/` | [文档](https://docs.roocode.com) |
+<!-- AUTO-GENERATED:TOOL_PATHS:roo START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 命令 | `commands` | file | `.roo/commands/` | `~/.roo/commands` | `.md` | [文档](https://docs.roocode.com) |
+| AGENTS.md | `md` | file | `.`（根目录） | — | `.md` | [文档](https://docs.roocode.com) |
+| 规则 | `rules` | file | `.roo/rules/` | `~/.roo/rules` | `.md` | [文档](https://docs.roocode.com) |
+| 技能 | `skills` | directory | `.roo/skills/` | `~/.roo/skills` | — | [文档](https://docs.roocode.com) |
+<!-- AUTO-GENERATED:TOOL_PATHS:roo END -->
 
 ## Rules
 

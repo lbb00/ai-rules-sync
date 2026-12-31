@@ -1,12 +1,14 @@
 # Trae
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 文档 |
-|------|------|------------|----------|------|
-| Rules | file | `.trae/rules/` | `.md` | [文档](https://docs.trae.ai/ide/rules) |
-| Skills | directory | `.trae/skills/` | - | [文档](https://docs.trae.ai/ide/skills) |
-| Agents | file | `.trae/agents/` | `.md` | [文档](https://docs.trae.ai) |
-| Commands | file | `.trae/commands/` | `.md` | [文档](https://docs.trae.ai) |
-| AGENTS.md | file | `.`（根目录） | `.md` | [文档](https://docs.trae.ai) |
+<!-- AUTO-GENERATED:TOOL_PATHS:trae START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 代理 | `agents` | file | `.trae/agents/` | — | `.md` | [文档](https://docs.trae.ai) |
+| 命令 | `commands` | file | `.trae/commands/` | — | `.md` | [文档](https://docs.trae.ai) |
+| AGENTS.md | `md` | file | `.`（根目录） | — | `.md` | [文档](https://docs.trae.ai) |
+| 规则 | `rules` | file | `.trae/rules/` | — | `.md` | [文档](https://docs.trae.ai) |
+| 技能 | `skills` | directory | `.trae/skills/` | — | — | [文档](https://docs.trae.ai) |
+<!-- AUTO-GENERATED:TOOL_PATHS:trae END -->
 
 ## Rules
 

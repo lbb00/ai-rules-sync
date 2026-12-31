@@ -1,11 +1,13 @@
 # Goose
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 用户级（`--user`） | 文档 |
-|------|------|------------|----------|--------------------|------|
-| Agents | file | `.goose/agents/` | `.md` | `~/.config/goose/agents/` | [文档](https://goose-docs.ai) |
-| Commands（recipes） | file | `.goose/recipes/` | `.md` | `~/.config/goose/recipes/` | [文档](https://goose-docs.ai) |
-| Rules | file | `.` （根目录） | `.goosehints`, `.md` | `~/.config/goose/` | [文档](https://goose-docs.ai) |
-| Skills | directory | `.goose/skills/` | - | `~/.config/goose/skills/` | [文档](https://goose-docs.ai) |
+<!-- AUTO-GENERATED:TOOL_PATHS:goose START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 代理 | `agents` | file | `.goose/agents/` | `~/.config/goose/agents` | `.md` | [文档](https://goose-docs.ai) |
+| 命令 | `commands` | file | `.goose/recipes/` | `~/.config/goose/recipes` | `.md` | [文档](https://goose-docs.ai) |
+| 规则 | `rules` | file | `.`（根目录） | `~/.config/goose` | `.goosehints`, `.md` | [文档](https://goose-docs.ai) |
+| 技能 | `skills` | directory | `.goose/skills/` | `~/.config/goose/skills` | — | [文档](https://goose-docs.ai) |
+<!-- AUTO-GENERATED:TOOL_PATHS:goose END -->
 
 ## Rules
 

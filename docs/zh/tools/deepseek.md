@@ -2,10 +2,12 @@
 
 DeepSeek Harness。命令组名为 `dsh`，也接受工具名 `deepseek`。
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 用户级（`--user`） | 文档 |
-|------|------|------------|----------|--------------------|------|
-| AGENTS.md | file | `.dsh/` | `.md` | `~/.dsh/` | [文档](https://github.com/deepseek-ai/deepseek-harness) |
-| Skills | hybrid | `.dsh/skills/` | `.md` | `~/.dsh/skills/` | [文档](https://github.com/deepseek-ai/deepseek-harness) |
+<!-- AUTO-GENERATED:TOOL_PATHS:deepseek START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| AGENTS.md | `md` | file | `.`（根目录） | `~/.dsh` | `.md` | [文档](https://github.com/deepseek-ai/deepseek-harness) |
+| 技能 | `skills` | hybrid | `.dsh/skills/` | `~/.dsh/skills` | `.md` | [文档](https://github.com/deepseek-ai/deepseek-harness) |
+<!-- AUTO-GENERATED:TOOL_PATHS:deepseek END -->
 
 ## Skills
 

@@ -40,7 +40,7 @@ ais install --link-mode copy
   "cursor": {
     "rules": {
       "react": {
-        "repo": "company-rules",
+        "url": "https://github.com/org/company-rules.git",
         "linkMode": "copy"
       }
     }

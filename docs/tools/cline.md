@@ -1,11 +1,13 @@
 # Cline
 
-| Type | Mode | Default Source Directory | File Suffixes | Documentation |
-|------|------|--------------------------|---------------|---------------|
-| Rules | file | `.clinerules/` | `.md`, `.txt` | [Docs](https://docs.cline.bot/customization/cline-rules) |
-| Skills | directory | `.cline/skills/` | - | [Docs](https://docs.cline.bot/customization/skills) |
-| Commands | file | `.clinerules/workflows/` | `.md` | [Docs](https://docs.cline.bot) |
-| Agents | file | `.cline/agents/` | `.yaml`, `.yml` | [Docs](https://docs.cline.bot) |
+<!-- AUTO-GENERATED:TOOL_PATHS:cline START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.cline/agents/` | — | `.yaml`, `.yml` | [Docs](https://docs.cline.bot) |
+| Commands | `commands` | file | `.clinerules/workflows/` | — | `.md` | [Docs](https://docs.cline.bot) |
+| Rules | `rules` | file | `.clinerules/` | — | `.md`, `.txt` | [Docs](https://docs.cline.bot) |
+| Skills | `skills` | directory | `.cline/skills/` | — | — | [Docs](https://docs.cline.bot) |
+<!-- AUTO-GENERATED:TOOL_PATHS:cline END -->
 
 ## Rules
 

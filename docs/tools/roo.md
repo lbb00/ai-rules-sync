@@ -1,11 +1,13 @@
 # Roo Code
 
-| Type | Mode | Default Source Directory | File Suffixes | User-Level (`--user`) | Documentation |
-|------|------|--------------------------|---------------|-----------------------|---------------|
-| AGENTS.md | file | `.` (root) | `.md` | `~/AGENTS.md` | [Docs](https://docs.roocode.com) |
-| Commands | file | `.roo/commands/` | `.md` | `~/.roo/commands/` | [Docs](https://docs.roocode.com) |
-| Rules | file | `.roo/rules/` | `.md` | `~/.roo/rules/` | [Docs](https://docs.roocode.com) |
-| Skills | directory | `.roo/skills/` | - | `~/.roo/skills/` | [Docs](https://docs.roocode.com) |
+<!-- AUTO-GENERATED:TOOL_PATHS:roo START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Commands | `commands` | file | `.roo/commands/` | `~/.roo/commands` | `.md` | [Docs](https://docs.roocode.com) |
+| AGENTS.md | `md` | file | `.` (root) | — | `.md` | [Docs](https://docs.roocode.com) |
+| Rules | `rules` | file | `.roo/rules/` | `~/.roo/rules` | `.md` | [Docs](https://docs.roocode.com) |
+| Skills | `skills` | directory | `.roo/skills/` | `~/.roo/skills` | — | [Docs](https://docs.roocode.com) |
+<!-- AUTO-GENERATED:TOOL_PATHS:roo END -->
 
 ## Rules
 

@@ -381,3 +381,39 @@ ais config profile set personal --tools claude,codex,cursor
 ais config profile list
 ais skills add code-review --profile personal --global
 ```
+
+## Schema Reference (Generated from `spec/config.schema.json`)
+
+You can enable editor autocomplete and validation by adding `"$schema": "./node_modules/ai-rules-sync/spec/config.schema.json"` to your config file, or inspect the embedded schema via `ais schema config --json`.
+
+<!-- AUTO-GENERATED:CONFIG_REFERENCE_EN START -->
+#### Top-Level Fields (`ai-rules-sync.json` / `ai-rules-sync.local.json` / `user.json`)
+
+| Field | Type | Default | Description |
+|---|---|---|---|
+| `$schema` | `string` | — | Optional JSON Schema URI for editor autocomplete and validation. |
+| `version` | `integer (const: 1)` | `1` | Configuration schema version (currently 1). |
+| `requiresAis` | `string` | — | Optional minimum ais semver range required to consume this config (e.g. ">=1.0.0"). |
+| `rootPath` | `string` | — | Optional repository root subdirectory prefix (used inside rules repo manifests). |
+| `minAisVersion` | `string` | — | Optional minimum ais version required to consume this config. |
+| `sourceDir` | `object` | — | Repository-level source directory mapping per tool (or "*" wildcard) and subtype. |
+| `plugins` | `array` | — | Optional ESM plugins (project ai-rules-sync.json plugins require --allow-plugins, AIS_ALLOW_PLUGINS=1, or ais plugin trust). |
+| `<tool>` / `*` | `Record<subtype, Record<name, RuleEntry>>` | — | Per-tool (or "*") subtype dependency map. |
+
+#### `RuleEntry` Object Fields (or shorthand string URL)
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `url` | `string` | Yes | Git repository URL or local path. |
+| `rule` | `string` | No | Source entry name in the repository when aliased. |
+| `targetDir` | `string` | No | Custom target directory override. |
+| `linkMode` | `"auto" \| "symlink" \| "junction" \| "hardlink" \| "copy"` | No | Per-entry cross-platform link strategy override (default: auto). |
+
+#### `PluginEntry` Object Fields (or shorthand string specifier)
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `resolve` | `string` | Yes | Local ESM path, file:// URL, or npm package specifier. |
+| `options` | `object` | No | Optional plugin configuration object passed to factory/setup(). |
+| `enabled` | `boolean` | No | Set false to keep the plugin entry disabled. |
+<!-- AUTO-GENERATED:CONFIG_REFERENCE_EN END -->

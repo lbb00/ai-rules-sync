@@ -1,10 +1,12 @@
 # Pi Coding Agent
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 用户级（`--user`） | 文档 |
-|------|------|------------|----------|--------------------|------|
-| AGENTS.md | file | `.` （根目录） | `.md` | `~/.pi/agent/` | [文档](https://github.com/earendil-works/pi) |
-| Prompts | file | `.pi/prompts/` | `.md` | `~/.pi/agent/prompts/` | [文档](https://github.com/earendil-works/pi) |
-| Skills | directory | `.pi/skills/` | - | `~/.pi/agent/skills/` | [文档](https://github.com/earendil-works/pi) |
+<!-- AUTO-GENERATED:TOOL_PATHS:pi START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| AGENTS.md | `md` | file | `.`（根目录） | `~/.pi/agent` | `.md` | [文档](https://github.com/earendil-works/pi) |
+| 提示词 | `prompts` | file | `.pi/prompts/` | `~/.pi/agent/prompts` | `.md` | [文档](https://github.com/earendil-works/pi) |
+| 技能 | `skills` | directory | `.pi/skills/` | `~/.pi/agent/skills` | — | [文档](https://github.com/earendil-works/pi) |
+<!-- AUTO-GENERATED:TOOL_PATHS:pi END -->
 
 ## Skills
 

@@ -1,13 +1,15 @@
 # CodeBuddy
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 文档 |
-|------|------|------------|----------|------|
-| Agents | file | `.codebuddy/agents/` | `.md` | [文档](https://copilot.tencent.com/) |
-| CODEBUDDY.md | file | `.codebuddy/` | `.md` | [文档](https://copilot.tencent.com/) |
-| Commands | file | `.codebuddy/commands/` | `.md` | [文档](https://copilot.tencent.com/) |
-| Rules | file | `.codebuddy/rules/` | `.md` | [文档](https://copilot.tencent.com/) |
-| Skills | directory | `.codebuddy/skills/` | - | [文档](https://copilot.tencent.com/) |
-| Workflows | file | `.codebuddy/workflows/` | `.md` | [文档](https://copilot.tencent.com/) |
+<!-- AUTO-GENERATED:TOOL_PATHS:codebuddy START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 代理 | `agents` | file | `.codebuddy/agents/` | — | `.md` | [文档](https://copilot.tencent.com/) |
+| 命令 | `commands` | file | `.codebuddy/commands/` | — | `.md` | [文档](https://copilot.tencent.com/) |
+| AGENTS.md | `md` | file | `.codebuddy/` | `~/.codebuddy` | `.md` | [文档](https://copilot.tencent.com/) |
+| 规则 | `rules` | file | `.codebuddy/rules/` | — | `.md` | [文档](https://copilot.tencent.com/) |
+| 技能 | `skills` | directory | `.codebuddy/skills/` | — | — | [文档](https://copilot.tencent.com/) |
+| 工作流 | `workflows` | file | `.codebuddy/workflows/` | — | `.md` | [文档](https://copilot.tencent.com/) |
+<!-- AUTO-GENERATED:TOOL_PATHS:codebuddy END -->
 
 ## Rules
 

@@ -1,12 +1,14 @@
 # Codex
 
-| Type | Mode | Default Source Directory | File Suffixes | Documentation |
-|------|------|--------------------------|---------------|---------------|
-| Rules | file | `.codex/rules/` | `.rules` | [Docs](https://developers.openai.com/codex/rules) |
-| Skills | directory | `.agents/skills/` | - | [Docs](https://developers.openai.com/codex/skills) |
-| Agents | file | `.codex/agents/` | `.toml` | [Docs](https://developers.openai.com/codex) |
-| Prompts | file | `.codex/prompts/` | `.md` | [Docs](https://developers.openai.com/codex) |
-| AGENTS.md | file | `.codex/` | `.md` | [Docs](https://developers.openai.com/codex) |
+<!-- AUTO-GENERATED:TOOL_PATHS:codex START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.codex/agents/` | — | `.toml` | [Docs](https://developers.openai.com/codex) |
+| AGENTS.md | `md` | file | `.codex/` | — | `.md` | [Docs](https://developers.openai.com/codex) |
+| Prompts | `prompts` | file | `.codex/prompts/` | `~/.codex/prompts` | `.md` | [Docs](https://developers.openai.com/codex) |
+| Rules | `rules` | file | `.codex/rules/` | — | `.rules` | [Docs](https://developers.openai.com/codex) |
+| Skills | `skills` | directory | `.agents/skills/` | — | — | [Docs](https://developers.openai.com/codex) |
+<!-- AUTO-GENERATED:TOOL_PATHS:codex END -->
 
 ## Rules
 

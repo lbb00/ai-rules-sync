@@ -1,11 +1,13 @@
 # Cursor
 
-| Type | Mode | Default Source Directory | File Suffixes | Documentation |
-|------|------|--------------------------|---------------|---------------|
-| Rules | hybrid | `.cursor/rules/` | `.mdc`, `.md` | [Docs](https://cursor.com/docs/context/rules) |
-| Commands | file | `.cursor/commands/` | `.md` | [Docs](https://cursor.com/docs/context/commands) |
-| Skills | directory | `.cursor/skills/` | - | [Docs](https://cursor.com/docs/context/skills) |
-| Subagents | directory | `.cursor/agents/` | - | [Docs](https://cursor.com/docs/context/subagents) |
+<!-- AUTO-GENERATED:TOOL_PATHS:cursor START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.cursor/agents/` | — | `.md` | [Docs](https://cursor.com/docs) |
+| Commands | `commands` | file | `.cursor/commands/` | — | `.md` | [Docs](https://cursor.com/docs) |
+| Rules | `rules` | hybrid | `.cursor/rules/` | — | `.mdc`, `.md` | [Docs](https://cursor.com/docs) |
+| Skills | `skills` | directory | `.cursor/skills/` | — | — | [Docs](https://cursor.com/docs) |
+<!-- AUTO-GENERATED:TOOL_PATHS:cursor END -->
 
 ## Rules (Hybrid Mode)
 

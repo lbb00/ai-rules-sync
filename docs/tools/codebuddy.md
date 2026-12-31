@@ -1,13 +1,15 @@
 # CodeBuddy
 
-| Type | Mode | Default Source Directory | File Suffixes | Documentation |
-|------|------|--------------------------|---------------|---------------|
-| Agents | file | `.codebuddy/agents/` | `.md` | [Docs](https://copilot.tencent.com/) |
-| CODEBUDDY.md | file | `.codebuddy/` | `.md` | [Docs](https://copilot.tencent.com/) |
-| Commands | file | `.codebuddy/commands/` | `.md` | [Docs](https://copilot.tencent.com/) |
-| Rules | file | `.codebuddy/rules/` | `.md` | [Docs](https://copilot.tencent.com/) |
-| Skills | directory | `.codebuddy/skills/` | - | [Docs](https://copilot.tencent.com/) |
-| Workflows | file | `.codebuddy/workflows/` | `.md` | [Docs](https://copilot.tencent.com/) |
+<!-- AUTO-GENERATED:TOOL_PATHS:codebuddy START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.codebuddy/agents/` | — | `.md` | [Docs](https://copilot.tencent.com/) |
+| Commands | `commands` | file | `.codebuddy/commands/` | — | `.md` | [Docs](https://copilot.tencent.com/) |
+| AGENTS.md | `md` | file | `.codebuddy/` | `~/.codebuddy` | `.md` | [Docs](https://copilot.tencent.com/) |
+| Rules | `rules` | file | `.codebuddy/rules/` | — | `.md` | [Docs](https://copilot.tencent.com/) |
+| Skills | `skills` | directory | `.codebuddy/skills/` | — | — | [Docs](https://copilot.tencent.com/) |
+| Workflows | `workflows` | file | `.codebuddy/workflows/` | — | `.md` | [Docs](https://copilot.tencent.com/) |
+<!-- AUTO-GENERATED:TOOL_PATHS:codebuddy END -->
 
 ## Rules
 

@@ -2,12 +2,14 @@
 
 Google Antigravity CLI. The CLI group is `agy`; `antigravity-cli` is also accepted as the tool name.
 
-| Type | Mode | Default Source Directory | File Suffixes | User-Level (`--user`) | Documentation |
-|------|------|--------------------------|---------------|-----------------------|---------------|
-| Agents | file | `.agents/agents/` | `.md` | `~/.gemini/config/agents/` | [Docs](https://antigravity.google/docs/customization-discovery.md) |
-| Rules | file | `.agents/rules/` | `.md` | `~/.gemini/config/rules/` | [Docs](https://antigravity.google/docs) |
-| Skills | directory | `.agents/skills/` | - | `~/.gemini/config/skills/` | [Docs](https://antigravity.google/docs) |
-| Workflows | file | `.agents/workflows/` | `.md` | `~/.agents/workflows/` | [Docs](https://antigravity.google/docs) |
+<!-- AUTO-GENERATED:TOOL_PATHS:antigravity-cli START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.agents/agents/` | `~/.gemini/config/agents` | `.md` | [Docs](https://antigravity.google/docs/customization-discovery.md) |
+| Rules | `rules` | file | `.agents/rules/` | `~/.gemini/config/rules` | `.md` | [Docs](https://antigravity.google/docs) |
+| Skills | `skills` | directory | `.agents/skills/` | `~/.gemini/config/skills` | — | [Docs](https://antigravity.google/docs) |
+| Workflows | `workflows` | file | `.agents/workflows/` | — | `.md` | [Docs](https://antigravity.google/docs) |
+<!-- AUTO-GENERATED:TOOL_PATHS:antigravity-cli END -->
 
 ## Agents
 

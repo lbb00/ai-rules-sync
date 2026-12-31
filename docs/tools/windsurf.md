@@ -1,10 +1,12 @@
 # Windsurf
 
-| Type | Mode | Default Source Directory | File Suffixes | User-Level (`--user`) | Documentation |
-|------|------|--------------------------|---------------|-----------------------|---------------|
-| Rules | file | `.windsurf/rules/` | `.md` | `~/.codeium/windsurf/memories/` | [Docs](https://docs.windsurf.com/windsurf/cascade/memories) |
-| Skills | directory | `.windsurf/skills/` | - | `~/.codeium/windsurf/skills/` | [Docs](https://docs.windsurf.com/windsurf/cascade/skills) |
-| Commands | file | `.windsurf/workflows/` | `.md` | `~/.codeium/windsurf/global_workflows/` | [Docs](https://docs.windsurf.com) |
+<!-- AUTO-GENERATED:TOOL_PATHS:windsurf START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Commands | `commands` | file | `.windsurf/workflows/` | `~/.codeium/windsurf/global_workflows` | `.md` | [Docs](https://docs.windsurf.com) |
+| Rules | `rules` | file | `.windsurf/rules/` | `~/.codeium/windsurf/memories` | `.md` | [Docs](https://docs.windsurf.com) |
+| Skills | `skills` | directory | `.windsurf/skills/` | `~/.codeium/windsurf/skills` | — | [Docs](https://docs.windsurf.com) |
+<!-- AUTO-GENERATED:TOOL_PATHS:windsurf END -->
 
 ## Rules
 

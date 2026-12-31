@@ -1,8 +1,10 @@
 # AGENTS.md (Universal)
 
-| Type | Mode | Default Source Directory | File Suffixes | Documentation |
-|------|------|--------------------------|---------------|---------------|
-| AGENTS.md | file | `.` (root) | `.md` | [Standard](https://agents.md/) |
+<!-- AUTO-GENERATED:TOOL_PATHS:agents-md START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| **AGENTS.md** | `file` | file | `.` (root) | — | `.md` | [Standard](https://agents.md/) |
+<!-- AUTO-GENERATED:TOOL_PATHS:agents-md END -->
 
 ## Usage
 

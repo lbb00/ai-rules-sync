@@ -28,10 +28,10 @@
 `SyncEngine.tla` 建模多步同步与回滚状态机，包括 `CreateUserFile`、`CreateBrokenLink`、`BeginAdd` / `CommitAdd` / `FailAddAndRollback`、`BeginImport` / `CommitImport` / `FailImportAndRollback`、`Remove`、`Unstow`，以及 `BeginApply` / `StepApply` / `FinishApply`。
 
 <!-- AUTO-GENERATED:TLA_STATS_ZH START -->
-TLC 穷尽检验两套规范，均 **0 项不变式违例**：
+以下两份规范已由 TLC 穷举检测，均达到 **0 不变式违例**：
 
-- **`SyncEngine.tla`**（3 槽位、2 源）：**166,718 个状态（31,519 个唯一状态）**，6 项不变式。
-- **`DotfileAnySync.tla`**（2 个根内目标、1 个根外越界目标、2 源）：**1,641,081 个状态（243,800 个唯一状态）**，10 项不变式——覆盖根边界安全、`copy` 模式 SHA-256 漂移保护（`UserModifiedCopyPreservation`）、显式 `hardlink` 的 inode 实时链接语义（`HardlinkNeverFalseConflict`）以及 `import(force: true)` 在复制失败与链接失败两个窗口下的精确回滚（`BackupAndRollbackConsistency`、`NoLeakedBackupsWhenIdle`）。
+- **`SyncEngine.tla`**（3 槽位、2 源）：**166,718 个状态（去重后 31,519 个）**，6 项不变式。
+- **`DotfileAnySync.tla`**（2 槽位、2 源，覆盖 symlink / junction / hardlink / copy 与原子 import 回滚）：**1,641,081 个状态（去重后 243,800 个）**，10 项不变式。
 <!-- AUTO-GENERATED:TLA_STATS_ZH END -->
 
 | 不变式 | 含义 |
@@ -46,7 +46,7 @@ TLC 穷尽检验两套规范，均 **0 项不变式违例**：
 ### 3. Lean 4 机器检查证明
 
 <!-- AUTO-GENERATED:LEAN_STATS_ZH START -->
-Lean 固定为 `v4.14.0`。`lake build` 检查 **39 条定理**，**0 个 `sorry`**（`ConfigMerge.lean` 13 条、`SyncModel.lean` 7 条、`DotfileAny.lean` 19 条）。
+当前共 **39 条机器检查定理**、**0 个 `sorry`**（Lean v4.14.0），由 `npm run verify:lean` 验证。
 <!-- AUTO-GENERATED:LEAN_STATS_ZH END -->
 
 `AiRulesSync/ConfigMerge.lean` — 13 条定理，建模 `mergeCombined`、`mergeLayeredConfigs` 和 `resolveSourceDir`：
@@ -102,7 +102,7 @@ pnpm run verify:all     # 依次运行 test:fuzz、verify:tla、verify:lean
 ```
 
 <!-- AUTO-GENERATED:VITEST_STATS_ZH START -->
-包含模糊测试、TLA+ 轨迹回放与 Lean 差分测试在内的完整套件（**67 个测试文件 / 541 项测试**）可通过 `pnpm exec vitest run` 运行。
+完整测试套件：**68 个测试文件 / 548 项测试**（含 **3 套模糊测试 / 18 项模糊测试**），在 `AIS_VERIFY_INVARIANTS=1` 下全部通过。
 <!-- AUTO-GENERATED:VITEST_STATS_ZH END -->
 
 ## 防漂移机制（模型 ↔ 代码 ↔ 文档）
@@ -116,14 +116,15 @@ pnpm run verify:all     # 依次运行 test:fuzz、verify:tla、verify:lean
 4. **Lean 4 ↔ TS 差分测试（`verification/lean/AiRulesSync/Oracle.lean` + `src/__tests__/lean-differential.test.ts`）**：编译可执行 Lean 预言机（`ais-lean-oracle`），使用 `fast-check` 随机输入同时驱动 Lean 与真实 TS 实现（`mergeLayeredConfigs`、`resolveSourceDir`、`assertSafeTargetPath`、`DotfileManager.classifyTarget`），断言输出完全一致。
 5. **运行时不变式断言（`assertInvariant`）**：在 `AIS_VERIFY_INVARIANTS=1`（模糊测试与 CI）下激活，于 `DotfileManager` 关键路径实时检查状态机不变式。
 
-### B. 代码 ↔ 文档
-1. **自动生成文档区块（`scripts/docs-gen.mjs`）**：统一渲染中英文 README、CLI/验证参考文档及 `skills/ais/SKILL.md` 中的 `<!-- AUTO-GENERATED:<NAME> START/END -->` 区块（退出码、链接模式、验证统计）以及 `SUPPORTED_TOOLS_TABLE`；`--check` 模式发现任何差异即失败。
+### B. 单一协议（`spec/`）→ 代码与文档同源生成
+1. **单一协议代码 + 文档生成器（`spec/` + `scripts/spec-gen.mjs`）**：三份权威协议文件（`spec/tools.json`、`spec/config.schema.json`、`spec/cli.json`）配合 TypeScript Compiler API 对 `src/plugins/{types,public}.ts` 的 AST 解析，**同时生成**运行时 TypeScript 模块（`src/generated/*.generated.ts`：84 工具/241 适配器声明、内嵌配置 JSON Schema 与零依赖结构校验器、CLI 退出码/广播组契约）和全部中英文结构化参考文档（工具矩阵、44 份单工具路径表、CLI 全局选项与命令总表、配置字段参考、插件公开 API 与生命周期钩子表），彻底消除手写双源 `docs/supported-tools.json`。`npm run spec:check` 在任何生成代码或文档偏离时立即失败，`src/__tests__/spec-protocol.test.ts` 核验协议与运行时 `adapterRegistry` / Commander 命令树 1:1 完全一致。
+2. **实测验证统计区块（`scripts/docs-gen.mjs`）**：将 `verification/results.json` 的实测数据渲染到中英文 README 与验证文档的 `<!-- AUTO-GENERATED:<NAME> START/END -->` 区块；`--check` 发现任何差异即失败。
 2. **数据驱动的验证统计（`verification/results.json` + `scripts/verify-all.mjs`）**：自动采集 Vitest/fuzz/TLC/Lean/适配器实测数据并记录输入文件哈希；规范或测试变更后若未刷新 `results.json`，`docs:check` 会直接报错。
-3. **文档 CLI 示例、JSON 配置与链接校验（`scripts/check-docs-examples.mjs`）**：对照 `ais schema --json` 校验文档代码块中的每条 `ais ...` 命令（命令/子类型/选项/枚举值）、JSON 配置示例，以及全部相对路径与 GitHub `main` 链接。
+4. **文档 CLI 示例、JSON 配置与链接校验（`scripts/check-docs-examples.mjs`）**：对照 `ais schema --json` 校验文档代码块中的每条 `ais ...` 命令（命令/子类型/选项/枚举值），使用由 `spec/config.schema.json` 生成的 `validateConfigDocument` 校验全部 JSON 配置示例，并校验相对路径与 GitHub `main` 链接。
 
 ### 合法变更更新流程
 当你有意修改被建模的 TS 实现、TLA+/Lean 规范或 CLI 参数时，按以下步骤同步更新：
 1. 若语义有变，先更新对应 TLA+/Lean 模型并运行 `pnpm run verify:tla && pnpm run verify:lean`。
 2. 刷新轨迹语料与可追溯哈希：`pnpm run verify:traces:gen && pnpm run verify:trace -- --update`。
-3. 重新构建并刷新实测数据与自动生成文档：`pnpm run build && pnpm run verify:all && pnpm run docs:gen`。
+3. 重新生成协议代码与文档、构建并刷新实测数据：`pnpm run spec:gen && pnpm run build && pnpm run verify:all && pnpm run docs:gen`。
 4. 运行全量防漂移检查确认通过：`pnpm run check:drift`。

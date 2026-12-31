@@ -1,13 +1,15 @@
 # Qwen Code
 
-| Type | Mode | Default Source Directory | File Suffixes | User-Level (`--user`) | Documentation |
-|------|------|--------------------------|---------------|-----------------------|---------------|
-| Agents | file | `.qwen/agents/` | `.md` | `~/.qwen/agents/` | [Docs](https://github.com/QwenLM/qwen-code) |
-| AGENTS.md | file | `.` (root) | `.md` | `~/.qwen/` | [Docs](https://github.com/QwenLM/qwen-code) |
-| Commands | file | `.qwen/commands/` | `.md` | `~/.qwen/commands/` | [Docs](https://github.com/QwenLM/qwen-code) |
-| Rules | file | `.qwen/rules/` | `.md` | `~/.qwen/rules/` | [Docs](https://github.com/QwenLM/qwen-code) |
-| Skills | directory | `.qwen/skills/` | - | `~/.qwen/skills/` | [Docs](https://github.com/QwenLM/qwen-code) |
-| Workflows | file | `.qwen/workflows/` | `.md` | `~/.qwen/workflows/` | [Docs](https://github.com/QwenLM/qwen-code) |
+<!-- AUTO-GENERATED:TOOL_PATHS:qwen START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.qwen/agents/` | — | `.md` | [Docs](https://github.com/QwenLM/qwen-code) |
+| Commands | `commands` | file | `.qwen/commands/` | — | `.md` | [Docs](https://github.com/QwenLM/qwen-code) |
+| AGENTS.md | `md` | file | `.` (root) | `~/.qwen` | `.md` | [Docs](https://github.com/QwenLM/qwen-code) |
+| Rules | `rules` | file | `.qwen/rules/` | — | `.md` | [Docs](https://github.com/QwenLM/qwen-code) |
+| Skills | `skills` | directory | `.qwen/skills/` | — | — | [Docs](https://github.com/QwenLM/qwen-code) |
+| Workflows | `workflows` | file | `.qwen/workflows/` | `~/.qwen/workflows` | `.md` | [Docs](https://github.com/QwenLM/qwen-code) |
+<!-- AUTO-GENERATED:TOOL_PATHS:qwen END -->
 
 ## Rules
 

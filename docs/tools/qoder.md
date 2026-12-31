@@ -2,13 +2,15 @@
 
 Covers Qoder (`qoder`) and Qoder CN (`qoder-cn`). Both read the same project directories under `.qoder/`; they differ only in the global (`--user`) location.
 
-| Type | Mode | Default Source Directory | File Suffixes | User-Level (`--user`) | Documentation |
-|------|------|--------------------------|---------------|-----------------------|---------------|
-| Agents | file | `.qoder/agents/` | `.md` | `~/.qoder/agents/` · CN: `~/.qoder-cn/agents/` | [Docs](https://docs.qoder.com) |
-| AGENTS.md | file | `.` (root) | `.md` | `~/.qoder/` · CN: `~/.qoder-cn/` | [Docs](https://docs.qoder.com) |
-| Commands | file | `.qoder/commands/` | `.md` | `~/.qoder/commands/` · CN: `~/.qoder-cn/commands/` | [Docs](https://docs.qoder.com) |
-| Rules | file | `.qoder/rules/` | `.md` | `~/.qoder/rules/` · CN: `~/.qoder-cn/rules/` | [Docs](https://docs.qoder.com) |
-| Skills | directory | `.qoder/skills/` | - | `~/.qoder/skills/` · CN: `~/.qoder-cn/skills/` | [Docs](https://docs.qoder.com) |
+<!-- AUTO-GENERATED:TOOL_PATHS:qoder START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.qoder/agents/` | `~/.qoder/agents` | `.md` | [Docs](https://docs.qoder.com) |
+| Commands | `commands` | file | `.qoder/commands/` | `~/.qoder/commands` | `.md` | [Docs](https://docs.qoder.com) |
+| AGENTS.md | `md` | file | `.` (root) | `~/.qoder` | `.md` | [Docs](https://docs.qoder.com) |
+| Rules | `rules` | file | `.qoder/rules/` | `~/.qoder/rules` | `.md` | [Docs](https://docs.qoder.com) |
+| Skills | `skills` | directory | `.qoder/skills/` | `~/.qoder/skills` | — | [Docs](https://docs.qoder.com) |
+<!-- AUTO-GENERATED:TOOL_PATHS:qoder END -->
 
 ## Rules
 
