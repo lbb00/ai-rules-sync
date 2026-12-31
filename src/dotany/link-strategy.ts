@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import fs from 'fs-extra';
+import os from 'os';
 import path from 'path';
 import { add as linkanyAdd } from 'linkany';
 import type { EffectiveLinkMode, LinkMode, LinkPrimitives, ManagedLinkMeta } from './types.js';
@@ -37,20 +38,20 @@ export function isSymlinkFallbackError(err: unknown): boolean {
     const code = getErrorCode(err);
     if (code && SYMLINK_FALLBACK_CODES.has(code)) return true;
     const msg = getErrorMessage(err);
-    return /(EPERM|EACCES|ENOTSUP|ENOSYS|EROFS)/i.test(msg)
+    return /\b(EPERM|EACCES|ENOTSUP|ENOSYS|EROFS)\b/i.test(msg)
         || /operation not permitted/i.test(msg)
         || /required privilege/i.test(msg);
 }
 
 /**
  * Returns true if the error indicates hardlink creation cannot proceed
- * (e.g. cross-device EXDEV or permission/filesystem restriction) in 'auto' mode.
+ * (e.g. cross-device EXDEV or permission/filesystem restriction).
  */
 export function isHardlinkFallbackError(err: unknown): boolean {
     const code = getErrorCode(err);
     if (code && HARDLINK_FALLBACK_CODES.has(code)) return true;
     const msg = getErrorMessage(err);
-    return /(EXDEV|EPERM|EACCES|ENOTSUP|ENOSYS|EROFS|EMLINK)/i.test(msg)
+    return /\b(EXDEV|EPERM|EACCES|ENOTSUP|ENOSYS|EROFS|EMLINK)\b/i.test(msg)
         || /cross-device/i.test(msg)
         || /operation not permitted/i.test(msg);
 }
@@ -59,10 +60,25 @@ function compareCodeUnits(a: string, b: string): number {
     return a < b ? -1 : a > b ? 1 : 0;
 }
 
+function streamFileIntoHash(filePath: string, hash: crypto.Hash): Promise<number> {
+    return new Promise((resolve, reject) => {
+        let totalBytes = 0;
+        const stream = fs.createReadStream(filePath);
+        stream.on('data', (chunk: string | Buffer) => {
+            totalBytes += Buffer.byteLength(chunk);
+            hash.update(chunk);
+        });
+        stream.on('error', (err: Error) => {
+            reject(new Error(`Failed to read file "${filePath}" while computing content hash: ${err.message}`));
+        });
+        stream.on('end', () => resolve(totalBytes));
+    });
+}
+
 /**
  * Compute a deterministic canonical SHA-256 hex digest of a file or directory tree.
  * Directory entries are sorted by UTF-16 code units and hashed with their relative POSIX paths,
- * entry kinds, and contents so the digest is independent of mtime, inode, and OS listing order.
+ * entry kinds, and streamed file contents so the digest is independent of mtime, inode, and OS listing order.
  */
 export async function computeContentHash(targetPath: string): Promise<string> {
     const hash = crypto.createHash('sha256');
@@ -76,7 +92,7 @@ export async function computeContentHash(targetPath: string): Promise<string> {
 
     if (st.isFile()) {
         hash.update('file\0');
-        hash.update(await fs.readFile(targetPath));
+        await streamFileIntoHash(targetPath, hash);
         return hash.digest('hex');
     }
 
@@ -108,9 +124,8 @@ async function hashDirectoryRecursive(
             hash.update('D\0');
             await hashDirectoryRecursive(entryAbs, entryRel, hash);
         } else if (st.isFile()) {
-            const bytes = await fs.readFile(entryAbs);
-            hash.update(`F\0${bytes.length}\0`);
-            hash.update(bytes);
+            hash.update(`F\0${st.size}\0`);
+            await streamFileIntoHash(entryAbs, hash);
             hash.update('\0');
         } else {
             hash.update('O\0');
@@ -136,11 +151,17 @@ async function defaultHardlink(source: string, target: string): Promise<void> {
     await fs.link(source, target);
 }
 
-async function defaultCopy(source: string, target: string, _isDir: boolean): Promise<void> {
+export async function defaultCopy(source: string, target: string, _isDir: boolean): Promise<void> {
+    const existedBefore = await fs.pathExists(target);
     try {
         await fs.copy(source, target, { overwrite: false, errorOnExist: true, dereference: true });
     } catch (err) {
-        await fs.remove(target).catch(() => {});
+        const code = getErrorCode(err);
+        const msg = getErrorMessage(err);
+        const isExistErr = code === 'EEXIST' || /already exists/i.test(msg);
+        if (!existedBefore && !isExistErr) {
+            await fs.remove(target).catch(() => {});
+        }
         throw err;
     }
 }
@@ -156,7 +177,8 @@ export interface MaterializeResult {
  *   (validating directory vs file compatibility for 'junction' and 'hardlink').
  * - 'auto' mode:
  *   - Directory: symlink -> (on win32: junction) -> recursive copy
- *   - File: symlink -> hardlink -> copy
+ *   - File: symlink -> copy
+ *   (Hardlinks share inodes with the source repo and are therefore opt-in only via explicit 'hardlink'.)
  */
 export async function createLinkWithFallback(
     source: string,
@@ -191,8 +213,8 @@ export async function createLinkWithFallback(
             throw new Error(`Link mode "hardlink" is only supported for files, not directory "${source}".`);
         }
         await doHardlink(source, target);
-        const contentHash = await computeContentHash(target);
-        return { effectiveMode: 'hardlink', contentHash };
+        // Hardlinks share inode with source; tracked by (dev, ino) identity rather than snapshot contentHash.
+        return { effectiveMode: 'hardlink' };
     }
 
     if (mode === 'copy') {
@@ -224,7 +246,7 @@ export async function createLinkWithFallback(
         return { effectiveMode: 'copy', contentHash };
     }
 
-    // File target in 'auto' mode: symlink -> hardlink -> copy
+    // File target in 'auto' mode: symlink -> copy
     try {
         await doSymlink(source, target, false);
         return { effectiveMode: 'symlink' };
@@ -232,17 +254,28 @@ export async function createLinkWithFallback(
         if (!isSymlinkFallbackError(err)) throw err;
     }
 
-    try {
-        await doHardlink(source, target);
-        const contentHash = await computeContentHash(target);
-        return { effectiveMode: 'hardlink', contentHash };
-    } catch (hErr) {
-        if (!isHardlinkFallbackError(hErr)) throw hErr;
-    }
-
     await doCopy(source, target, false);
     const contentHash = await computeContentHash(target);
     return { effectiveMode: 'copy', contentHash };
+}
+
+/**
+ * Resolve the default out-of-tree state file path for a targetRoot:
+ *   ~/.ais/state/<sha256(realpath(targetRoot)).slice(0, 16)>.json
+ * Respects DOTANY_STATE_DIR / AIS_STATE_DIR env overrides (useful for tests/sandboxes).
+ */
+export function getDefaultStateFilePath(targetRoot: string): string {
+    const stateDir = process.env.DOTANY_STATE_DIR
+        || process.env.AIS_STATE_DIR
+        || path.join(os.homedir(), '.ais', 'state');
+    let canonicalRoot = path.resolve(targetRoot);
+    try {
+        canonicalRoot = fs.realpathSync(canonicalRoot);
+    } catch {
+        // targetRoot may not exist yet; fall back to path.resolve
+    }
+    const digest = crypto.createHash('sha256').update(canonicalRoot).digest('hex').slice(0, 16);
+    return path.join(stateDir, `${digest}.json`);
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -251,20 +284,25 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 /**
  * Sidecar persistence store for non-symlink ('copy' and 'hardlink') managed target metadata.
+ * - Stored outside the project tree by default (~/.ais/state/<project-hash>.json) to avoid polluting git status.
+ * - Writes atomically (temp file in same directory + rename).
+ * - Automatically migrates and removes legacy <targetRoot>/.dotany-state.json if present.
  * - Never created on disk when only symlinks/junctions are used.
  * - Automatically removed from disk when the last non-symlink managed entry is deleted.
- * - Works identically in both Manifest mode and Stow mode.
  */
 export class ManagedLinkStateStore {
-    constructor(private readonly filePath: string) {}
+    constructor(
+        private readonly filePath: string,
+        private readonly legacyFilePath?: string
+    ) {}
 
-    async readAll(): Promise<Record<string, ManagedLinkMeta>> {
-        if (!(await fs.pathExists(this.filePath))) {
-            return {};
+    private async readJsonFile(targetFile: string): Promise<Record<string, ManagedLinkMeta> | null> {
+        if (!(await fs.pathExists(targetFile))) {
+            return null;
         }
         let raw: unknown;
         try {
-            raw = await fs.readJson(this.filePath);
+            raw = await fs.readJson(targetFile);
         } catch {
             return {};
         }
@@ -285,6 +323,38 @@ export class ManagedLinkStateStore {
         return result;
     }
 
+    private async writeAtomic(data: Record<string, ManagedLinkMeta>): Promise<void> {
+        const dir = path.dirname(this.filePath);
+        await fs.ensureDir(dir);
+        const tmpPath = path.join(
+            dir,
+            `.${path.basename(this.filePath)}.tmp-${process.pid}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+        );
+        try {
+            await fs.writeJson(tmpPath, data, { spaces: 2 });
+            await fs.rename(tmpPath, this.filePath);
+        } catch (err) {
+            await fs.remove(tmpPath).catch(() => {});
+            throw err;
+        }
+    }
+
+    async readAll(): Promise<Record<string, ManagedLinkMeta>> {
+        const current = await this.readJsonFile(this.filePath);
+        if (this.legacyFilePath && this.legacyFilePath !== this.filePath) {
+            const legacy = await this.readJsonFile(this.legacyFilePath);
+            if (legacy !== null) {
+                const merged: Record<string, ManagedLinkMeta> = { ...legacy, ...(current ?? {}) };
+                if (Object.keys(merged).length > 0) {
+                    await this.writeAtomic(merged);
+                }
+                await fs.remove(this.legacyFilePath).catch(() => {});
+                return merged;
+            }
+        }
+        return current ?? {};
+    }
+
     async get(key: string): Promise<ManagedLinkMeta | null> {
         if (UNSAFE_KEYS.has(key)) return null;
         const all = await this.readAll();
@@ -297,20 +367,21 @@ export class ManagedLinkStateStore {
         }
         const all = await this.readAll();
         all[key] = meta;
-        await fs.ensureDir(path.dirname(this.filePath));
-        await fs.writeJson(this.filePath, all, { spaces: 2 });
+        await this.writeAtomic(all);
     }
 
     async delete(key: string): Promise<void> {
         if (UNSAFE_KEYS.has(key)) return;
-        if (!(await fs.pathExists(this.filePath))) return;
+        const hasCurrent = await fs.pathExists(this.filePath);
+        const hasLegacy = Boolean(this.legacyFilePath && await fs.pathExists(this.legacyFilePath));
+        if (!hasCurrent && !hasLegacy) return;
         const all = await this.readAll();
         if (!Object.prototype.hasOwnProperty.call(all, key)) return;
         delete all[key];
         if (Object.keys(all).length === 0) {
             await fs.remove(this.filePath).catch(() => {});
         } else {
-            await fs.writeJson(this.filePath, all, { spaces: 2 });
+            await this.writeAtomic(all);
         }
     }
 }

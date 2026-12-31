@@ -22,6 +22,7 @@ import {
 import {
     computeContentHash,
     createLinkWithFallback,
+    getDefaultStateFilePath,
     isEffectiveLinkMode,
     isValidLinkMode,
     ManagedLinkStateStore,
@@ -71,9 +72,10 @@ export async function assertSafeTargetPath(absoluteRoot: string, targetPath: str
     }
 }
 
-type TargetClassification =
+export type TargetClassification =
     | { kind: 'missing' }
     | { kind: 'symlink'; rawTarget: string; resolvedTarget: string }
+    | { kind: 'hardlink'; meta: ManagedLinkMeta; sourcePath: string }
     | { kind: 'managed-clean'; meta: ManagedLinkMeta; currentHash: string }
     | { kind: 'managed-modified'; meta: ManagedLinkMeta; currentHash: string }
     | { kind: 'unmanaged' };
@@ -94,9 +96,10 @@ export class DotfileManager {
     private readonly stateStore: ManagedLinkStateStore;
 
     constructor(private opts: DotfileCreateOptions) {
-        const statePath = opts.stateFile
-            ?? path.join(path.resolve(opts.targetRoot ?? process.cwd()), '.dotany-state.json');
-        this.stateStore = new ManagedLinkStateStore(statePath);
+        const resolvedRoot = path.resolve(opts.targetRoot ?? process.cwd());
+        const legacyPath = path.join(resolvedRoot, '.dotany-state.json');
+        const statePath = opts.stateFile ?? getDefaultStateFilePath(resolvedRoot);
+        this.stateStore = new ManagedLinkStateStore(statePath, opts.stateFile ? undefined : legacyPath);
     }
 
     get targetRoot(): string {
@@ -159,7 +162,19 @@ export class DotfileManager {
         }
 
         const meta = await this.readManagedMeta(targetPath, manifestEntry);
-        if (!meta || (meta.effectiveMode !== 'copy' && meta.effectiveMode !== 'hardlink') || !meta.contentHash) {
+        if (!meta) {
+            return { kind: 'unmanaged' };
+        }
+
+        if (meta.effectiveMode === 'hardlink') {
+            const srcStat = await this.lstatIfExists(meta.sourcePath);
+            if (srcStat && srcStat.isFile() && st.isFile() && st.dev === srcStat.dev && st.ino === srcStat.ino) {
+                return { kind: 'hardlink', meta, sourcePath: path.resolve(meta.sourcePath) };
+            }
+            return { kind: 'unmanaged' };
+        }
+
+        if (meta.effectiveMode !== 'copy' || !meta.contentHash) {
             return { kind: 'unmanaged' };
         }
 
@@ -168,6 +183,13 @@ export class DotfileManager {
             return { kind: 'managed-clean', meta, currentHash };
         }
         return { kind: 'managed-modified', meta, currentHash };
+    }
+
+    /**
+     * Public helper to classify an existing target path (used by dry-run previews so preview == execution).
+     */
+    async classifyTarget(targetPath: string, manifestEntry?: ManifestEntry): Promise<TargetClassification> {
+        return this.classifyExistingTarget(targetPath, manifestEntry);
     }
 
     /**
@@ -451,8 +473,9 @@ export class DotfileManager {
             const targetDirPath = entry.meta?.targetDir
                 ? path.normalize(entry.meta.targetDir as string)
                 : this.opts.targetDir;
-            const targetDirAbsolute = path.join(absoluteRoot, targetDirPath);
-            let targetPath = path.join(targetDirAbsolute, alias);
+            const targetDirAbsolute = path.resolve(absoluteRoot, targetDirPath);
+            let targetPath = path.resolve(targetDirAbsolute, alias);
+            await assertSafeTargetPath(absoluteRoot, targetPath);
 
             let lstats = await fs.lstat(targetPath).catch(() => null);
             if (!lstats) {
@@ -462,6 +485,7 @@ export class DotfileManager {
                 // concluding the entry is actually missing.
                 const found = await this.findWithCommonSuffix(targetDirAbsolute, alias);
                 if (found) {
+                    await assertSafeTargetPath(absoluteRoot, found);
                     targetPath = found;
                     lstats = await fs.lstat(targetPath).catch(() => null);
                 }
@@ -508,9 +532,22 @@ export class DotfileManager {
                 continue;
             }
 
-            // Non-symlink target: check managed fingerprint
+            // Non-symlink target: check hardlink inode identity or managed copy fingerprint
             const classified = await this.classifyExistingTarget(targetPath, entry);
-            if (classified.kind === 'managed-clean') {
+            if (classified.kind === 'hardlink') {
+                try {
+                    const expStat = await fs.lstat(expectedSource);
+                    if (
+                        path.resolve(classified.sourcePath) !== path.resolve(expectedSource)
+                        || lstats.dev !== expStat.dev
+                        || lstats.ino !== expStat.ino
+                    ) {
+                        toUpdate.push(alias);
+                    }
+                } catch {
+                    toUpdate.push(alias);
+                }
+            } else if (classified.kind === 'managed-clean') {
                 try {
                     const expectedHash = await computeContentHash(expectedSource);
                     if (
@@ -547,13 +584,15 @@ export class DotfileManager {
             const targetDirPath = entry.meta?.targetDir
                 ? path.normalize(entry.meta.targetDir as string)
                 : this.opts.targetDir;
-            const targetDirAbsolute = path.join(absoluteRoot, targetDirPath);
-            let targetPath = path.join(targetDirAbsolute, alias);
+            const targetDirAbsolute = path.resolve(absoluteRoot, targetDirPath);
+            let targetPath = path.resolve(targetDirAbsolute, alias);
+            await assertSafeTargetPath(absoluteRoot, targetPath);
 
             let lstats = await fs.lstat(targetPath).catch(() => null);
             if (!lstats) {
                 const found = await this.findWithCommonSuffix(targetDirAbsolute, alias);
                 if (found) {
+                    await assertSafeTargetPath(absoluteRoot, found);
                     targetPath = found;
                     lstats = await fs.lstat(targetPath).catch(() => null);
                 }
@@ -568,6 +607,9 @@ export class DotfileManager {
                 status = 'linked';
                 const storedMode = isEffectiveLinkMode(entry.meta?.effectiveMode) ? entry.meta.effectiveMode : undefined;
                 effectiveMode = storedMode === 'junction' ? 'junction' : 'symlink';
+            } else if (classified.kind === 'hardlink') {
+                status = 'linked';
+                effectiveMode = 'hardlink';
             } else if (classified.kind === 'managed-clean') {
                 status = 'linked';
                 effectiveMode = classified.meta.effectiveMode;
@@ -621,23 +663,28 @@ export class DotfileManager {
             }
             sourceBackupPath = `${sourcePath}.ais-backup-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
             await fs.copy(sourcePath, sourceBackupPath);
-            await fs.remove(sourcePath);
         }
-
-        // Ensure destination directory exists
-        await fs.ensureDir(path.dirname(sourcePath));
-
-        // Copy to source location
-        await fs.copy(targetFilePath, sourcePath);
-        console.log(chalk.green(`Copied "${name}" to source.`));
 
         const targetName = alias || path.basename(targetFilePath);
         const requestedMode = this.resolveLinkMode(targetName, alias, explicitLinkMode);
 
-        // Remove original and replace with link — roll back both targetFilePath and sourcePath on failure
-        await fs.remove(targetFilePath);
         let linkOutcome: DoLinkOutcome | null = null;
+        let copiedToSource = false;
         try {
+            if (hadExistingSource) {
+                await fs.remove(sourcePath);
+            }
+
+            // Ensure destination directory exists
+            await fs.ensureDir(path.dirname(sourcePath));
+
+            // Copy to source location
+            await fs.copy(targetFilePath, sourcePath);
+            copiedToSource = true;
+            console.log(chalk.green(`Copied "${name}" to source.`));
+
+            // Remove original and replace with link — roll back both targetFilePath and sourcePath on failure
+            await fs.remove(targetFilePath);
             linkOutcome = await this.doLink(sourcePath, targetFilePath, { linkMode: requestedMode });
             console.log(chalk.green(`Linked "${name}" back to "${targetFilePath}".`));
 
@@ -686,7 +733,7 @@ export class DotfileManager {
                     await fs.remove(targetFilePath).catch(() => {});
                 }
             }
-            if (!await this.pathExistsNoFollow(targetFilePath) && await fs.pathExists(sourcePath)) {
+            if (!await this.pathExistsNoFollow(targetFilePath) && copiedToSource && await fs.pathExists(sourcePath)) {
                 await fs.copy(sourcePath, targetFilePath).catch(() => {});
             }
             // Restore sourcePath to its exact pre-import state
@@ -743,6 +790,13 @@ export class DotfileManager {
             }
         }
 
+        if (classified.kind === 'hardlink') {
+            const wantsHardlink = requestedMode === 'auto' || requestedMode === 'hardlink';
+            if (wantsHardlink && path.resolve(classified.sourcePath) === resolvedSource) {
+                return { outcome: 'noop', effectiveMode: 'hardlink' };
+            }
+        }
+
         if (classified.kind === 'managed-clean') {
             const modeCompatible = requestedMode === 'auto' || requestedMode === classified.meta.effectiveMode;
             if (modeCompatible && path.resolve(classified.meta.sourcePath) === resolvedSource) {
@@ -759,12 +813,23 @@ export class DotfileManager {
 
         // 2. Snapshot existing target before removing/replacing it
         let prevSymlinkRaw: string | null = null;
+        let prevSymlinkWasDir = false;
         let prevBackupPath: string | null = null;
 
         if (classified.kind === 'symlink') {
             prevSymlinkRaw = classified.rawTarget;
+            const prevTargetStat = await fs.stat(target).catch(() => null);
+            prevSymlinkWasDir = Boolean(
+                prevTargetStat?.isDirectory()
+                || options.manifestEntry?.meta?.effectiveMode === 'junction'
+                || prevStateMeta?.effectiveMode === 'junction'
+            );
             await this.unlinkSymlinkWithLinkany(target);
-        } else if (classified.kind === 'managed-clean' || classified.kind === 'managed-modified') {
+        } else if (
+            classified.kind === 'hardlink'
+            || classified.kind === 'managed-clean'
+            || classified.kind === 'managed-modified'
+        ) {
             prevBackupPath = `${target}.dotany-rollback-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
             await fs.move(target, prevBackupPath, { overwrite: true });
         }
@@ -774,7 +839,16 @@ export class DotfileManager {
                 await fs.remove(target).catch(() => {});
             }
             if (prevSymlinkRaw !== null) {
-                await fs.symlink(prevSymlinkRaw, target).catch(() => {});
+                const platform = this.opts.linkPrimitives?.platform ?? process.platform;
+                if (platform === 'win32' && prevSymlinkWasDir) {
+                    const restoreJunction = this.opts.linkPrimitives?.junction
+                        ?? ((src: string, dst: string) => fs.symlink(src, dst, 'junction'));
+                    await restoreJunction(prevSymlinkRaw, target).catch(async () => {
+                        await fs.symlink(prevSymlinkRaw!, target, 'junction').catch(() => {});
+                    });
+                } else {
+                    await fs.symlink(prevSymlinkRaw, target).catch(() => {});
+                }
             } else if (prevBackupPath !== null && (await this.pathExistsNoFollow(prevBackupPath))) {
                 await fs.move(prevBackupPath, target, { overwrite: true }).catch(() => {});
             }
@@ -800,11 +874,16 @@ export class DotfileManager {
                 this.opts.linkPrimitives
             );
 
-            if (mat.effectiveMode === 'copy' || mat.effectiveMode === 'hardlink') {
+            if (mat.effectiveMode === 'copy') {
                 await this.stateStore.set(stateKey, {
-                    effectiveMode: mat.effectiveMode,
+                    effectiveMode: 'copy',
                     sourcePath: resolvedSource,
                     contentHash: mat.contentHash,
+                });
+            } else if (mat.effectiveMode === 'hardlink') {
+                await this.stateStore.set(stateKey, {
+                    effectiveMode: 'hardlink',
+                    sourcePath: resolvedSource,
                 });
             } else if (prevStateMeta) {
                 await this.stateStore.delete(stateKey);
@@ -845,6 +924,12 @@ export class DotfileManager {
             const removed = await this.unlinkSymlinkWithLinkany(target);
             await this.stateStore.delete(stateKey);
             return { removed, conflict: false };
+        }
+
+        if (classified.kind === 'hardlink') {
+            await fs.remove(target);
+            await this.stateStore.delete(stateKey);
+            return { removed: true, conflict: false };
         }
 
         if (classified.kind === 'managed-clean') {

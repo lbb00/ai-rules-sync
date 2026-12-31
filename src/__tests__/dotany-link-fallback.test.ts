@@ -1,7 +1,13 @@
 import os from 'os';
 import path from 'path';
 import fs from 'fs-extra';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  defaultCopy,
+  getDefaultStateFilePath,
+  isHardlinkFallbackError,
+  isSymlinkFallbackError,
+} from '../dotany/link-strategy.js';
 import {
   dotfile,
   DotfileManager,
@@ -77,11 +83,11 @@ describe('dotany cross-platform link fallback (symlink / junction / hardlink / c
     expect((await fs.lstat(symRes.targetPath)).isSymbolicLink()).toBe(true);
     expect(await fs.pathExists(path.join(targetRoot, '.dotany-state.json'))).toBe(false);
 
-    // 2. Explicit hardlink (file shares inode, records SHA-256)
+    // 2. Explicit hardlink (file shares inode, tracked by dev/ino without snapshot contentHash)
     const hlRes = await manager.add('b.txt', { linkMode: 'hardlink' });
     expect(hlRes.linked).toBe(true);
     expect(hlRes.effectiveMode).toBe('hardlink');
-    expect(hlRes.contentHash).toBe(await computeContentHash(path.join(sourceDir, 'b.txt')));
+    expect(hlRes.contentHash).toBeUndefined();
     const [srcStat, hlStat] = await Promise.all([
       fs.lstat(path.join(sourceDir, 'b.txt')),
       fs.lstat(hlRes.targetPath),
@@ -115,7 +121,7 @@ describe('dotany cross-platform link fallback (symlink / junction / hardlink / c
     expect(diff).toEqual({ toCreate: [], toUpdate: [], toDelete: [] });
   });
 
-  it('follows deterministic auto fallback chain on file (EPERM -> hardlink, EPERM+EXDEV -> copy)', async () => {
+  it('follows deterministic auto fallback chain on file (symlink -> copy; never implicitly hardlinks)', async () => {
     const root = await makeTempDir('ais-dotany-auto-file-');
     const sourceDir = path.join(root, 'src');
     const targetRoot = path.join(root, 'proj');
@@ -123,61 +129,35 @@ describe('dotany cross-platform link fallback (symlink / junction / hardlink / c
     await fs.ensureDir(targetRoot);
     await fs.writeFile(path.join(sourceDir, 'rule.md'), 'rule-body', 'utf8');
 
-    // Case A: symlink fails with EPERM -> falls back to hardlink
-    const callsA: string[] = [];
-    const primA: LinkPrimitives = {
+    const calls: string[] = [];
+    const prim: LinkPrimitives = {
       platform: 'win32',
       async symlink() {
-        callsA.push('symlink');
+        calls.push('symlink');
         throw makeErrno('EPERM', 'symlink requires privilege');
       },
-      async hardlink(src, dst) {
-        callsA.push('hardlink');
-        await fs.link(src, dst);
+      async hardlink() {
+        calls.push('hardlink');
+        throw new Error('auto mode must not call hardlink');
+      },
+      async copy(src, dst) {
+        calls.push('copy');
+        await fs.copy(src, dst);
       },
     };
-    const mgrA = dotfile.create({
-      name: 'auto-a',
+    const mgr = dotfile.create({
+      name: 'auto-file',
       source: new FileSystemSource(sourceDir),
       targetRoot,
       targetDir: '.a',
       linkMode: 'auto',
-      linkPrimitives: primA,
+      linkPrimitives: prim,
     });
-    const resA = await mgrA.add('rule.md');
-    expect(callsA).toEqual(['symlink', 'hardlink']);
-    expect(resA.effectiveMode).toBe('hardlink');
-    expect(resA.contentHash).toBeDefined();
-
-    // Case B: symlink fails with EPERM AND hardlink fails with EXDEV -> falls back to copy
-    const callsB: string[] = [];
-    const primB: LinkPrimitives = {
-      platform: 'win32',
-      async symlink() {
-        callsB.push('symlink');
-        throw makeErrno('EPERM', 'symlink denied');
-      },
-      async hardlink() {
-        callsB.push('hardlink');
-        throw makeErrno('EXDEV', 'cross-device link not permitted');
-      },
-      async copy(src, dst) {
-        callsB.push('copy');
-        await fs.copy(src, dst);
-      },
-    };
-    const mgrB = dotfile.create({
-      name: 'auto-b',
-      source: new FileSystemSource(sourceDir),
-      targetRoot,
-      targetDir: '.b',
-      linkMode: 'auto',
-      linkPrimitives: primB,
-    });
-    const resB = await mgrB.add('rule.md');
-    expect(callsB).toEqual(['symlink', 'hardlink', 'copy']);
-    expect(resB.effectiveMode).toBe('copy');
-    expect(await fs.readFile(resB.targetPath, 'utf8')).toBe('rule-body');
+    const res = await mgr.add('rule.md');
+    expect(calls).toEqual(['symlink', 'copy']);
+    expect(res.effectiveMode).toBe('copy');
+    expect(res.contentHash).toBeDefined();
+    expect(await fs.readFile(res.targetPath, 'utf8')).toBe('rule-body');
   });
 
   it('follows deterministic auto fallback chain on directory (win32: symlink -> junction -> copy; posix: symlink -> copy)', async () => {
@@ -413,4 +393,215 @@ describe('dotany cross-platform link fallback (symlink / junction / hardlink / c
     expect((await fs.lstat(r2.targetPath)).isSymbolicLink()).toBe(false);
     expect(await fs.readFile(r2.targetPath, 'utf8')).toBe('windsurf-rule');
   });
+
+  it('matches plain-text EPERM/EXDEV fallback errors without .code using word boundaries', () => {
+    expect(isSymlinkFallbackError(new Error('EPERM: symlink failed'))).toBe(true);
+    expect(isSymlinkFallbackError(new Error('ENOTSUP while creating link'))).toBe(true);
+    expect(isSymlinkFallbackError(new Error('FOOEPERM: not a word boundary'))).toBe(false);
+    expect(isHardlinkFallbackError(new Error('EXDEV: link failed'))).toBe(true);
+    expect(isHardlinkFallbackError(new Error('EMLINK: too many links'))).toBe(true);
+    expect(isHardlinkFallbackError(new Error('MYEXDEV: not a word boundary'))).toBe(false);
+  });
+
+  it('tracks explicit hardlinks by inode identity so upstream source edits never cause false managed-modified conflicts', async () => {
+    const root = await makeTempDir('ais-dotany-hl-inode-');
+    const sourceDir = path.join(root, 'src');
+    const targetRoot = path.join(root, 'proj');
+    await fs.ensureDir(sourceDir);
+    await fs.ensureDir(targetRoot);
+    const srcFile = path.join(sourceDir, 'shared.md');
+    await fs.writeFile(srcFile, 'version-1', 'utf8');
+
+    const manifest = new JsonManifest(path.join(root, 'manifest.json'));
+    const manager = dotfile.create({
+      name: 'hl-inode',
+      source: new FileSystemSource(sourceDir),
+      targetRoot,
+      targetDir: '.rules',
+      manifest,
+    });
+
+    const res = await manager.add('shared.md', { linkMode: 'hardlink' });
+    expect(res.effectiveMode).toBe('hardlink');
+    expect(res.contentHash).toBeUndefined();
+
+    // Upstream edits source file in-place (same inode)
+    await fs.writeFile(srcFile, 'version-2-from-upstream', 'utf8');
+
+    // Target sees updated content and is STILL linked cleanly (no false managed-modified conflict)
+    expect(await fs.readFile(res.targetPath, 'utf8')).toBe('version-2-from-upstream');
+    const st = await manager.status();
+    expect(st.entries[0]?.status).toBe('linked');
+    expect(st.entries[0]?.effectiveMode).toBe('hardlink');
+    expect(await manager.diff()).toEqual({ toCreate: [], toUpdate: [], toDelete: [] });
+
+    // Re-adding is an idempotent no-op, and remove() cleanly unlinks without needing force
+    const reAdd = await manager.add('shared.md', { linkMode: 'hardlink' });
+    expect(reAdd.linked).toBe(true);
+    expect(reAdd.effectiveMode).toBe('hardlink');
+
+    await manager.remove('shared.md');
+    expect(await fs.pathExists(res.targetPath)).toBe(false);
+    expect(await fs.readFile(srcFile, 'utf8')).toBe('version-2-from-upstream');
+  });
+
+  it('restores both sourcePath and targetFilePath on import(force: true) copy failure with zero leaked backups', async () => {
+    const root = await makeTempDir('ais-dotany-import-fail-');
+    const sourceDir = path.join(root, 'src');
+    const targetRoot = path.join(root, 'proj');
+    await fs.ensureDir(sourceDir);
+    await fs.ensureDir(path.join(targetRoot, '.rules'));
+
+    const existingSource = path.join(sourceDir, 'rule.md');
+    const localTarget = path.join(targetRoot, '.rules', 'rule.md');
+    await fs.writeFile(existingSource, 'original-repo-content', 'utf8');
+    await fs.writeFile(localTarget, 'new-local-content', 'utf8');
+
+    const manager = dotfile.create({
+      name: 'import-rollback',
+      source: new FileSystemSource(sourceDir),
+      targetRoot,
+      targetDir: '.rules',
+      manifest: new JsonManifest(path.join(root, 'manifest.json')),
+    });
+
+    const origCopy = fs.copy.bind(fs);
+    const spy = vi.spyOn(fs, 'copy').mockImplementation((async (src: string, dest: string, opts?: any) => {
+      if (path.resolve(src) === path.resolve(localTarget) && path.resolve(dest) === path.resolve(existingSource)) {
+        throw new Error('Simulated disk full during import copy');
+      }
+      return (origCopy as any)(src, dest, opts);
+    }) as any);
+
+    try {
+      await expect(manager.import(localTarget, 'rule.md', { force: true }))
+        .rejects.toThrow('Simulated disk full during import copy');
+    } finally {
+      spy.mockRestore();
+    }
+
+    // Both original repo source and user's local file must be completely intact
+    expect(await fs.readFile(existingSource, 'utf8')).toBe('original-repo-content');
+    expect(await fs.readFile(localTarget, 'utf8')).toBe('new-local-content');
+    // Zero leaked .ais-backup-* files
+    const srcEntries = await fs.readdir(sourceDir);
+    expect(srcEntries.filter(f => f.includes('.ais-backup-'))).toEqual([]);
+  });
+
+  it('stores state outside the project tree and migrates legacy .dotany-state.json automatically', async () => {
+    const root = await makeTempDir('ais-dotany-state-loc-');
+    const sourceDir = path.join(root, 'src');
+    const targetRoot = path.join(root, 'proj');
+    const stateDir = path.join(root, 'ais-state');
+    await fs.ensureDir(sourceDir);
+    await fs.ensureDir(path.join(targetRoot, '.rules'));
+    await fs.writeFile(path.join(sourceDir, 'a.md'), 'hello', 'utf8');
+
+    const prevEnv = process.env.DOTANY_STATE_DIR;
+    process.env.DOTANY_STATE_DIR = stateDir;
+    try {
+      // Seed a legacy .dotany-state.json inside targetRoot
+      const legacyFile = path.join(targetRoot, '.dotany-state.json');
+      const targetFile = path.join(targetRoot, '.rules', 'a.md');
+      await fs.writeFile(targetFile, 'hello', 'utf8');
+      const hash = await computeContentHash(targetFile);
+      await fs.writeJson(legacyFile, {
+        '.rules/a.md': {
+          effectiveMode: 'copy',
+          sourcePath: path.join(sourceDir, 'a.md'),
+          contentHash: hash,
+        },
+      });
+
+      const manager = dotfile.create({
+        name: 'migrate-test',
+        source: new FileSystemSource(sourceDir),
+        targetRoot,
+        targetDir: '.rules',
+      });
+
+      // Reading/classifying migrates legacy state out of project tree and deletes .dotany-state.json
+      const cls = await manager.classifyTarget(targetFile);
+      expect(cls.kind).toBe('managed-clean');
+      expect(await fs.pathExists(legacyFile)).toBe(false);
+      expect(await fs.pathExists(getDefaultStateFilePath(targetRoot))).toBe(true);
+
+      // Removing target cleans up the out-of-tree state file too
+      await manager.unstow();
+      expect(await fs.pathExists(targetFile)).toBe(false);
+      expect(await fs.pathExists(getDefaultStateFilePath(targetRoot))).toBe(false);
+    } finally {
+      if (prevEnv === undefined) delete process.env.DOTANY_STATE_DIR;
+      else process.env.DOTANY_STATE_DIR = prevEnv;
+    }
+  });
+
+  it('defaultCopy does not delete pre-existing target on EEXIST, and win32 junction rollback restores via junction', async () => {
+    const root = await makeTempDir('ais-dotany-p1-5-');
+    const sourceDir = path.join(root, 'src');
+    const targetRoot = path.join(root, 'proj');
+    await fs.ensureDir(path.join(sourceDir, 'dir-a'));
+    await fs.ensureDir(path.join(sourceDir, 'dir-b'));
+    await fs.ensureDir(targetRoot);
+    await fs.writeFile(path.join(sourceDir, 'a.txt'), 'src-a', 'utf8');
+    const existingTarget = path.join(targetRoot, 'existing.txt');
+    await fs.writeFile(existingTarget, 'user-precious-data', 'utf8');
+
+    // 1. defaultCopy on pre-existing target must throw and leave existingTarget intact
+    await expect(defaultCopy(path.join(sourceDir, 'a.txt'), existingTarget, false)).rejects.toThrow();
+    expect(await fs.readFile(existingTarget, 'utf8')).toBe('user-precious-data');
+
+    // 2. win32 directory link rollback uses junction primitive
+    const junctionRestoreCalls: Array<{ src: string; dst: string }> = [];
+    const targetLink = path.join(targetRoot, '.skills', 'my-skill');
+    await fs.ensureDir(path.dirname(targetLink));
+    await fs.symlink(path.join(sourceDir, 'dir-a'), targetLink);
+
+    const manager = dotfile.create({
+      name: 'win32-junc-rollback',
+      source: new FileSystemSource(sourceDir),
+      targetRoot,
+      targetDir: '.skills',
+      linkPrimitives: {
+        platform: 'win32',
+        async symlink() {
+          throw new Error('non-fallback fatal symlink failure');
+        },
+        async junction(src, dst) {
+          junctionRestoreCalls.push({ src, dst });
+          await fs.symlink(src, dst);
+        },
+      },
+    });
+
+    await expect(manager.add('dir-b', { alias: 'my-skill', linkMode: 'symlink' }))
+      .rejects.toThrow('non-fallback fatal symlink failure');
+    expect(junctionRestoreCalls).toEqual([
+      { src: path.join(sourceDir, 'dir-a'), dst: targetLink },
+    ]);
+    expect((await fs.lstat(targetLink)).isSymbolicLink()).toBe(true);
+  });
+
+  it('rejects path traversal in diff()/status() and streams computeContentHash with clear errors', async () => {
+    const root = await makeTempDir('ais-dotany-p2-');
+    const sourceDir = path.join(root, 'src');
+    const targetRoot = path.join(root, 'proj');
+    await fs.ensureDir(sourceDir);
+    await fs.ensureDir(targetRoot);
+
+    const manifest = new JsonManifest(path.join(root, 'manifest.json'));
+    await manifest.write('../../escape.md', { sourceName: 'a.md' });
+    const manager = dotfile.create({
+      name: 'safe-diff-status',
+      source: new FileSystemSource(sourceDir),
+      targetRoot,
+      targetDir: '.rules',
+      manifest,
+    });
+    await expect(manager.diff()).rejects.toThrow(/escapes target root/i);
+    await expect(manager.status()).rejects.toThrow(/escapes target root/i);
+
+    await expect(computeContentHash(path.join(root, 'does-not-exist.txt'))).rejects.toThrow();
+  });
+
 });

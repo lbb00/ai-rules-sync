@@ -24,7 +24,7 @@ export interface LinkPrimitives {
 /** Persisted metadata for non-symlink managed targets ('copy' or 'hardlink') */
 export interface ManagedLinkMeta {
     effectiveMode: EffectiveLinkMode;
-    /** Canonical SHA-256 hex digest of materialized content (recorded for 'copy' and 'hardlink') */
+    /** Canonical SHA-256 hex digest of materialized content (recorded for 'copy' targets; hardlinks use inode identity) */
     contentHash?: string;
     /** Resolved absolute source path at materialization time */
     sourcePath: string;
@@ -78,7 +78,7 @@ export interface LinkResult {
     targetPath: string;
     /** Concrete link mode used to materialize this target (when linked is true) */
     effectiveMode?: EffectiveLinkMode;
-    /** Canonical SHA-256 content hash when materialized via 'copy' or 'hardlink' */
+    /** Canonical SHA-256 content hash when materialized via 'copy' */
     contentHash?: string;
 }
 
