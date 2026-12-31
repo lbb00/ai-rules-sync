@@ -1,0 +1,1092 @@
+{
+  "schemaVersion": 1,
+  "tlaInvariants": {
+    "DotfileAnySync.ApplyIdempotency": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "invariant": "ApplyIdempotency",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.apply",
+          "bodyHash": "68767d5d5757c940"
+        },
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.doLink",
+          "bodyHash": "51e8d6ace2123d67"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts",
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAnySync.BackupAndRollbackConsistency": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "invariant": "BackupAndRollbackConsistency",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.import",
+          "bodyHash": "8b95a66ed7c70655"
+        },
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.doLink",
+          "bodyHash": "51e8d6ace2123d67"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts",
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAnySync.CleanUnstowNoManagedLinks": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "invariant": "CleanUnstowNoManagedLinks",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.unstow",
+          "bodyHash": "03971e3d230cf46e"
+        },
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.doUnlink",
+          "bodyHash": "2b05982593b026ac"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "DotfileAnySync.HardlinkNeverFalseConflict": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "invariant": "HardlinkNeverFalseConflict",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.classifyExistingTarget",
+          "bodyHash": "0cd6a92490bb7df3"
+        },
+        {
+          "file": "src/dotany/link-strategy.ts",
+          "symbol": "createLinkWithFallback",
+          "bodyHash": "2865b7fe273085bf"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAnySync.NoLeakedBackupsWhenIdle": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "invariant": "NoLeakedBackupsWhenIdle",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.import",
+          "bodyHash": "8b95a66ed7c70655"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts",
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "DotfileAnySync.NoOrphanManagedLinks": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "invariant": "NoOrphanManagedLinks",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.add",
+          "bodyHash": "821415e824095b09"
+        },
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.remove",
+          "bodyHash": "0fd668bacafd9773"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "DotfileAnySync.RootBoundarySafety": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "invariant": "RootBoundarySafety",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "assertSafeTargetPath",
+          "bodyHash": "d9bb44a38c4f0161"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts",
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAnySync.TypeOK": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "invariant": "TypeOK",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.classifyExistingTarget",
+          "bodyHash": "0cd6a92490bb7df3"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAnySync.UserFilePreservation": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "invariant": "UserFilePreservation",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.doLink",
+          "bodyHash": "51e8d6ace2123d67"
+        },
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.doUnlink",
+          "bodyHash": "2b05982593b026ac"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts",
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAnySync.UserModifiedCopyPreservation": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "invariant": "UserModifiedCopyPreservation",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.classifyExistingTarget",
+          "bodyHash": "0cd6a92490bb7df3"
+        },
+        {
+          "file": "src/dotany/link-strategy.ts",
+          "symbol": "computeContentHash",
+          "bodyHash": "057d709e40a1f085"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts",
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "SyncEngine.ApplyIdempotency": {
+      "spec": "verification/tla/SyncEngine.tla",
+      "invariant": "ApplyIdempotency",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.apply",
+          "bodyHash": "68767d5d5757c940"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    },
+    "SyncEngine.CleanEmptyManifestHasNoManagedLinks": {
+      "spec": "verification/tla/SyncEngine.tla",
+      "invariant": "CleanEmptyManifestHasNoManagedLinks",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.unstow",
+          "bodyHash": "03971e3d230cf46e"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    },
+    "SyncEngine.NoOrphanManagedLinks": {
+      "spec": "verification/tla/SyncEngine.tla",
+      "invariant": "NoOrphanManagedLinks",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.add",
+          "bodyHash": "821415e824095b09"
+        },
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.remove",
+          "bodyHash": "0fd668bacafd9773"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    },
+    "SyncEngine.RollbackConsistency": {
+      "spec": "verification/tla/SyncEngine.tla",
+      "invariant": "RollbackConsistency",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.add",
+          "bodyHash": "821415e824095b09"
+        },
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.import",
+          "bodyHash": "8b95a66ed7c70655"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    },
+    "SyncEngine.TypeOK": {
+      "spec": "verification/tla/SyncEngine.tla",
+      "invariant": "TypeOK",
+      "tsSymbols": [
+        {
+          "file": "src/sync-engine.ts",
+          "symbol": "linkEntry",
+          "bodyHash": "1a814fd3c9394935"
+        },
+        {
+          "file": "src/sync-engine.ts",
+          "symbol": "unlinkEntry",
+          "bodyHash": "e2df9c00efb7e12f"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    },
+    "SyncEngine.UserFilePreservation": {
+      "spec": "verification/tla/SyncEngine.tla",
+      "invariant": "UserFilePreservation",
+      "tsSymbols": [
+        {
+          "file": "src/sync-engine.ts",
+          "symbol": "linkEntry",
+          "bodyHash": "1a814fd3c9394935"
+        },
+        {
+          "file": "src/sync-engine.ts",
+          "symbol": "unlinkEntry",
+          "bodyHash": "e2df9c00efb7e12f"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    }
+  },
+  "tlaActions": {
+    "DotfileAnySync.BeginAdd": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "action": "BeginAdd",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.add",
+          "bodyHash": "821415e824095b09"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "DotfileAnySync.BeginAddCopy": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "action": "BeginAddCopy",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.add",
+          "bodyHash": "821415e824095b09"
+        },
+        {
+          "file": "src/dotany/link-strategy.ts",
+          "symbol": "createLinkWithFallback",
+          "bodyHash": "2865b7fe273085bf"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAnySync.BeginAddHardlink": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "action": "BeginAddHardlink",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.add",
+          "bodyHash": "821415e824095b09"
+        },
+        {
+          "file": "src/dotany/link-strategy.ts",
+          "symbol": "createLinkWithFallback",
+          "bodyHash": "2865b7fe273085bf"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAnySync.BeginImportBackup": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "action": "BeginImportBackup",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.import",
+          "bodyHash": "8b95a66ed7c70655"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAnySync.Remove": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "action": "Remove",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.remove",
+          "bodyHash": "0fd668bacafd9773"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAnySync.Unstow": {
+      "spec": "verification/tla/DotfileAnySync.tla",
+      "action": "Unstow",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.unstow",
+          "bodyHash": "03971e3d230cf46e"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "SyncEngine.BeginAdd": {
+      "spec": "verification/tla/SyncEngine.tla",
+      "action": "BeginAdd",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.add",
+          "bodyHash": "821415e824095b09"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    },
+    "SyncEngine.BeginImport": {
+      "spec": "verification/tla/SyncEngine.tla",
+      "action": "BeginImport",
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.import",
+          "bodyHash": "8b95a66ed7c70655"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    }
+  },
+  "leanTheorems": {
+    "ConfigMerge.mergeLayer_assoc": {
+      "file": "verification/lean/AiRulesSync/ConfigMerge.lean",
+      "theorem": "mergeLayer_assoc",
+      "leanDefs": [
+        "mergeLayer"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/project-config.ts",
+          "symbol": "mergeCombined",
+          "bodyHash": "aaa33c919d853783"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/manifest-config.fuzz.test.ts"
+      ]
+    },
+    "ConfigMerge.mergeLayer_empty_left": {
+      "file": "verification/lean/AiRulesSync/ConfigMerge.lean",
+      "theorem": "mergeLayer_empty_left",
+      "leanDefs": [
+        "mergeLayer",
+        "emptyLayer"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/project-config.ts",
+          "symbol": "mergeCombined",
+          "bodyHash": "aaa33c919d853783"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/manifest-config.fuzz.test.ts"
+      ]
+    },
+    "ConfigMerge.mergeLayer_empty_right": {
+      "file": "verification/lean/AiRulesSync/ConfigMerge.lean",
+      "theorem": "mergeLayer_empty_right",
+      "leanDefs": [
+        "mergeLayer",
+        "emptyLayer"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/project-config.ts",
+          "symbol": "mergeCombined",
+          "bodyHash": "aaa33c919d853783"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/manifest-config.fuzz.test.ts"
+      ]
+    },
+    "ConfigMerge.mergeLayer_fallback_base": {
+      "file": "verification/lean/AiRulesSync/ConfigMerge.lean",
+      "theorem": "mergeLayer_fallback_base",
+      "leanDefs": [
+        "mergeLayer"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/project-config.ts",
+          "symbol": "mergeCombined",
+          "bodyHash": "aaa33c919d853783"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/manifest-config.fuzz.test.ts"
+      ]
+    },
+    "ConfigMerge.mergeLayer_idem": {
+      "file": "verification/lean/AiRulesSync/ConfigMerge.lean",
+      "theorem": "mergeLayer_idem",
+      "leanDefs": [
+        "mergeLayer"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/project-config.ts",
+          "symbol": "mergeCombined",
+          "bodyHash": "aaa33c919d853783"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/manifest-config.fuzz.test.ts"
+      ]
+    },
+    "ConfigMerge.mergeLayer_override_wins": {
+      "file": "verification/lean/AiRulesSync/ConfigMerge.lean",
+      "theorem": "mergeLayer_override_wins",
+      "leanDefs": [
+        "mergeLayer"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/project-config.ts",
+          "symbol": "mergeCombined",
+          "bodyHash": "aaa33c919d853783"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/manifest-config.fuzz.test.ts"
+      ]
+    },
+    "ConfigMerge.mergeThreeLayer_local_precedence": {
+      "file": "verification/lean/AiRulesSync/ConfigMerge.lean",
+      "theorem": "mergeThreeLayer_local_precedence",
+      "leanDefs": [
+        "mergeThreeLayer"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/project-config.ts",
+          "symbol": "mergeLayeredConfigs",
+          "bodyHash": "2eef5f329738284c"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/manifest-config.fuzz.test.ts"
+      ]
+    },
+    "ConfigMerge.mergeThreeLayer_project_precedence": {
+      "file": "verification/lean/AiRulesSync/ConfigMerge.lean",
+      "theorem": "mergeThreeLayer_project_precedence",
+      "leanDefs": [
+        "mergeThreeLayer"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/project-config.ts",
+          "symbol": "mergeLayeredConfigs",
+          "bodyHash": "2eef5f329738284c"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/manifest-config.fuzz.test.ts"
+      ]
+    },
+    "ConfigMerge.mergeThreeLayer_user_fallback": {
+      "file": "verification/lean/AiRulesSync/ConfigMerge.lean",
+      "theorem": "mergeThreeLayer_user_fallback",
+      "leanDefs": [
+        "mergeThreeLayer"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/project-config.ts",
+          "symbol": "mergeLayeredConfigs",
+          "bodyHash": "2eef5f329738284c"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/manifest-config.fuzz.test.ts"
+      ]
+    },
+    "ConfigMerge.resolveSourceDir_default_fallback": {
+      "file": "verification/lean/AiRulesSync/ConfigMerge.lean",
+      "theorem": "resolveSourceDir_default_fallback",
+      "leanDefs": [
+        "resolveSourceDir"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/project-config.ts",
+          "symbol": "resolveSourceDir",
+          "bodyHash": "48cdbd585fd21be3"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/manifest-config.fuzz.test.ts"
+      ]
+    },
+    "ConfigMerge.resolveSourceDir_explicit_wins": {
+      "file": "verification/lean/AiRulesSync/ConfigMerge.lean",
+      "theorem": "resolveSourceDir_explicit_wins",
+      "leanDefs": [
+        "resolveSourceDir"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/project-config.ts",
+          "symbol": "resolveSourceDir",
+          "bodyHash": "48cdbd585fd21be3"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/manifest-config.fuzz.test.ts"
+      ]
+    },
+    "ConfigMerge.resolveSourceDir_override_wins": {
+      "file": "verification/lean/AiRulesSync/ConfigMerge.lean",
+      "theorem": "resolveSourceDir_override_wins",
+      "leanDefs": [
+        "resolveSourceDir"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/project-config.ts",
+          "symbol": "resolveSourceDir",
+          "bodyHash": "48cdbd585fd21be3"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/manifest-config.fuzz.test.ts"
+      ]
+    },
+    "ConfigMerge.resolveSourceDir_wildcard_wins": {
+      "file": "verification/lean/AiRulesSync/ConfigMerge.lean",
+      "theorem": "resolveSourceDir_wildcard_wins",
+      "leanDefs": [
+        "resolveSourceDir"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/project-config.ts",
+          "symbol": "resolveSourceDir",
+          "bodyHash": "48cdbd585fd21be3"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/manifest-config.fuzz.test.ts"
+      ]
+    },
+    "DotfileAny.copyAdd_preserves_userModifiedCopy": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "copyAdd_preserves_userModifiedCopy",
+      "leanDefs": [
+        "copyAddBegin"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.doLink",
+          "bodyHash": "51e8d6ace2123d67"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAny.copyAddRollback_exact_restoration": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "copyAddRollback_exact_restoration",
+      "leanDefs": [
+        "copyAddBegin",
+        "copyAddRollback"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.doLink",
+          "bodyHash": "51e8d6ace2123d67"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAny.copyApply_idempotent": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "copyApply_idempotent",
+      "leanDefs": [
+        "copyApply"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.apply",
+          "bodyHash": "68767d5d5757c940"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAny.copyUnlink_preserves_userModifiedCopy": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "copyUnlink_preserves_userModifiedCopy",
+      "leanDefs": [
+        "copyUnlink"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.doUnlink",
+          "bodyHash": "2b05982593b026ac"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAny.copyUnlink_removes_cleanManagedCopy": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "copyUnlink_removes_cleanManagedCopy",
+      "leanDefs": [
+        "copyUnlink"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.doUnlink",
+          "bodyHash": "2b05982593b026ac"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAny.dotfileAdd_preserves_userFile": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "dotfileAdd_preserves_userFile",
+      "leanDefs": [
+        "dotfileAddBegin"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.add",
+          "bodyHash": "821415e824095b09"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "DotfileAny.dotfileAdd_rejects_invalid_path": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "dotfileAdd_rejects_invalid_path",
+      "leanDefs": [
+        "dotfileAddBegin",
+        "validateTargetPath"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "assertSafeTargetPath",
+          "bodyHash": "d9bb44a38c4f0161"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "DotfileAny.dotfileAddRollback_exact_restoration": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "dotfileAddRollback_exact_restoration",
+      "leanDefs": [
+        "dotfileAddBegin",
+        "dotfileAddRollback"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.add",
+          "bodyHash": "821415e824095b09"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "DotfileAny.dotfileApply_idempotent": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "dotfileApply_idempotent",
+      "leanDefs": [
+        "dotfileApply"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.apply",
+          "bodyHash": "68767d5d5757c940"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "DotfileAny.dotfileUnstow_no_managed_links": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "dotfileUnstow_no_managed_links",
+      "leanDefs": [
+        "dotfileUnstow",
+        "NoOrphanDotfileLinks"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.unstow",
+          "bodyHash": "03971e3d230cf46e"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "DotfileAny.dotfileUnstow_preserves_userFile": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "dotfileUnstow_preserves_userFile",
+      "leanDefs": [
+        "dotfileUnstow"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.unstow",
+          "bodyHash": "03971e3d230cf46e"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "DotfileAny.hardlink_live_no_false_conflict_on_source_update": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "hardlink_live_no_false_conflict_on_source_update",
+      "leanDefs": [
+        "classifyHardlink",
+        "updateInPlace"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.classifyExistingTarget",
+          "bodyHash": "0cd6a92490bb7df3"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAny.hardlink_unlink_preserves_source": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "hardlink_unlink_preserves_source",
+      "leanDefs": [
+        "hardlinkUnlink"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.doUnlink",
+          "bodyHash": "2b05982593b026ac"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAny.importCopyFailure_exact_rollback": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "importCopyFailure_exact_rollback",
+      "leanDefs": [
+        "importBeginBackupAndRemove",
+        "importRollbackAfterCopyFailure"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.import",
+          "bodyHash": "8b95a66ed7c70655"
+        }
+      ],
+      "tests": [
+        "src/__tests__/dotany-link-fallback.test.ts"
+      ]
+    },
+    "DotfileAny.importRollbackWithBackup_exact_restoration": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "importRollbackWithBackup_exact_restoration",
+      "leanDefs": [
+        "importBeginWithBackup",
+        "importRollbackWithBackup"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.import",
+          "bodyHash": "8b95a66ed7c70655"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "DotfileAny.validateTargetPath_rejects_absolute": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "validateTargetPath_rejects_absolute",
+      "leanDefs": [
+        "validateTargetPath"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "assertSafeTargetPath",
+          "bodyHash": "d9bb44a38c4f0161"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "DotfileAny.validateTargetPath_rejects_null": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "validateTargetPath_rejects_null",
+      "leanDefs": [
+        "validateTargetPath"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "assertSafeTargetPath",
+          "bodyHash": "d9bb44a38c4f0161"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "DotfileAny.validateTargetPath_rejects_symlink_escape": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "validateTargetPath_rejects_symlink_escape",
+      "leanDefs": [
+        "validateTargetPath"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "assertSafeTargetPath",
+          "bodyHash": "d9bb44a38c4f0161"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "DotfileAny.validateTargetPath_sound": {
+      "file": "verification/lean/AiRulesSync/DotfileAny.lean",
+      "theorem": "validateTargetPath_sound",
+      "leanDefs": [
+        "validateTargetPath",
+        "isPathPrefix"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "assertSafeTargetPath",
+          "bodyHash": "d9bb44a38c4f0161"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/dotfile-any.fuzz.test.ts"
+      ]
+    },
+    "SyncModel.addRollback_exact_restoration": {
+      "file": "verification/lean/AiRulesSync/SyncModel.lean",
+      "theorem": "addRollback_exact_restoration",
+      "leanDefs": [
+        "addBegin",
+        "addRollback"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.add",
+          "bodyHash": "821415e824095b09"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    },
+    "SyncModel.applyState_idempotent": {
+      "file": "verification/lean/AiRulesSync/SyncModel.lean",
+      "theorem": "applyState_idempotent",
+      "leanDefs": [
+        "applyState"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.apply",
+          "bodyHash": "68767d5d5757c940"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    },
+    "SyncModel.applyState_preserves_userFile": {
+      "file": "verification/lean/AiRulesSync/SyncModel.lean",
+      "theorem": "applyState_preserves_userFile",
+      "leanDefs": [
+        "applyState"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.apply",
+          "bodyHash": "68767d5d5757c940"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    },
+    "SyncModel.importRollback_exact_restoration": {
+      "file": "verification/lean/AiRulesSync/SyncModel.lean",
+      "theorem": "importRollback_exact_restoration",
+      "leanDefs": [
+        "importBegin",
+        "importRollback"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.import",
+          "bodyHash": "8b95a66ed7c70655"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    },
+    "SyncModel.removeSlot_preserves_userFile": {
+      "file": "verification/lean/AiRulesSync/SyncModel.lean",
+      "theorem": "removeSlot_preserves_userFile",
+      "leanDefs": [
+        "removeSlot"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.remove",
+          "bodyHash": "0fd668bacafd9773"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    },
+    "SyncModel.unstowState_no_managed_links": {
+      "file": "verification/lean/AiRulesSync/SyncModel.lean",
+      "theorem": "unstowState_no_managed_links",
+      "leanDefs": [
+        "unstowState",
+        "NoOrphanManagedLinks"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.unstow",
+          "bodyHash": "03971e3d230cf46e"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    },
+    "SyncModel.unstowState_preserves_userFile": {
+      "file": "verification/lean/AiRulesSync/SyncModel.lean",
+      "theorem": "unstowState_preserves_userFile",
+      "leanDefs": [
+        "unstowState"
+      ],
+      "tsSymbols": [
+        {
+          "file": "src/dotany/manager.ts",
+          "symbol": "DotfileManager.unstow",
+          "bodyHash": "03971e3d230cf46e"
+        }
+      ],
+      "tests": [
+        "src/__tests__/fuzz/sync-engine.fuzz.test.ts"
+      ]
+    }
+  }
+}

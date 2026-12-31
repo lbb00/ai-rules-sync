@@ -27,6 +27,7 @@ import {
     isValidLinkMode,
     ManagedLinkStateStore,
 } from './link-strategy.js';
+import { assertInvariant } from '../verification-contract.js';
 
 /**
  * Core dotfile manager: handles cross-platform link creation (symlink / junction / hardlink / copy),
@@ -262,6 +263,11 @@ export class DotfileManager {
         if (linkOutcome.rollback) {
             await linkOutcome.rollback.commit();
         }
+        assertInvariant(
+            await this.pathExistsNoFollow(targetPath),
+            'AddPostconditionTargetExists',
+            `target "${targetPath}" missing after add()`
+        );
 
         return {
             sourceName: resolved.name,
@@ -713,6 +719,11 @@ export class DotfileManager {
             }
             if (sourceBackupPath) {
                 await fs.remove(sourceBackupPath).catch(() => {});
+                assertInvariant(
+                    !(await fs.pathExists(sourceBackupPath)),
+                    'NoLeakedBackupsWhenIdle',
+                    `backup "${sourceBackupPath}" remained after import()`
+                );
             }
 
             return {
