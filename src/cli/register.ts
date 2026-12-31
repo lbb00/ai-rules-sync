@@ -5,6 +5,7 @@
 
 import os from 'os';
 import { exitWithCode } from './runner.js';
+import { addAddAllOptions, finalizeAddAllResult, finalizeInstallReport, parseSourceDirOption, runRespectingJson } from './action-helpers.js';
 import path from 'path';
 import fs from 'fs-extra';
 import { Command } from 'commander';
@@ -290,34 +291,14 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
           else await run();
         }
 
-        const exitCode = report.conflicts.length > 0 ? ExitCode.CONFLICT : ExitCode.SUCCESS;
-        if (useJson) {
-          emitJson({
-            ok: exitCode === ExitCode.SUCCESS,
-            command: `${cmdPrefix}.install`,
-            dryRun: Boolean(cmdOptions.dryRun),
-            changed: report.linked > 0,
-            exitCode,
-            tool: adapter.tool,
-            subtype: adapter.subtype,
-            scope: isUser ? 'user' : 'project',
-            linked: report.linked,
-            noop: report.noop,
-            conflicts: report.conflicts,
-            skipped: report.skipped,
-            actions: report.actions,
-            errors: report.conflicts.map(c => ({
-              code: 'TARGET_CONFLICT',
-              message: c.error,
-              path: c.targetPath,
-              entry: c.alias,
-            })),
-          });
-        }
-
-        if (exitCode !== ExitCode.SUCCESS) {
-          exitWithCode(exitCode);
-        }
+        finalizeInstallReport({
+          command: `${cmdPrefix}.install`,
+          report,
+          dryRun: cmdOptions.dryRun,
+          scope: isUser ? 'user' : 'project',
+          useJson,
+          extra: { tool: adapter.tool, subtype: adapter.subtype },
+        });
       } catch (error: any) {
         const code = emitCommandError(`${cmdPrefix}.install`, error, { json: useJson });
         exitWithCode(code);
@@ -325,34 +306,18 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
     });
 
   // Add-all command
-  parentCommand
-    .command('add-all')
-    .description(`Add all ${adapter.tool} ${adapter.subtype} from repository`)
-    .option('--dry-run', 'Preview without making changes')
-    .option('-f, --force', 'Overwrite existing entries')
-    .option('-i, --interactive', 'Prompt for each entry (requires TTY)')
-    .option('-l, --local', 'Add to ai-rules-sync.local.json')
-    .option('--skip-existing', 'Skip entries already in config')
-    .option('--quiet', 'Minimal output')
-    .option('--json', 'Output result as JSON')
-    .option('-s, --source-dir <path>', 'Custom source directory (can be repeated)', collect)
+  addAddAllOptions(
+    parentCommand
+      .command('add-all')
+      .description(`Add all ${adapter.tool} ${adapter.subtype} from repository`)
+  )
     .action(async (cmdOptions: { dryRun?: boolean; force?: boolean; interactive?: boolean; local?: boolean; skipExisting?: boolean; quiet?: boolean; json?: boolean; sourceDir?: string[] }) => {
       const useJson = Boolean(cmdOptions.json || programOpts().json || isJsonMode());
       try {
         const projectPath = process.cwd();
         const repo = await getTargetRepo(programOpts());
 
-        let sourceDirOverrides: ReturnType<typeof parseSourceDirParams> | undefined;
-        if (cmdOptions.sourceDir && cmdOptions.sourceDir.length > 0) {
-          try {
-            sourceDirOverrides = parseSourceDirParams(cmdOptions.sourceDir, adapter.tool, adapter.subtype);
-          } catch (error: any) {
-            throw new CliError(`Error parsing --source-dir: ${error.message}`, {
-              code: 'INVALID_USAGE',
-              exitCode: ExitCode.INVALID_USAGE,
-            });
-          }
-        }
+        const sourceDirOverrides = parseSourceDirOption(cmdOptions.sourceDir, adapter.tool, adapter.subtype);
 
         const run = () => handleAddAll(
           projectPath,
@@ -370,50 +335,15 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
           }
         );
 
-        const result = useJson ? await runWithStderrLogs(run) : await run();
-        const exitCode = result.errors.length > 0
-          ? ExitCode.GENERAL_ERROR
-          : result.conflicts.length > 0
-            ? ExitCode.CONFLICT
-            : ExitCode.SUCCESS;
-
-        if (useJson) {
-          emitJson({
-            ok: exitCode === ExitCode.SUCCESS,
-            command: `${cmdPrefix}.add-all`,
-            dryRun: Boolean(cmdOptions.dryRun),
-            changed: result.installed > 0,
-            exitCode,
-            tool: adapter.tool,
-            subtype: adapter.subtype,
-            installed: result.installed,
-            skipped: result.skipped,
-            conflicts: result.conflicts,
-            actions: result.actions,
-            errors: [
-              ...result.conflicts.map(c => ({ code: 'TARGET_CONFLICT', message: c.error, path: c.targetPath, entry: c.entry })),
-              ...result.errors.map(e => ({ code: 'RUNTIME_ERROR', message: e.error, entry: e.entry })),
-            ],
-          });
-        } else if (!cmdOptions.quiet) {
-          console.log(chalk.bold('\nSummary:'));
-          console.log(chalk.green(`  Installed: ${result.installed}`));
-          if (result.skipped > 0) {
-            console.log(chalk.yellow(`  Skipped: ${result.skipped}`));
-          }
-          if (result.conflicts.length > 0) {
-            console.log(chalk.red(`  Conflicts: ${result.conflicts.length}`));
-            result.conflicts.forEach(c => console.log(chalk.red(`    - ${c.entry}: ${c.error}`)));
-          }
-          if (result.errors.length > 0) {
-            console.log(chalk.red(`  Errors: ${result.errors.length}`));
-            result.errors.forEach(e => console.log(chalk.red(`    - ${e.entry}: ${e.error}`)));
-          }
-        }
-
-        if (exitCode !== ExitCode.SUCCESS) {
-          exitWithCode(exitCode);
-        }
+        const result = await runRespectingJson(useJson, run);
+        finalizeAddAllResult({
+          command: `${cmdPrefix}.add-all`,
+          result,
+          dryRun: cmdOptions.dryRun,
+          quiet: cmdOptions.quiet,
+          useJson,
+          extra: { tool: adapter.tool, subtype: adapter.subtype },
+        });
       } catch (error: any) {
         const code = emitCommandError(`${cmdPrefix}.add-all`, error, { json: useJson });
         exitWithCode(code);

@@ -4,6 +4,7 @@
 
 import path from 'path';
 import { exitWithCode } from './runner.js';
+import { addAddAllOptions, finalizeAddAllResult, finalizeInstallReport, parseSourceDirOption, runRespectingJson } from './action-helpers.js';
 import fs from 'fs-extra';
 import chalk from 'chalk';
 import { Command } from 'commander';
@@ -200,33 +201,14 @@ export function registerToolGroup(program: Command, tool: string): void {
               ? await runWithStderrLogs(() => installEntriesForTool(adapters, process.cwd(), { dryRun: cmdOptions.dryRun }))
               : await installEntriesForTool(adapters, process.cwd(), { dryRun: cmdOptions.dryRun }));
 
-        const exitCode = report.conflicts.length > 0 ? ExitCode.CONFLICT : ExitCode.SUCCESS;
-        if (useJson) {
-          emitJson({
-            ok: exitCode === ExitCode.SUCCESS,
-            command: `${cliName}.install`,
-            dryRun: Boolean(cmdOptions.dryRun),
-            changed: report.linked > 0,
-            exitCode,
-            tool: cliName,
-            scope: isGlobal ? 'user' : 'project',
-            linked: report.linked,
-            noop: report.noop,
-            conflicts: report.conflicts,
-            skipped: report.skipped,
-            actions: report.actions,
-            errors: report.conflicts.map(c => ({
-              code: 'TARGET_CONFLICT',
-              message: c.error,
-              path: c.targetPath,
-              entry: c.alias,
-            })),
-          });
-        }
-
-        if (exitCode !== ExitCode.SUCCESS) {
-          exitWithCode(exitCode);
-        }
+        finalizeInstallReport({
+          command: `${cliName}.install`,
+          report,
+          dryRun: cmdOptions.dryRun,
+          scope: isGlobal ? 'user' : 'project',
+          useJson,
+          extra: { tool: cliName },
+        });
       } catch (error: any) {
         const code = emitCommandError(`${cliName}.install`, error, { json: useJson });
         exitWithCode(code);
@@ -234,17 +216,11 @@ export function registerToolGroup(program: Command, tool: string): void {
     });
 
   // ---- ais <tool> add-all [...] ----
-  group
-    .command('add-all')
-    .description(`Add all ${label} entries from repository`)
-    .option('--dry-run', 'Preview without making changes')
-    .option('-f, --force', 'Overwrite existing entries')
-    .option('-i, --interactive', 'Prompt for each entry (requires TTY)')
-    .option('-l, --local', 'Add to ai-rules-sync.local.json')
-    .option('--skip-existing', 'Skip entries already in config')
-    .option('--quiet', 'Minimal output')
-    .option('--json', 'Output result as JSON')
-    .option('-s, --source-dir <path>', 'Custom source directory (can be repeated)', collect)
+  addAddAllOptions(
+    group
+      .command('add-all')
+      .description(`Add all ${label} entries from repository`)
+  )
     .action(async (options: {
       dryRun?: boolean;
       force?: boolean;
@@ -261,17 +237,7 @@ export function registerToolGroup(program: Command, tool: string): void {
         const opts = program.opts();
         const currentRepo = await getTargetRepo(opts);
 
-        let sourceDirOverrides: ReturnType<typeof parseSourceDirParams> | undefined;
-        if (options.sourceDir && options.sourceDir.length > 0) {
-          try {
-            sourceDirOverrides = parseSourceDirParams(options.sourceDir, tool);
-          } catch (error: any) {
-            throw new CliError(`Error parsing --source-dir: ${error.message}`, {
-              code: 'INVALID_USAGE',
-              exitCode: ExitCode.INVALID_USAGE,
-            });
-          }
-        }
+        const sourceDirOverrides = parseSourceDirOption(options.sourceDir, tool);
 
         const run = () => handleAddAll(
           projectPath,
@@ -290,37 +256,15 @@ export function registerToolGroup(program: Command, tool: string): void {
           }
         );
 
-        const result = useJson ? await runWithStderrLogs(run) : await run();
-        const exitCode = result.errors.length > 0
-          ? ExitCode.GENERAL_ERROR
-          : result.conflicts.length > 0
-            ? ExitCode.CONFLICT
-            : ExitCode.SUCCESS;
-
-        if (useJson) {
-          emitJson({
-            ok: exitCode === ExitCode.SUCCESS,
-            command: `${cliName}.add-all`,
-            dryRun: Boolean(options.dryRun),
-            changed: result.installed > 0,
-            exitCode,
-            tool: cliName,
-            installed: result.installed,
-            skipped: result.skipped,
-            conflicts: result.conflicts,
-            actions: result.actions,
-            errors: [
-              ...result.conflicts.map(c => ({ code: 'TARGET_CONFLICT', message: c.error, path: c.targetPath, entry: c.entry })),
-              ...result.errors.map(e => ({ code: 'RUNTIME_ERROR', message: e.error, entry: e.entry })),
-            ],
-          });
-        } else {
-          printAddAllSummary(result, options.quiet);
-        }
-
-        if (exitCode !== ExitCode.SUCCESS) {
-          exitWithCode(exitCode);
-        }
+        const result = await runRespectingJson(useJson, run);
+        finalizeAddAllResult({
+          command: `${cliName}.add-all`,
+          result,
+          dryRun: options.dryRun,
+          quiet: options.quiet,
+          useJson,
+          extra: { tool: cliName },
+        });
       } catch (error: any) {
         const code = emitCommandError(`${cliName}.add-all`, error, { json: useJson });
         exitWithCode(code);
