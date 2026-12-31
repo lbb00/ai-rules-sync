@@ -1,0 +1,26 @@
+# Architecture Review & Refactor Progress Checkpoint
+
+- **Branch**: `feat/cli-1.0-redesign`
+- **Baseline HEAD**: `1717781`
+- **Last updated**: 2026-12-31 (UTC+8)
+
+## Baseline Metrics (at `1717781`)
+- Largest files: `src/index.ts` (1,800), `src/cli/broadcast.ts` (1,023), `src/dotany/manager.ts` (1,002), `src/project-config.ts` (797), `src/commands/lifecycle.ts` (681), `src/commands/handlers.ts` (575)
+- Circular dependencies (SCC): 1 (`src/verification-contract.ts ↔ src/dotany/manager.ts`)
+- Wrong-direction dependencies: 11
+- `process.exit` call sites: 71 (across 4 files)
+- `jscpd` duplication (non-test, non-individual-adapter): 45 clones, 521 lines (3.92%)
+- Dead exports (unused anywhere in `src/`, excluding `verification-contract.ts` & `LINK_MODE_VALUES`): 50
+- Verification: Vitest 63 files / 515 tests; TLC SyncEngine 166,718 states / 6 invariants; DotfileAnySync 1,641,081 states / 10 invariants; Lean 39 theorems / 0 sorry.
+
+## Checklist
+- [x] Step 1: Architecture review (`docs/architecture/review-1.0.md`) + checkpoint file
+- [ ] Step 2: Golden contract tests (`src/__tests__/golden-contract.test.ts`)
+- [ ] Step 3: Break cycle, fix 11 layering violations, centralize error hierarchy & eliminate ad-hoc `process.exit`
+- [ ] Step 4: Split `src/index.ts` into `src/cli/commands/*` + deduplicate `broadcast.ts` / `register.ts` / `tool-group.ts`
+- [ ] Step 5: Split `src/commands/handlers.ts` by use case + clean up dead exports
+- [ ] Step 6: Add `scripts/check-architecture.mjs`, ESLint (0 errors / 0 warnings), CI wiring, edge-case tests
+- [ ] Step 7: Traceability check/update, full verification (`verify:all`, `verify:tla`, `verify:lean`, `verify:diff-lean`, `check:drift`, `docs:check`, `docs:build`, `npm pack --dry-run`, coverage)
+
+## Next Step
+Implement Step 2: `src/__tests__/golden-contract.test.ts` and verify all golden contract assertions pass on baseline.
