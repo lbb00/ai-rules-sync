@@ -69,4 +69,10 @@ export const LEAN_HARDLINK_CLASSES = ['liveHardlink', 'unmanaged'] as const;
 /** Canonical CLI semantic exit codes (re-exported from src/cli/errors.ts). */
 export const VERIFICATION_EXIT_CODES: Readonly<Record<keyof typeof ExitCode, ExitCodeValue>> = ExitCode;
 
+import { SPEC_CLI_LINK_MODES, SPEC_EXIT_CODES } from './generated/cli-protocol.generated.js';
+
+/** Compile-time & runtime protocol parity with spec/cli.json */
+export const PROTOCOL_LINK_MODES: readonly LinkMode[] = SPEC_CLI_LINK_MODES;
+export const PROTOCOL_EXIT_CODES = SPEC_EXIT_CODES;
+
 export { assertInvariant } from './invariants.js';

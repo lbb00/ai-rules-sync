@@ -35,7 +35,7 @@ const INFRA_FILES = new Set([
   'src/logger.ts',
 ]);
 
-const NO_CONSOLE_LAYERS = new Set(['infra', 'adapters', 'dotany', 'plugin', 'plugins', 'core']);
+const NO_CONSOLE_LAYERS = new Set(['generated', 'infra', 'adapters', 'dotany', 'plugin', 'plugins', 'core']);
 
 function walkTs(dir) {
   const out = [];
@@ -66,6 +66,7 @@ function resolveRelative(fromFile, spec) {
 
 function layerOf(relPath) {
   if (relPath === 'src/index.ts') return 'entry';
+  if (relPath.startsWith('src/generated/')) return 'generated';
   if (relPath.startsWith('src/cli/')) return 'cli';
   if (relPath.startsWith('src/commands/')) return 'commands';
   if (relPath.startsWith('src/adapters/')) return 'adapters';
@@ -158,6 +159,9 @@ for (const [from, targets] of graph.entries()) {
     } else if ((lf === 'core' || lf === 'completion' || lf === 'plugin' || lf === 'plugins') && lt === 'commands') {
       forbidden = true;
       reason = `${lf} layer must not import commands layer`;
+    } else if (lf === 'generated' && lt !== 'generated') {
+      forbidden = true;
+      reason = 'generated protocol layer must remain pure data/validators with zero cross-layer imports';
     } else if (lf === 'infra' && (lt === 'adapters' || lt === 'commands' || lt === 'completion' || lt === 'plugin' || lt === 'plugins')) {
       forbidden = true;
       reason = 'infra layer must not import higher layers';

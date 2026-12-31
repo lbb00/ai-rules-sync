@@ -1,5 +1,6 @@
 import { isValidLinkMode } from './dotany/link-strategy.js';
 import type { LinkMode } from './dotany/types.js';
+import { SPEC_EXIT_CODES } from './generated/cli-protocol.generated.js';
 /**
  * Semantic exit codes and structured CLI error classification.
  *
@@ -25,33 +26,7 @@ export const EXIT_CODES_SPEC: ReadonlyArray<{
   code: ExitCodeValue;
   name: string;
   description: string;
-}> = [
-  {
-    code: ExitCode.SUCCESS,
-    name: 'SUCCESS',
-    description: 'Command succeeded (including idempotent no-op and successful --dry-run).',
-  },
-  {
-    code: ExitCode.GENERAL_ERROR,
-    name: 'GENERAL_ERROR',
-    description: 'General runtime error or non-conflict doctor issue (missing/stale).',
-  },
-  {
-    code: ExitCode.INVALID_USAGE,
-    name: 'INVALID_USAGE',
-    description: 'Invalid CLI arguments/options, unknown tool/profile, malformed/unsupported config, or interactive prompt required in non-interactive mode.',
-  },
-  {
-    code: ExitCode.CONFLICT,
-    name: 'CONFLICT',
-    description: 'Target conflict (real file/directory at symlink path, existing file without --force, or doctor conflict).',
-  },
-  {
-    code: ExitCode.GIT_ERROR,
-    name: 'GIT_ERROR',
-    description: 'Git operation, authentication, or remote network failure.',
-  },
-];
+}> = SPEC_EXIT_CODES;
 
 export type ErrorCode =
   | 'INVALID_USAGE'

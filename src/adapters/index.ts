@@ -559,3 +559,14 @@ export function getAdapter(tool: string, subtype: string): SyncAdapter {
     }
     return adapter;
 }
+
+export {
+  SPEC_TOOLS,
+  SPEC_ADAPTERS,
+  SPEC_ADAPTER_BY_NAME,
+  SPEC_TOOL_COUNT,
+  SPEC_ADAPTER_COUNT,
+  type SpecToolDescriptor,
+  type SpecAdapterDescriptor,
+  type SpecAdapterMode,
+} from '../generated/tools-protocol.generated.js';

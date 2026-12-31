@@ -1,4 +1,6 @@
 import { adapterRegistry } from './index.js';
+import { SPEC_CLI_GROUP_TOOL_MAP } from '../generated/tools-protocol.generated.js';
+import { SPEC_BROADCAST_GROUPS } from '../generated/cli-protocol.generated.js';
 
 /**
  * CLI command group name -> adapter.tool, for the cases where they diverge.
@@ -9,11 +11,7 @@ import { adapterRegistry } from './index.js';
  * it replaces the two previously-duplicated tables (TOOL_CLI_ALIASES in
  * commands/add-all.ts, TOOL_CLI_GROUPS in completion/scripts.ts).
  */
-export const CLI_GROUP_TOOL_MAP: Record<string, string> = {
-  agy: 'antigravity-cli',
-  droid: 'factorydroid',
-  dsh: 'deepseek'
-};
+export const CLI_GROUP_TOOL_MAP: Record<string, string> = { ...SPEC_CLI_GROUP_TOOL_MAP };
 
 /** Reverse of CLI_GROUP_TOOL_MAP, built once: adapter.tool -> CLI group name. */
 const TOOL_TO_CLI_GROUP: Record<string, string> = Object.fromEntries(
@@ -50,14 +48,7 @@ export function cliNameForTool(tool: string): string {
  * subtypes shared by >=2 tools are worth a group; single-tool subtypes
  * (antigravity's "workflows", opencode's "tools") stay tool-scoped.
  */
-export const BROADCAST_GROUPS: Record<string, readonly string[]> = {
-  agents: ['agents'],
-  commands: ['commands'],
-  md: ['md', 'file'], // 'file' = agents-md's subtype; AGENTS.md is "the md file" to users
-  prompts: ['prompts'],
-  rules: ['rules'],
-  skills: ['skills']
-};
+export const BROADCAST_GROUPS: Record<string, readonly string[]> = SPEC_BROADCAST_GROUPS;
 
 /** Reverse of BROADCAST_GROUPS, built once: subtype -> broadcast group name. */
 const SUBTYPE_TO_BROADCAST_GROUP: Record<string, string> = Object.fromEntries(

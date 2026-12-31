@@ -6,7 +6,7 @@
 import { Command } from 'commander';
 import { adapterRegistry } from '../adapters/index.js';
 import { BROADCAST_GROUPS, cliNameForTool } from '../adapters/cli-groups.js';
-import { CURRENT_CONFIG_VERSION } from '../config-schema.js';
+import { SPEC_CONFIG_SCHEMAS, type ConfigSchemaKind } from '../generated/config-protocol.generated.js';
 import { EXIT_CODES_SPEC } from './errors.js';
 
 export interface OptionSchema {
@@ -209,212 +209,21 @@ export function buildCliSchema(
   };
 }
 
-export type ConfigSchemaKind = 'project' | 'user' | 'global' | 'repo';
+export type { ConfigSchemaKind };
 
 export function buildConfigSchema(kind?: ConfigSchemaKind): Record<string, unknown> {
-  const entryValueSchema = {
-    oneOf: [
-      { type: 'string', description: 'Git repository URL or local path.' },
-      {
-        type: 'object',
-        required: ['url'],
-        properties: {
-          url: { type: 'string', description: 'Git repository URL or local path.' },
-          rule: { type: 'string', description: 'Source entry name in the repository when aliased.' },
-          targetDir: { type: 'string', description: 'Custom target directory override.' },
-          linkMode: {
-            type: 'string',
-            enum: ['auto', 'symlink', 'junction', 'hardlink', 'copy'],
-            description: 'Per-entry cross-platform link strategy override (default: auto).',
-          },
-        },
-        additionalProperties: false,
-      },
-    ],
-  };
-
-  const sourceDirValueSchema = {
-    oneOf: [
-      { type: 'string', description: 'Relative source directory path in the rules repository.' },
-      {
-        type: 'object',
-        required: ['dir'],
-        properties: {
-          mode: { type: 'string', enum: ['file', 'directory', 'hybrid'] },
-          dir: { type: 'string' },
-          sourceFile: { type: 'string' },
-          sourceDir: { type: 'string' },
-        },
-        additionalProperties: false,
-      },
-    ],
-  };
-
-  const pluginEntrySchema = {
-    oneOf: [
-      { type: 'string', description: 'Local ESM path, file:// URL, or npm package specifier.' },
-      {
-        type: 'object',
-        required: ['resolve'],
-        properties: {
-          resolve: { type: 'string', description: 'Local ESM path, file:// URL, or npm package specifier.' },
-          options: { type: 'object', description: 'Optional plugin configuration object passed to factory/setup().' },
-          enabled: { type: 'boolean', description: 'Set false to keep the plugin entry disabled.' },
-        },
-        additionalProperties: false,
-      },
-    ],
-  };
-
-  const projectSchema = {
-    $schema: 'https://json-schema.org/draft/2020-12/schema',
-    title: 'ai-rules-sync project configuration (ai-rules-sync.json / ai-rules-sync.local.json)',
-    type: 'object',
-    properties: {
-      version: {
-        type: 'integer',
-        const: CURRENT_CONFIG_VERSION,
-        description: `Configuration schema version (currently ${CURRENT_CONFIG_VERSION}).`,
-      },
-      minAisVersion: {
-        type: 'string',
-        description: 'Optional minimum ais version required to consume this config.',
-      },
-      sourceDir: {
-        type: 'object',
-        description: 'Repository-level source directory mapping per tool (or "*" wildcard) and subtype.',
-        additionalProperties: {
-          type: 'object',
-          additionalProperties: sourceDirValueSchema,
-        },
-      },
-      plugins: {
-        type: 'array',
-        description: 'Optional ESM plugins (project ai-rules-sync.json plugins require --allow-plugins, AIS_ALLOW_PLUGINS=1, or ais plugin trust).',
-        items: pluginEntrySchema,
-      },
-    },
-    additionalProperties: {
-      type: 'object',
-      description: 'Per-tool (or "*") subtype dependency map.',
-      additionalProperties: {
-        type: 'object',
-        additionalProperties: entryValueSchema,
-      },
-    },
-  };
-
-  const userSchema = {
-    $schema: 'https://json-schema.org/draft/2020-12/schema',
-    title: 'ai-rules-sync user configuration (~/.config/ai-rules-sync/user.json)',
-    type: 'object',
-    properties: {
-      version: {
-        type: 'integer',
-        const: CURRENT_CONFIG_VERSION,
-      },
-      minAisVersion: {
-        type: 'string',
-      },
-      plugins: {
-        type: 'array',
-        description: 'Optional ESM plugins (user-level plugins are trusted by default).',
-        items: pluginEntrySchema,
-      },
-    },
-    additionalProperties: {
-      type: 'object',
-      additionalProperties: {
-        type: 'object',
-        additionalProperties: entryValueSchema,
-      },
-    },
-  };
-
-  const globalSchema = {
-    $schema: 'https://json-schema.org/draft/2020-12/schema',
-    title: 'ai-rules-sync global CLI configuration (~/.config/ai-rules-sync/config.json)',
-    type: 'object',
-    properties: {
-      version: {
-        type: 'integer',
-        const: CURRENT_CONFIG_VERSION,
-      },
-      currentRepo: {
-        type: 'string',
-        description: 'Active default rules repository name.',
-      },
-      repos: {
-        type: 'object',
-        additionalProperties: {
-          type: 'object',
-          required: ['name', 'url', 'path'],
-          properties: {
-            name: { type: 'string' },
-            url: { type: 'string' },
-            path: { type: 'string' },
-            sourceDir: {
-              type: 'object',
-              additionalProperties: {
-                type: 'object',
-                additionalProperties: sourceDirValueSchema,
-              },
-            },
-          },
-          additionalProperties: false,
-        },
-      },
-      profiles: {
-        type: 'object',
-        additionalProperties: {
-          type: 'object',
-          required: ['tools'],
-          properties: {
-            tools: {
-              type: 'array',
-              items: { type: 'string' },
-              minItems: 1,
-            },
-          },
-          additionalProperties: false,
-        },
-      },
-      completionInstalled: { type: 'boolean' },
-      userConfigPath: { type: 'string' },
-    },
-    additionalProperties: false,
-  };
-
-  const repoSchema = {
-    $schema: 'https://json-schema.org/draft/2020-12/schema',
-    title: 'ai-rules-sync repository manifest (ai-rules-sync.json inside a rules repo)',
-    type: 'object',
-    properties: {
-      version: { type: 'integer', const: CURRENT_CONFIG_VERSION },
-      sourceDir: projectSchema.properties.sourceDir,
-    },
-    additionalProperties: true,
-  };
-
-  const map: Record<ConfigSchemaKind, Record<string, unknown>> = {
-    project: projectSchema,
-    user: userSchema,
-    global: globalSchema,
-    repo: repoSchema,
-  };
-
   if (kind) {
     return {
       ok: true,
       schemaVersion: 1,
       kind,
-      schema: map[kind],
+      schema: SPEC_CONFIG_SCHEMAS[kind],
     };
   }
 
   return {
     ok: true,
     schemaVersion: 1,
-    schemas: map,
+    schemas: SPEC_CONFIG_SCHEMAS,
   };
 }

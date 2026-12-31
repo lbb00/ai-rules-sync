@@ -1,0 +1,2675 @@
+{
+  "schemaVersion": 1,
+  "name": "ais",
+  "description": "AI Rules Sync - Sync agent rules from git repository",
+  "toolCommandPattern": "ais <tool> <subtype> <add|remove|install|add-all|import> [args] [options]",
+  "exitCodes": [
+    {
+      "code": 0,
+      "name": "SUCCESS",
+      "descriptionEn": "Command succeeded (including idempotent no-op and successful --dry-run).",
+      "descriptionZh": "命令成功（包含幂等 no-op 和成功的 `--dry-run`）。"
+    },
+    {
+      "code": 1,
+      "name": "GENERAL_ERROR",
+      "descriptionEn": "General runtime error or non-conflict doctor issue (missing/stale).",
+      "descriptionZh": "一般运行时错误，或 `ais doctor` 发现 `missing`/`stale` 条目。"
+    },
+    {
+      "code": 2,
+      "name": "INVALID_USAGE",
+      "descriptionEn": "Invalid CLI arguments/options, unknown tool/profile, malformed/unsupported config, or interactive prompt required in non-interactive mode.",
+      "descriptionZh": "参数/选项非法、未知工具或 profile、配置格式/版本不支持，或非交互模式下需要交互输入（`NEEDS_INPUT`）。"
+    },
+    {
+      "code": 3,
+      "name": "CONFLICT",
+      "descriptionEn": "Target conflict (real file/directory at symlink path, existing file without --force, or doctor conflict).",
+      "descriptionZh": "目标冲突（目标路径存在真实文件/目录、`init` 冲突未加 `--force` 或 `doctor` 冲突）。绝不静默覆盖真实文件。"
+    },
+    {
+      "code": 4,
+      "name": "GIT_ERROR",
+      "descriptionEn": "Git operation, authentication, or remote network failure.",
+      "descriptionZh": "Git 操作、认证或远端网络失败（非交互模式下自动设置 `GIT_TERMINAL_PROMPT=0`）。"
+    }
+  ],
+  "linkModes": [
+    {
+      "mode": "auto",
+      "default": true,
+      "descriptionEn": "`symlink` → `junction` (Windows directories) → `copy` (files & directories)",
+      "descriptionZh": "`symlink` → `junction`（Windows 目录）→ `copy`（文件与目录）"
+    },
+    {
+      "mode": "symlink",
+      "default": false,
+      "descriptionEn": "Symbolic link only",
+      "descriptionZh": "仅使用符号链接"
+    },
+    {
+      "mode": "junction",
+      "default": false,
+      "descriptionEn": "Windows directory junction only (directories)",
+      "descriptionZh": "仅使用 Windows 目录联接（仅目录）"
+    },
+    {
+      "mode": "hardlink",
+      "default": false,
+      "descriptionEn": "Explicit opt-in hardlink (files only; tracked by inode `(dev, ino)`, never false-conflicted by upstream source edits)",
+      "descriptionZh": "显式启用硬链接（仅文件；按 inode `(dev, ino)` 追踪，上游更新源文件不会误报冲突）"
+    },
+    {
+      "mode": "copy",
+      "default": false,
+      "descriptionEn": "Independent copy with canonical SHA-256 fingerprint stored in `~/.ais/state/<project-hash>.json` (protects user-modified copies)",
+      "descriptionZh": "独立副本，规范化 SHA-256 指纹存储在项目外的 `~/.ais/state/<project-hash>.json`（保护用户本地修改）"
+    }
+  ],
+  "globalOptions": [
+    {
+      "flags": "-v, --version",
+      "short": "-v",
+      "long": "--version",
+      "required": false,
+      "descriptionEn": "Display version information",
+      "descriptionZh": "显示当前版本号"
+    },
+    {
+      "flags": "-t, --target <repoName>",
+      "short": "-t",
+      "long": "--target",
+      "required": true,
+      "descriptionEn": "Specify target rule repository (name or URL)",
+      "descriptionZh": "指定目标规则仓库（名称或 URL）"
+    },
+    {
+      "flags": "--no-input",
+      "long": "--no-input",
+      "required": false,
+      "descriptionEn": "Disable interactive prompts and fail fast if input is required",
+      "descriptionZh": "禁用交互式提示，需要输入时立即以退出码 2 失败"
+    },
+    {
+      "flags": "--non-interactive",
+      "long": "--non-interactive",
+      "required": false,
+      "descriptionEn": "Alias for --no-input",
+      "descriptionZh": "--no-input 的别名"
+    },
+    {
+      "flags": "-y, --yes",
+      "short": "-y",
+      "long": "--yes",
+      "required": false,
+      "descriptionEn": "Automatically answer yes to non-destructive prompts",
+      "descriptionZh": "对非破坏性确认提示自动回答 yes"
+    },
+    {
+      "flags": "--json",
+      "long": "--json",
+      "required": false,
+      "descriptionEn": "Output machine-readable JSON to stdout (implies --no-input)",
+      "descriptionZh": "向 stdout 输出机器可读的 JSON（隐含 --no-input）"
+    },
+    {
+      "flags": "--allow-plugins",
+      "long": "--allow-plugins",
+      "required": false,
+      "descriptionEn": "Allow loading plugins declared in project ai-rules-sync.json",
+      "descriptionZh": "允许加载项目 ai-rules-sync.json 中声明的插件"
+    },
+    {
+      "flags": "--no-plugins",
+      "long": "--no-plugins",
+      "required": false,
+      "descriptionEn": "Disable all plugin loading for this command",
+      "descriptionZh": "本次命令禁用所有插件加载"
+    }
+  ],
+  "broadcastGroups": {
+    "agents": [
+      "agents"
+    ],
+    "commands": [
+      "commands"
+    ],
+    "md": [
+      "md",
+      "file"
+    ],
+    "prompts": [
+      "prompts"
+    ],
+    "rules": [
+      "rules"
+    ],
+    "skills": [
+      "skills"
+    ]
+  },
+  "commands": [
+    {
+      "name": "add-all",
+      "aliases": [],
+      "descriptionEn": "Discover and install all configurations from rules repository",
+      "descriptionZh": "从规则仓库发现并批量安装所有配置条目",
+      "arguments": [],
+      "options": [
+        {
+          "flags": "--tools <tools>",
+          "long": "--tools",
+          "description": "Filter by tools (comma-separated): adal,agents-md,agy,aiassistant,aider,aider-desk,amp,android-studio,augment,autohand-code,bb,bob,claude,cline,codearts-agent,codebuddy,codebuff,codewhale,codex,command-code,continue,copilot,copilot-cli,cortex-code,crush,cursor,deepagents,devin,droid,dsh,firebender,forgecode,fx,gemini,gitlab-duo,goose,grok-build,hermes,jcode,junie,kilo,kimchi,kimi,kiro,kode,letta-code,lingma,mcpjam,mimocode,minimax-code,mistral-vibe,musecode,mux,neovate,ona,openbitfun,openclaw,opencode,openhands,pi,pochi,pool,qoder,qoder-cn,qwen,reasonix,replit,roo,rovodev,tabnine,takt,theia,trae,trae-cn,warp,windsurf,workbuddy,xum,zcode,zed,zencoder,zenflow,zero,zoocode"
+        },
+        {
+          "flags": "--adapters <adapters>",
+          "long": "--adapters",
+          "description": "Filter by adapter names (comma-separated)"
+        },
+        {
+          "flags": "--dry-run",
+          "long": "--dry-run",
+          "description": "Preview without making changes"
+        },
+        {
+          "flags": "-f, --force",
+          "short": "-f",
+          "long": "--force",
+          "description": "Overwrite existing entries"
+        },
+        {
+          "flags": "-i, --interactive",
+          "short": "-i",
+          "long": "--interactive",
+          "description": "Prompt for each entry (requires TTY)"
+        },
+        {
+          "flags": "-l, --local",
+          "short": "-l",
+          "long": "--local",
+          "description": "Add to ai-rules-sync.local.json"
+        },
+        {
+          "flags": "--skip-existing",
+          "long": "--skip-existing",
+          "description": "Skip entries already in config"
+        },
+        {
+          "flags": "--quiet",
+          "long": "--quiet",
+          "description": "Minimal output"
+        },
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Output results as JSON"
+        },
+        {
+          "flags": "-s, --source-dir <path>",
+          "short": "-s",
+          "long": "--source-dir",
+          "description": "Custom source directory in format tool.subtype=path (can be repeated)"
+        }
+      ],
+      "supportsJson": true,
+      "supportsDryRun": true,
+      "mutates": true
+    },
+    {
+      "name": "agents",
+      "aliases": [],
+      "descriptionEn": "Broadcast agents across tools (agy, aider-desk, augment, claude, cline, codebuddy, codewhale, codex, command-code, continue, copilot, copilot-cli, cortex-code, cursor, deepagents, devin, droid, fx, gemini, gitlab-duo, goose, grok-build, junie, kilo, kimi, kiro, letta-code, mimocode, mistral-vibe, musecode, openbitfun, opencode, openhands, qoder, qoder-cn, qwen, rovodev, tabnine, takt, theia, trae, xum, zcode, zero)",
+      "descriptionZh": "跨工具广播操作 agents 资产",
+      "arguments": [],
+      "options": [],
+      "supportsJson": false,
+      "supportsDryRun": false,
+      "mutates": true,
+      "subcommands": [
+        {
+          "name": "add",
+          "aliases": [],
+          "description": "Add a agents entry to one or more tools (comma-separate <name> for several at once; alias only applies to a single name)",
+          "arguments": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false
+            },
+            {
+              "name": "alias",
+              "required": false,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a agents adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Write to user config (~/.config/ai-rules-sync/user.json)"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "-l, --local",
+              "short": "-l",
+              "long": "--local",
+              "description": "Add to ai-rules-sync.local.json (private)"
+            },
+            {
+              "flags": "--link-mode <mode>",
+              "long": "--link-mode",
+              "description": "Link strategy: auto, symlink, junction, hardlink, or copy"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "--strict",
+              "long": "--strict",
+              "description": "Fail instead of warning when a tool has no matching repo entry"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        },
+        {
+          "name": "add-all",
+          "aliases": [],
+          "description": "Discover and add every agents entry from the repo to one or more tools",
+          "arguments": [],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a agents adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Write to user config (~/.config/ai-rules-sync/user.json)"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "-l, --local",
+              "short": "-l",
+              "long": "--local",
+              "description": "Add to ai-rules-sync.local.json (private)"
+            },
+            {
+              "flags": "--link-mode <mode>",
+              "long": "--link-mode",
+              "description": "Link strategy: auto, symlink, junction, hardlink, or copy"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "-f, --force",
+              "short": "-f",
+              "long": "--force",
+              "description": "Re-add entries that are already configured"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        },
+        {
+          "name": "list",
+          "aliases": [
+            "ls"
+          ],
+          "description": "List configured agents entries per tool",
+          "arguments": [],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a agents adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Read from user config"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": false,
+          "mutates": false
+        },
+        {
+          "name": "remove",
+          "aliases": [
+            "rm"
+          ],
+          "description": "Remove a agents entry from one or more tools (comma-separate <alias> for several at once)",
+          "arguments": [
+            {
+              "name": "alias",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a agents adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Remove from user config"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        }
+      ]
+    },
+    {
+      "name": "check",
+      "aliases": [],
+      "descriptionEn": "Check for repository updates used by current config",
+      "descriptionZh": "检查已同步条目的更新状态",
+      "arguments": [],
+      "options": [
+        {
+          "flags": "-g, --global",
+          "short": "-g",
+          "long": "--global",
+          "description": "Check repositories from user config"
+        },
+        {
+          "flags": "-u, --user",
+          "short": "-u",
+          "long": "--user",
+          "description": "Alias for --global"
+        },
+        {
+          "flags": "--no-fetch",
+          "long": "--no-fetch",
+          "description": "Skip git fetch before checking"
+        },
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Output results as JSON"
+        }
+      ],
+      "supportsJson": true,
+      "supportsDryRun": false,
+      "mutates": false
+    },
+    {
+      "name": "commands",
+      "aliases": [],
+      "descriptionEn": "Broadcast commands across tools (aider-desk, augment, bob, claude, cline, codebuddy, codewhale, command-code, crush, cursor, droid, gemini, gitlab-duo, goose, grok-build, junie, kilo, mimocode, opencode, qoder, qoder-cn, qwen, reasonix, roo, rovodev, tabnine, takt, theia, trae, windsurf, zcode, zoocode)",
+      "descriptionZh": "跨工具广播操作 commands 资产",
+      "arguments": [],
+      "options": [],
+      "supportsJson": false,
+      "supportsDryRun": false,
+      "mutates": true,
+      "subcommands": [
+        {
+          "name": "add",
+          "aliases": [],
+          "description": "Add a commands entry to one or more tools (comma-separate <name> for several at once; alias only applies to a single name)",
+          "arguments": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false
+            },
+            {
+              "name": "alias",
+              "required": false,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a commands adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Write to user config (~/.config/ai-rules-sync/user.json)"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "-l, --local",
+              "short": "-l",
+              "long": "--local",
+              "description": "Add to ai-rules-sync.local.json (private)"
+            },
+            {
+              "flags": "--link-mode <mode>",
+              "long": "--link-mode",
+              "description": "Link strategy: auto, symlink, junction, hardlink, or copy"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "--strict",
+              "long": "--strict",
+              "description": "Fail instead of warning when a tool has no matching repo entry"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        },
+        {
+          "name": "add-all",
+          "aliases": [],
+          "description": "Discover and add every commands entry from the repo to one or more tools",
+          "arguments": [],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a commands adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Write to user config (~/.config/ai-rules-sync/user.json)"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "-l, --local",
+              "short": "-l",
+              "long": "--local",
+              "description": "Add to ai-rules-sync.local.json (private)"
+            },
+            {
+              "flags": "--link-mode <mode>",
+              "long": "--link-mode",
+              "description": "Link strategy: auto, symlink, junction, hardlink, or copy"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "-f, --force",
+              "short": "-f",
+              "long": "--force",
+              "description": "Re-add entries that are already configured"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        },
+        {
+          "name": "list",
+          "aliases": [
+            "ls"
+          ],
+          "description": "List configured commands entries per tool",
+          "arguments": [],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a commands adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Read from user config"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": false,
+          "mutates": false
+        },
+        {
+          "name": "remove",
+          "aliases": [
+            "rm"
+          ],
+          "description": "Remove a commands entry from one or more tools (comma-separate <alias> for several at once)",
+          "arguments": [
+            {
+              "name": "alias",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a commands adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Remove from user config"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        }
+      ]
+    },
+    {
+      "name": "completion",
+      "aliases": [],
+      "descriptionEn": "Output shell completion script",
+      "descriptionZh": "生成或安装 Shell 自动补全脚本",
+      "arguments": [
+        {
+          "name": "shell",
+          "required": false,
+          "variadic": false
+        }
+      ],
+      "options": [],
+      "supportsJson": false,
+      "supportsDryRun": false,
+      "mutates": false,
+      "subcommands": [
+        {
+          "name": "install",
+          "aliases": [],
+          "description": "Install shell completion to your shell config file",
+          "arguments": [],
+          "options": [
+            {
+              "flags": "-f, --force",
+              "short": "-f",
+              "long": "--force",
+              "description": "Force reinstall even if already installed"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Output result as JSON"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": false,
+          "mutates": true
+        }
+      ]
+    },
+    {
+      "name": "config",
+      "aliases": [],
+      "descriptionEn": "Manage repository, profile, and user configuration",
+      "descriptionZh": "管理全局配置、规则仓库、源目录与命名工具 Profile",
+      "arguments": [],
+      "options": [],
+      "supportsJson": false,
+      "supportsDryRun": false,
+      "mutates": true,
+      "subcommands": [
+        {
+          "name": "profile",
+          "aliases": [],
+          "description": "Manage named tool profiles for broadcast commands",
+          "arguments": [],
+          "options": [],
+          "supportsJson": false,
+          "supportsDryRun": false,
+          "mutates": true,
+          "subcommands": [
+            {
+              "name": "list",
+              "aliases": [
+                "ls"
+              ],
+              "description": "List tool profiles",
+              "arguments": [],
+              "options": [
+                {
+                  "flags": "--json",
+                  "long": "--json",
+                  "description": "Output profiles as JSON"
+                }
+              ],
+              "supportsJson": true,
+              "supportsDryRun": false,
+              "mutates": false
+            },
+            {
+              "name": "remove",
+              "aliases": [
+                "rm"
+              ],
+              "description": "Remove a tool profile",
+              "arguments": [
+                {
+                  "name": "name",
+                  "required": true,
+                  "variadic": false
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--json",
+                  "long": "--json",
+                  "description": "Output result as JSON"
+                }
+              ],
+              "supportsJson": true,
+              "supportsDryRun": false,
+              "mutates": true
+            },
+            {
+              "name": "set",
+              "aliases": [],
+              "description": "Create or replace a tool profile",
+              "arguments": [
+                {
+                  "name": "name",
+                  "required": true,
+                  "variadic": false
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--tools <tools>",
+                  "long": "--tools",
+                  "description": "Comma-separated tool names"
+                },
+                {
+                  "flags": "--json",
+                  "long": "--json",
+                  "description": "Output result as JSON"
+                }
+              ],
+              "supportsJson": true,
+              "supportsDryRun": false,
+              "mutates": true
+            }
+          ]
+        },
+        {
+          "name": "repo",
+          "aliases": [],
+          "description": "Manage repository settings",
+          "arguments": [],
+          "options": [],
+          "supportsJson": false,
+          "supportsDryRun": false,
+          "mutates": true,
+          "subcommands": [
+            {
+              "name": "clear-source",
+              "aliases": [],
+              "description": "Clear source directory configuration (if toolSubtype omitted, clears all)",
+              "arguments": [
+                {
+                  "name": "repoName",
+                  "required": true,
+                  "variadic": false
+                },
+                {
+                  "name": "toolSubtype",
+                  "required": false,
+                  "variadic": false
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--json",
+                  "long": "--json",
+                  "description": "Output result as JSON"
+                }
+              ],
+              "supportsJson": true,
+              "supportsDryRun": false,
+              "mutates": true
+            },
+            {
+              "name": "list",
+              "aliases": [
+                "ls"
+              ],
+              "description": "List all repositories",
+              "arguments": [],
+              "options": [
+                {
+                  "flags": "--json",
+                  "long": "--json",
+                  "description": "Output repositories as JSON"
+                }
+              ],
+              "supportsJson": true,
+              "supportsDryRun": false,
+              "mutates": false
+            },
+            {
+              "name": "prune",
+              "aliases": [],
+              "description": "Remove missing, temporary, and duplicate repository entries from AIS config",
+              "arguments": [],
+              "options": [
+                {
+                  "flags": "--dry-run",
+                  "long": "--dry-run",
+                  "description": "Preview without changing config"
+                },
+                {
+                  "flags": "--json",
+                  "long": "--json",
+                  "description": "Output result as JSON"
+                }
+              ],
+              "supportsJson": true,
+              "supportsDryRun": true,
+              "mutates": true
+            },
+            {
+              "name": "remove",
+              "aliases": [
+                "rm"
+              ],
+              "description": "Remove a repository from AIS config without deleting local files",
+              "arguments": [
+                {
+                  "name": "repoName",
+                  "required": true,
+                  "variadic": false
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--dry-run",
+                  "long": "--dry-run",
+                  "description": "Preview without changing config"
+                },
+                {
+                  "flags": "--json",
+                  "long": "--json",
+                  "description": "Output result as JSON"
+                }
+              ],
+              "supportsJson": true,
+              "supportsDryRun": true,
+              "mutates": true
+            },
+            {
+              "name": "set-source",
+              "aliases": [],
+              "description": "Set custom source directory for a repository (format: tool.subtype, e.g., cursor.rules)",
+              "arguments": [
+                {
+                  "name": "repoName",
+                  "required": true,
+                  "variadic": false
+                },
+                {
+                  "name": "toolSubtype",
+                  "required": true,
+                  "variadic": false
+                },
+                {
+                  "name": "path",
+                  "required": true,
+                  "variadic": false
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--json",
+                  "long": "--json",
+                  "description": "Output result as JSON"
+                }
+              ],
+              "supportsJson": true,
+              "supportsDryRun": false,
+              "mutates": true
+            },
+            {
+              "name": "show",
+              "aliases": [],
+              "description": "Show repository configuration",
+              "arguments": [
+                {
+                  "name": "repoName",
+                  "required": true,
+                  "variadic": false
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--json",
+                  "long": "--json",
+                  "description": "Output configuration as JSON"
+                }
+              ],
+              "supportsJson": true,
+              "supportsDryRun": false,
+              "mutates": false
+            }
+          ]
+        },
+        {
+          "name": "user",
+          "aliases": [],
+          "description": "Manage user config path (~/.config/ai-rules-sync/user.json)",
+          "arguments": [],
+          "options": [],
+          "supportsJson": false,
+          "supportsDryRun": false,
+          "mutates": true,
+          "subcommands": [
+            {
+              "name": "reset",
+              "aliases": [],
+              "description": "Reset user config path to default",
+              "arguments": [],
+              "options": [
+                {
+                  "flags": "--json",
+                  "long": "--json",
+                  "description": "Output result as JSON"
+                }
+              ],
+              "supportsJson": true,
+              "supportsDryRun": false,
+              "mutates": true
+            },
+            {
+              "name": "set",
+              "aliases": [],
+              "description": "Set custom user config path (supports ~ for home dir)",
+              "arguments": [
+                {
+                  "name": "path",
+                  "required": true,
+                  "variadic": false
+                }
+              ],
+              "options": [
+                {
+                  "flags": "--json",
+                  "long": "--json",
+                  "description": "Output result as JSON"
+                }
+              ],
+              "supportsJson": true,
+              "supportsDryRun": false,
+              "mutates": true
+            },
+            {
+              "name": "show",
+              "aliases": [],
+              "description": "Show current user config path",
+              "arguments": [],
+              "options": [
+                {
+                  "flags": "--json",
+                  "long": "--json",
+                  "description": "Output result as JSON"
+                }
+              ],
+              "supportsJson": true,
+              "supportsDryRun": false,
+              "mutates": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "doctor",
+      "aliases": [],
+      "descriptionEn": "Verify configured entries have healthy symlinks (read-only)",
+      "descriptionZh": "诊断符号链接、硬链接、受控副本和配置健康状态",
+      "arguments": [],
+      "options": [
+        {
+          "flags": "-g, --global",
+          "short": "-g",
+          "long": "--global",
+          "description": "Also check user config entries"
+        },
+        {
+          "flags": "-u, --user",
+          "short": "-u",
+          "long": "--user",
+          "description": "Alias for --global"
+        },
+        {
+          "flags": "--remote",
+          "long": "--remote",
+          "description": "Also fetch and verify referenced repositories are recoverable"
+        },
+        {
+          "flags": "--no-fetch",
+          "long": "--no-fetch",
+          "description": "Do not fetch when using --remote"
+        },
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Output results as JSON"
+        }
+      ],
+      "supportsJson": true,
+      "supportsDryRun": false,
+      "mutates": false
+    },
+    {
+      "name": "env",
+      "aliases": [],
+      "descriptionEn": "Show AIS runtime, config, and repository diagnostics",
+      "descriptionZh": "显示运行环境、配置路径与调试信息",
+      "arguments": [],
+      "options": [
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Output diagnostics as JSON"
+        }
+      ],
+      "supportsJson": true,
+      "supportsDryRun": false,
+      "mutates": false
+    },
+    {
+      "name": "git",
+      "aliases": [],
+      "descriptionEn": "Run git commands in the rules repository",
+      "descriptionZh": "在当前激活的规则仓库中执行 Git 命令",
+      "arguments": [
+        {
+          "name": "args",
+          "required": true,
+          "variadic": true
+        }
+      ],
+      "options": [],
+      "supportsJson": false,
+      "supportsDryRun": false,
+      "mutates": true
+    },
+    {
+      "name": "import",
+      "aliases": [],
+      "descriptionEn": "Import an existing file/directory to rules repository (auto-detects tool)",
+      "descriptionZh": "将项目中的本地资产导入规则仓库并转为受控链接",
+      "arguments": [
+        {
+          "name": "name",
+          "required": true,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-l, --local",
+          "short": "-l",
+          "long": "--local",
+          "description": "Add to ai-rules-sync.local.json (private)"
+        },
+        {
+          "flags": "-m, --message <message>",
+          "short": "-m",
+          "long": "--message",
+          "description": "Custom git commit message"
+        },
+        {
+          "flags": "-f, --force",
+          "short": "-f",
+          "long": "--force",
+          "description": "Overwrite if entry already exists in repository"
+        },
+        {
+          "flags": "-p, --push",
+          "short": "-p",
+          "long": "--push",
+          "description": "Push to remote repository after commit"
+        },
+        {
+          "flags": "--link-mode <mode>",
+          "long": "--link-mode",
+          "description": "Link strategy: auto, symlink, junction, hardlink, or copy"
+        },
+        {
+          "flags": "--dry-run",
+          "long": "--dry-run",
+          "description": "Preview changes without applying"
+        },
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Output result as JSON"
+        }
+      ],
+      "supportsJson": true,
+      "supportsDryRun": true,
+      "mutates": true
+    },
+    {
+      "name": "init",
+      "aliases": [],
+      "descriptionEn": "Initialize an ai-rules-sync repository template (idempotent)",
+      "descriptionZh": "初始化新的规则仓库或项目配置",
+      "arguments": [
+        {
+          "name": "name",
+          "required": false,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "-f, --force",
+          "short": "-f",
+          "long": "--force",
+          "description": "Overwrite existing ai-rules-sync.json"
+        },
+        {
+          "flags": "--no-dirs",
+          "long": "--no-dirs",
+          "description": "Do not create default source directories"
+        },
+        {
+          "flags": "--only <tools...>",
+          "long": "--only",
+          "description": "Only include specified tools (e.g. claude codex cursor)"
+        },
+        {
+          "flags": "--exclude <tools...>",
+          "long": "--exclude",
+          "description": "Exclude specified tools"
+        },
+        {
+          "flags": "--dry-run",
+          "long": "--dry-run",
+          "description": "Preview changes without creating files or directories"
+        },
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Output results as JSON"
+        }
+      ],
+      "supportsJson": true,
+      "supportsDryRun": true,
+      "mutates": true
+    },
+    {
+      "name": "install",
+      "aliases": [],
+      "descriptionEn": "Install all entries from config (project scope by default)",
+      "descriptionZh": "根据项目或用户配置安装全部受控条目",
+      "arguments": [],
+      "options": [
+        {
+          "flags": "-g, --global",
+          "short": "-g",
+          "long": "--global",
+          "description": "Install all user config entries (~/.config/ai-rules-sync/user.json)"
+        },
+        {
+          "flags": "-u, --user",
+          "short": "-u",
+          "long": "--user",
+          "description": "Alias for --global"
+        },
+        {
+          "flags": "--link-mode <mode>",
+          "long": "--link-mode",
+          "description": "Link strategy: auto, symlink, junction, hardlink, or copy"
+        },
+        {
+          "flags": "--dry-run",
+          "long": "--dry-run",
+          "description": "Preview changes without applying"
+        },
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Output results as JSON"
+        }
+      ],
+      "supportsJson": true,
+      "supportsDryRun": true,
+      "mutates": true
+    },
+    {
+      "name": "list",
+      "aliases": [
+        "ls"
+      ],
+      "descriptionEn": "List all configured rules git repositories",
+      "descriptionZh": "列出规则仓库中的可用条目或当前配置条目",
+      "arguments": [],
+      "options": [
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Output repositories as JSON"
+        }
+      ],
+      "supportsJson": true,
+      "supportsDryRun": false,
+      "mutates": false
+    },
+    {
+      "name": "md",
+      "aliases": [],
+      "descriptionEn": "Broadcast md across tools (agents-md, aider, amp, bb, claude, codebuddy, codebuff, codewhale, codex, command-code, cortex-code, crush, deepagents, devin, droid, dsh, forgecode, fx, gemini, grok-build, hermes, kilo, kimi, kode, mimocode, musecode, openclaw, opencode, pi, qoder, qoder-cn, qwen, reasonix, replit, roo, rovodev, tabnine, theia, trae, warp, xum, zcode, zed, zero, zoocode)",
+      "descriptionZh": "跨工具广播操作指令 Markdown（AGENTS.md / CLAUDE.md 等）资产",
+      "arguments": [],
+      "options": [],
+      "supportsJson": false,
+      "supportsDryRun": false,
+      "mutates": true,
+      "subcommands": [
+        {
+          "name": "add",
+          "aliases": [],
+          "description": "Add a md entry to one or more tools (comma-separate <name> for several at once; alias only applies to a single name)",
+          "arguments": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false
+            },
+            {
+              "name": "alias",
+              "required": false,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a md adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Write to user config (~/.config/ai-rules-sync/user.json)"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "-l, --local",
+              "short": "-l",
+              "long": "--local",
+              "description": "Add to ai-rules-sync.local.json (private)"
+            },
+            {
+              "flags": "--link-mode <mode>",
+              "long": "--link-mode",
+              "description": "Link strategy: auto, symlink, junction, hardlink, or copy"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "--strict",
+              "long": "--strict",
+              "description": "Fail instead of warning when a tool has no matching repo entry"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        },
+        {
+          "name": "add-all",
+          "aliases": [],
+          "description": "Discover and add every md entry from the repo to one or more tools",
+          "arguments": [],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a md adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Write to user config (~/.config/ai-rules-sync/user.json)"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "-l, --local",
+              "short": "-l",
+              "long": "--local",
+              "description": "Add to ai-rules-sync.local.json (private)"
+            },
+            {
+              "flags": "--link-mode <mode>",
+              "long": "--link-mode",
+              "description": "Link strategy: auto, symlink, junction, hardlink, or copy"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "-f, --force",
+              "short": "-f",
+              "long": "--force",
+              "description": "Re-add entries that are already configured"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        },
+        {
+          "name": "list",
+          "aliases": [
+            "ls"
+          ],
+          "description": "List configured md entries per tool",
+          "arguments": [],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a md adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Read from user config"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": false,
+          "mutates": false
+        },
+        {
+          "name": "remove",
+          "aliases": [
+            "rm"
+          ],
+          "description": "Remove a md entry from one or more tools (comma-separate <alias> for several at once)",
+          "arguments": [
+            {
+              "name": "alias",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a md adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Remove from user config"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        }
+      ]
+    },
+    {
+      "name": "plugin",
+      "aliases": [],
+      "descriptionEn": "Inspect and manage ESM plugins and trust permissions",
+      "descriptionZh": "查看、信任或取消信任 ESM 插件",
+      "arguments": [],
+      "options": [],
+      "supportsJson": false,
+      "supportsDryRun": false,
+      "mutates": true,
+      "subcommands": [
+        {
+          "name": "list",
+          "aliases": [],
+          "description": "List loaded, disabled, and skipped (untrusted) plugins",
+          "arguments": [],
+          "options": [
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Output results as JSON"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": false,
+          "mutates": false
+        },
+        {
+          "name": "trust",
+          "aliases": [],
+          "description": "Trust a project plugin specifier in ~/.ais/trusted-plugins.json",
+          "arguments": [
+            {
+              "name": "specifier",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Trust this specifier across all projects instead of only the current project"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Output results as JSON"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": false,
+          "mutates": true
+        },
+        {
+          "name": "untrust",
+          "aliases": [],
+          "description": "Revoke trust for a plugin specifier in ~/.ais/trusted-plugins.json",
+          "arguments": [
+            {
+              "name": "specifier",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Remove matching trust entries across all projects"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Output results as JSON"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": false,
+          "mutates": true
+        }
+      ]
+    },
+    {
+      "name": "prompts",
+      "aliases": [],
+      "descriptionEn": "Broadcast prompts across tools (codex, continue, copilot, kiro, mistral-vibe, pi)",
+      "descriptionZh": "跨工具广播操作 prompts 资产",
+      "arguments": [],
+      "options": [],
+      "supportsJson": false,
+      "supportsDryRun": false,
+      "mutates": true,
+      "subcommands": [
+        {
+          "name": "add",
+          "aliases": [],
+          "description": "Add a prompts entry to one or more tools (comma-separate <name> for several at once; alias only applies to a single name)",
+          "arguments": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false
+            },
+            {
+              "name": "alias",
+              "required": false,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a prompts adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Write to user config (~/.config/ai-rules-sync/user.json)"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "-l, --local",
+              "short": "-l",
+              "long": "--local",
+              "description": "Add to ai-rules-sync.local.json (private)"
+            },
+            {
+              "flags": "--link-mode <mode>",
+              "long": "--link-mode",
+              "description": "Link strategy: auto, symlink, junction, hardlink, or copy"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "--strict",
+              "long": "--strict",
+              "description": "Fail instead of warning when a tool has no matching repo entry"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        },
+        {
+          "name": "add-all",
+          "aliases": [],
+          "description": "Discover and add every prompts entry from the repo to one or more tools",
+          "arguments": [],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a prompts adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Write to user config (~/.config/ai-rules-sync/user.json)"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "-l, --local",
+              "short": "-l",
+              "long": "--local",
+              "description": "Add to ai-rules-sync.local.json (private)"
+            },
+            {
+              "flags": "--link-mode <mode>",
+              "long": "--link-mode",
+              "description": "Link strategy: auto, symlink, junction, hardlink, or copy"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "-f, --force",
+              "short": "-f",
+              "long": "--force",
+              "description": "Re-add entries that are already configured"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        },
+        {
+          "name": "list",
+          "aliases": [
+            "ls"
+          ],
+          "description": "List configured prompts entries per tool",
+          "arguments": [],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a prompts adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Read from user config"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": false,
+          "mutates": false
+        },
+        {
+          "name": "remove",
+          "aliases": [
+            "rm"
+          ],
+          "description": "Remove a prompts entry from one or more tools (comma-separate <alias> for several at once)",
+          "arguments": [
+            {
+              "name": "alias",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a prompts adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Remove from user config"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        }
+      ]
+    },
+    {
+      "name": "rules",
+      "aliases": [],
+      "descriptionEn": "Broadcast rules across tools (agy, aiassistant, aider-desk, augment, bob, claude, cline, codebuddy, codex, continue, cursor, gitlab-duo, goose, grok-build, junie, kiro, opencode, openhands, qoder, qoder-cn, qwen, roo, trae, trae-cn, windsurf, zoocode)",
+      "descriptionZh": "跨工具广播操作 rules 资产",
+      "arguments": [],
+      "options": [],
+      "supportsJson": false,
+      "supportsDryRun": false,
+      "mutates": true,
+      "subcommands": [
+        {
+          "name": "add",
+          "aliases": [],
+          "description": "Add a rules entry to one or more tools (comma-separate <name> for several at once; alias only applies to a single name)",
+          "arguments": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false
+            },
+            {
+              "name": "alias",
+              "required": false,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a rules adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Write to user config (~/.config/ai-rules-sync/user.json)"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "-l, --local",
+              "short": "-l",
+              "long": "--local",
+              "description": "Add to ai-rules-sync.local.json (private)"
+            },
+            {
+              "flags": "--link-mode <mode>",
+              "long": "--link-mode",
+              "description": "Link strategy: auto, symlink, junction, hardlink, or copy"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "--strict",
+              "long": "--strict",
+              "description": "Fail instead of warning when a tool has no matching repo entry"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        },
+        {
+          "name": "add-all",
+          "aliases": [],
+          "description": "Discover and add every rules entry from the repo to one or more tools",
+          "arguments": [],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a rules adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Write to user config (~/.config/ai-rules-sync/user.json)"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "-l, --local",
+              "short": "-l",
+              "long": "--local",
+              "description": "Add to ai-rules-sync.local.json (private)"
+            },
+            {
+              "flags": "--link-mode <mode>",
+              "long": "--link-mode",
+              "description": "Link strategy: auto, symlink, junction, hardlink, or copy"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "-f, --force",
+              "short": "-f",
+              "long": "--force",
+              "description": "Re-add entries that are already configured"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        },
+        {
+          "name": "list",
+          "aliases": [
+            "ls"
+          ],
+          "description": "List configured rules entries per tool",
+          "arguments": [],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a rules adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Read from user config"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": false,
+          "mutates": false
+        },
+        {
+          "name": "remove",
+          "aliases": [
+            "rm"
+          ],
+          "description": "Remove a rules entry from one or more tools (comma-separate <alias> for several at once)",
+          "arguments": [
+            {
+              "name": "alias",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a rules adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Remove from user config"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        }
+      ]
+    },
+    {
+      "name": "schema",
+      "aliases": [],
+      "descriptionEn": "Output machine-readable JSON schema for CLI commands and options",
+      "descriptionZh": "输出机器可读的 CLI 命令树、退出码或配置 JSON Schema",
+      "arguments": [
+        {
+          "name": "command",
+          "required": false,
+          "variadic": true
+        }
+      ],
+      "options": [
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Output as JSON (default)"
+        }
+      ],
+      "supportsJson": true,
+      "supportsDryRun": false,
+      "mutates": false,
+      "subcommands": [
+        {
+          "name": "config",
+          "aliases": [],
+          "description": "Output JSON Schema (Draft 2020-12) for AIS config files: project, user, global, repo",
+          "arguments": [
+            {
+              "name": "kind",
+              "required": false,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Output as JSON (default)"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": false,
+          "mutates": true
+        }
+      ]
+    },
+    {
+      "name": "search",
+      "aliases": [],
+      "descriptionEn": "Search entries available in the rules repository",
+      "descriptionZh": "在规则仓库中按关键字搜索可用资产",
+      "arguments": [
+        {
+          "name": "query",
+          "required": false,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--tools <tools>",
+          "long": "--tools",
+          "description": "Filter by tools (comma-separated)"
+        },
+        {
+          "flags": "--adapters <adapters>",
+          "long": "--adapters",
+          "description": "Filter by adapter names (comma-separated)"
+        },
+        {
+          "flags": "--configured",
+          "long": "--configured",
+          "description": "Show only entries already in project config"
+        },
+        {
+          "flags": "--unconfigured",
+          "long": "--unconfigured",
+          "description": "Show only entries not in project config"
+        },
+        {
+          "flags": "--by-adapter",
+          "long": "--by-adapter",
+          "description": "Expand one row per compatible adapter"
+        },
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Output search results as JSON"
+        }
+      ],
+      "supportsJson": true,
+      "supportsDryRun": false,
+      "mutates": false
+    },
+    {
+      "name": "skill",
+      "aliases": [],
+      "descriptionEn": "Output or install the bundled SKILL.md for AI coding agents",
+      "descriptionZh": "输出或安装供 AI Agent 使用的内置 ais SKILL.md",
+      "arguments": [],
+      "options": [
+        {
+          "flags": "--install <dir>",
+          "long": "--install",
+          "description": "Install SKILL.md into the specified directory (idempotent)"
+        },
+        {
+          "flags": "--dry-run",
+          "long": "--dry-run",
+          "description": "Preview installation without writing files"
+        },
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Output result as JSON"
+        }
+      ],
+      "supportsJson": true,
+      "supportsDryRun": true,
+      "mutates": false
+    },
+    {
+      "name": "skills",
+      "aliases": [],
+      "descriptionEn": "Broadcast skills across tools (adal, agy, aiassistant, aider-desk, amp, android-studio, augment, autohand-code, bb, bob, claude, cline, codearts-agent, codebuddy, codewhale, codex, command-code, continue, copilot, copilot-cli, cortex-code, crush, cursor, deepagents, devin, droid, dsh, firebender, forgecode, fx, gemini, gitlab-duo, goose, grok-build, hermes, jcode, junie, kilo, kimchi, kimi, kiro, kode, letta-code, lingma, mcpjam, mimocode, minimax-code, mistral-vibe, musecode, mux, neovate, ona, openbitfun, openclaw, opencode, openhands, pi, pochi, pool, qoder, qoder-cn, qwen, reasonix, replit, roo, rovodev, tabnine, takt, theia, trae, trae-cn, warp, windsurf, workbuddy, xum, zcode, zed, zencoder, zenflow, zero, zoocode)",
+      "descriptionZh": "跨工具广播操作 skills 资产",
+      "arguments": [],
+      "options": [],
+      "supportsJson": false,
+      "supportsDryRun": false,
+      "mutates": true,
+      "subcommands": [
+        {
+          "name": "add",
+          "aliases": [],
+          "description": "Add a skills entry to one or more tools (comma-separate <name> for several at once; alias only applies to a single name)",
+          "arguments": [
+            {
+              "name": "name",
+              "required": true,
+              "variadic": false
+            },
+            {
+              "name": "alias",
+              "required": false,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a skills adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Write to user config (~/.config/ai-rules-sync/user.json)"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "-l, --local",
+              "short": "-l",
+              "long": "--local",
+              "description": "Add to ai-rules-sync.local.json (private)"
+            },
+            {
+              "flags": "--link-mode <mode>",
+              "long": "--link-mode",
+              "description": "Link strategy: auto, symlink, junction, hardlink, or copy"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "--strict",
+              "long": "--strict",
+              "description": "Fail instead of warning when a tool has no matching repo entry"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        },
+        {
+          "name": "add-all",
+          "aliases": [],
+          "description": "Discover and add every skills entry from the repo to one or more tools",
+          "arguments": [],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a skills adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Write to user config (~/.config/ai-rules-sync/user.json)"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "-l, --local",
+              "short": "-l",
+              "long": "--local",
+              "description": "Add to ai-rules-sync.local.json (private)"
+            },
+            {
+              "flags": "--link-mode <mode>",
+              "long": "--link-mode",
+              "description": "Link strategy: auto, symlink, junction, hardlink, or copy"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "-f, --force",
+              "short": "-f",
+              "long": "--force",
+              "description": "Re-add entries that are already configured"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        },
+        {
+          "name": "list",
+          "aliases": [
+            "ls"
+          ],
+          "description": "List configured skills entries per tool",
+          "arguments": [],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a skills adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Read from user config"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": false,
+          "mutates": false
+        },
+        {
+          "name": "remove",
+          "aliases": [
+            "rm"
+          ],
+          "description": "Remove a skills entry from one or more tools (comma-separate <alias> for several at once)",
+          "arguments": [
+            {
+              "name": "alias",
+              "required": true,
+              "variadic": false
+            }
+          ],
+          "options": [
+            {
+              "flags": "--tools <list>",
+              "long": "--tools",
+              "description": "Comma-separated CLI tool names, repeatable"
+            },
+            {
+              "flags": "--all",
+              "long": "--all",
+              "description": "Target every tool with a skills adapter"
+            },
+            {
+              "flags": "--profile <name>",
+              "long": "--profile",
+              "description": "Use a configured global tool profile"
+            },
+            {
+              "flags": "-g, --global",
+              "short": "-g",
+              "long": "--global",
+              "description": "Remove from user config"
+            },
+            {
+              "flags": "-u, --user",
+              "short": "-u",
+              "long": "--user",
+              "description": "Alias for --global"
+            },
+            {
+              "flags": "--dry-run",
+              "long": "--dry-run",
+              "description": "Preview without making changes"
+            },
+            {
+              "flags": "--json",
+              "long": "--json",
+              "description": "Structured JSON output instead of text"
+            }
+          ],
+          "supportsJson": true,
+          "supportsDryRun": true,
+          "mutates": true
+        }
+      ]
+    },
+    {
+      "name": "status",
+      "aliases": [],
+      "descriptionEn": "Show repository and configuration status",
+      "descriptionZh": "查看当前仓库、链接状态与配置摘要",
+      "arguments": [],
+      "options": [
+        {
+          "flags": "-g, --global",
+          "short": "-g",
+          "long": "--global",
+          "description": "Include user config status"
+        },
+        {
+          "flags": "-u, --user",
+          "short": "-u",
+          "long": "--user",
+          "description": "Alias for --global"
+        },
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Output status as JSON"
+        }
+      ],
+      "supportsJson": true,
+      "supportsDryRun": false,
+      "mutates": false
+    },
+    {
+      "name": "update",
+      "aliases": [],
+      "descriptionEn": "Update repositories used by current config and reinstall entries",
+      "descriptionZh": "拉取规则仓库更新并重新同步受控条目",
+      "arguments": [],
+      "options": [
+        {
+          "flags": "-g, --global",
+          "short": "-g",
+          "long": "--global",
+          "description": "Update repositories from user config"
+        },
+        {
+          "flags": "-u, --user",
+          "short": "-u",
+          "long": "--user",
+          "description": "Alias for --global"
+        },
+        {
+          "flags": "--dry-run",
+          "long": "--dry-run",
+          "description": "Preview updates without pulling repositories"
+        },
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Output results as JSON"
+        }
+      ],
+      "supportsJson": true,
+      "supportsDryRun": true,
+      "mutates": true
+    },
+    {
+      "name": "use",
+      "aliases": [],
+      "descriptionEn": "Configure rules repository (URL or local path)",
+      "descriptionZh": "设置或切换当前默认规则仓库（URL 或本地路径）",
+      "arguments": [
+        {
+          "name": "urlOrName",
+          "required": false,
+          "variadic": false
+        }
+      ],
+      "options": [
+        {
+          "flags": "--dry-run",
+          "long": "--dry-run",
+          "description": "Preview changes without modifying config or cloning"
+        },
+        {
+          "flags": "--json",
+          "long": "--json",
+          "description": "Output result as JSON"
+        }
+      ],
+      "supportsJson": true,
+      "supportsDryRun": true,
+      "mutates": true
+    }
+  ]
+}

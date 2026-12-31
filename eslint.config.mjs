@@ -25,6 +25,7 @@ export default tseslint.config(
   },
   {
     files: [
+      'src/generated/**/*.ts',
       'src/dotany/**/*.ts',
       'src/adapters/**/*.ts',
       'src/plugin/**/*.ts', 'src/plugins/**/*.ts',
