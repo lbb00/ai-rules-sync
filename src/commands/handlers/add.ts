@@ -4,6 +4,9 @@ import type { SyncAdapter } from '../../adapters/types.js';
 import { addUserDependency } from '../../project-config.js';
 import { formatGlobalInstallGuidance } from '../install-guidance.js';
 import { inspectSourceRecoverability } from '../recoverability.js';
+import { getLogger } from '../../logger.js';
+import { isJsonMode } from '../../runtime.js';
+import { pluginRegistry } from '../../plugins/index.js';
 import { manageEntryIgnore, manageLocalConfigIgnore, type CommandContext, type AddOptions, type AddResult } from './context.js';
 
 
@@ -17,6 +20,21 @@ export async function handleAdd(
   alias?: string,
   options?: AddOptions
 ): Promise<AddResult> {
+  const resolvedTargetDir = options?.targetDir || (ctx.user && adapter.userTargetDir ? adapter.userTargetDir : adapter.targetDir);
+  const hookBase = {
+    command: 'add' as const,
+    cwd: ctx.projectPath,
+    userMode: Boolean(ctx.user),
+    dryRun: false,
+    jsonMode: isJsonMode(),
+    tool: adapter.tool,
+    subtype: adapter.subtype,
+    targetDir: resolvedTargetDir,
+    args: { name, alias, isLocal: ctx.isLocal, linkMode: options?.linkMode },
+    logger: getLogger(),
+  };
+  await pluginRegistry.runBeforeHook('beforeAdd', { ...hookBase, phase: 'before' });
+
   console.log(chalk.gray(`Using repository: ${chalk.cyan(ctx.repo.name)} (${ctx.repo.url})`));
 
   // Pre-check for conflict if using targetDir without alias
@@ -72,11 +90,13 @@ export async function handleAdd(
     // doesn't actually reflect (a real, non-symlink file/dir sat at the target
     // and adapter.link() refused to touch it — see DotfileManager.add() in dotany/manager.ts).
     if (!result.linked) {
-      return {
+      const addResult: AddResult = {
         sourceName: result.sourceName,
         targetName: result.targetName,
         linked: false
       };
+      await pluginRegistry.runAfterHook('afterAdd', { ...hookBase, phase: 'after', results: addResult });
+      return addResult;
     }
     const depAlias = alias || (result.targetName === result.sourceName ? undefined : result.targetName);
     await addUserDependency(
@@ -94,11 +114,13 @@ export async function handleAdd(
       const recoverability = await inspectSourceRecoverability(ctx.repo);
       if (!recoverability.recoverable) console.log(chalk.yellow(`\nWarning: ${recoverability.message}`));
     }
-    return {
+    const addResult: AddResult = {
       sourceName: result.sourceName,
       targetName: result.targetName,
       linked: result.linked
     };
+    await pluginRegistry.runAfterHook('afterAdd', { ...hookBase, phase: 'after', results: addResult });
+    return addResult;
   }
 
   // Project mode: use forProject().add() to do symlink + manifest in one step
@@ -123,9 +145,11 @@ export async function handleAdd(
     await manageLocalConfigIgnore(ctx.projectPath);
   }
 
-  return {
+  const addResult: AddResult = {
     sourceName: result.sourceName,
     targetName: result.targetName,
     linked: result.linked
   };
+  await pluginRegistry.runAfterHook('afterAdd', { ...hookBase, phase: 'after', results: addResult });
+  return addResult;
 }

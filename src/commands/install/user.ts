@@ -1,3 +1,6 @@
+import { getLogger } from '../../logger.js';
+import { pluginRegistry } from '../../plugins/index.js';
+import { isJsonMode } from '../../runtime.js';
 import os from 'os';
 import path from 'path';
 import chalk from 'chalk';
@@ -157,6 +160,16 @@ export async function installAllUserEntries(
     adapters: SyncAdapter[],
     options: { dryRun?: boolean; linkMode?: LinkMode } = {}
 ): Promise<{ total: number; report: InstallReport }> {
+    const hookBase = {
+        command: 'install' as const,
+        cwd: os.homedir(),
+        userMode: true,
+        dryRun: Boolean(options.dryRun),
+        jsonMode: isJsonMode(),
+        args: { adapterCount: adapters.length, linkMode: options.linkMode },
+        logger: getLogger(),
+    };
+    await pluginRegistry.runBeforeHook('beforeInstall', { ...hookBase, phase: 'before' });
     const userConfigPath = await getUserConfigPath();
     const userConfig = await getUserProjectConfig();
     const report = createEmptyInstallReport(Boolean(options.dryRun));
@@ -180,6 +193,8 @@ export async function installAllUserEntries(
         console.log(chalk.green(options.dryRun ? `[DRY RUN] Checked ${total} entries.` : `Installed ${total} entries.`));
     }
 
-    return { total, report };
+    const out = { total, report };
+    await pluginRegistry.runAfterHook('afterInstall', { ...hookBase, phase: 'after', results: out });
+    return out;
 }
 

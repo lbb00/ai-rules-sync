@@ -250,6 +250,22 @@ export function buildConfigSchema(kind?: ConfigSchemaKind): Record<string, unkno
     ],
   };
 
+  const pluginEntrySchema = {
+    oneOf: [
+      { type: 'string', description: 'Local ESM path, file:// URL, or npm package specifier.' },
+      {
+        type: 'object',
+        required: ['resolve'],
+        properties: {
+          resolve: { type: 'string', description: 'Local ESM path, file:// URL, or npm package specifier.' },
+          options: { type: 'object', description: 'Optional plugin configuration object passed to factory/setup().' },
+          enabled: { type: 'boolean', description: 'Set false to keep the plugin entry disabled.' },
+        },
+        additionalProperties: false,
+      },
+    ],
+  };
+
   const projectSchema = {
     $schema: 'https://json-schema.org/draft/2020-12/schema',
     title: 'ai-rules-sync project configuration (ai-rules-sync.json / ai-rules-sync.local.json)',
@@ -271,6 +287,11 @@ export function buildConfigSchema(kind?: ConfigSchemaKind): Record<string, unkno
           type: 'object',
           additionalProperties: sourceDirValueSchema,
         },
+      },
+      plugins: {
+        type: 'array',
+        description: 'Optional ESM plugins (project ai-rules-sync.json plugins require --allow-plugins, AIS_ALLOW_PLUGINS=1, or ais plugin trust).',
+        items: pluginEntrySchema,
       },
     },
     additionalProperties: {
@@ -294,6 +315,11 @@ export function buildConfigSchema(kind?: ConfigSchemaKind): Record<string, unkno
       },
       minAisVersion: {
         type: 'string',
+      },
+      plugins: {
+        type: 'array',
+        description: 'Optional ESM plugins (user-level plugins are trusted by default).',
+        items: pluginEntrySchema,
       },
     },
     additionalProperties: {

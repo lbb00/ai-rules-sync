@@ -63,6 +63,7 @@ function collectOpts(cmdList) {
     collectOpts(c.subcommands);
   }
 }
+for (const o of schema.globalOptions || []) { if (o.short) validFlags.add(o.short); if (o.long) validFlags.add(o.long); }
 collectOpts(schema.commands);
 
 const VALID_LINK_MODES = new Set(['auto', 'symlink', 'junction', 'hardlink', 'copy']);

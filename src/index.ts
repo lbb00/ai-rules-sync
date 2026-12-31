@@ -7,6 +7,8 @@ import { registerToolGroup } from './cli/tool-group.js';
 import { registerBroadcastGroups } from './cli/broadcast.js';
 import { getFormattedVersion, getVersionInfo } from './commands/version.js';
 import { CliError, CliExitSignal, ExitCode } from './errors.js';
+import { getLogger } from './logger.js';
+import { loadPlugins } from './plugins/index.js';
 import { configureRuntime, initRuntimeFromArgv, isJsonMode } from './runtime.js';
 import { emitCommandError, emitJson } from './cli/output.js';
 import { buildCliSchema } from './cli/schema.js';
@@ -17,76 +19,82 @@ import { registerLifecycleCommands } from './cli/commands/lifecycle.js';
 import { registerIntrospectionCommands } from './cli/commands/introspection.js';
 import { registerUtilityCommands } from './cli/commands/utility.js';
 import { registerConfigCommands } from './cli/commands/config.js';
+import { registerPluginCommands } from './cli/commands/plugin.js';
 
 initRuntimeFromArgv(process.argv);
 
 const versionInfo = await getVersionInfo();
 
-const program = new Command();
+function createProgram(): Command {
+  const program = new Command();
 
-program
-  .enablePositionalOptions()
-  .name('ais')
-  .description('AI Rules Sync - Sync agent rules from git repository')
-  .version(versionInfo.projectVersion, '-v, --version', 'Display version information')
-  .option('-t, --target <repoName>', 'Specify target rule repository (name or URL)')
-  .option('--no-input', 'Disable interactive prompts and fail fast if input is required')
-  .option('--non-interactive', 'Alias for --no-input')
-  .option('-y, --yes', 'Automatically answer yes to non-destructive prompts')
-  .option('--json', 'Output machine-readable JSON to stdout (implies --no-input)')
-  .hook('preAction', (thisCommand, actionCommand) => {
-    const globalOpts = thisCommand.opts();
-    const localOpts = actionCommand.opts();
-    configureRuntime({
-      json: Boolean(globalOpts.json || localOpts.json || isJsonMode()),
-      noInput: Boolean(globalOpts.input === false || globalOpts.nonInteractive),
-      yes: Boolean(globalOpts.yes),
+  program
+    .enablePositionalOptions()
+    .name('ais')
+    .description('AI Rules Sync - Sync agent rules from git repository')
+    .version(versionInfo.projectVersion, '-v, --version', 'Display version information')
+    .option('-t, --target <repoName>', 'Specify target rule repository (name or URL)')
+    .option('--no-input', 'Disable interactive prompts and fail fast if input is required')
+    .option('--non-interactive', 'Alias for --no-input')
+    .option('-y, --yes', 'Automatically answer yes to non-destructive prompts')
+    .option('--json', 'Output machine-readable JSON to stdout (implies --no-input)')
+    .option('--allow-plugins', 'Allow loading plugins declared in project ai-rules-sync.json')
+    .option('--no-plugins', 'Disable all plugin loading for this command')
+    .hook('preAction', (thisCommand, actionCommand) => {
+      const globalOpts = thisCommand.opts();
+      const localOpts = actionCommand.opts();
+      configureRuntime({
+        json: Boolean(globalOpts.json || localOpts.json || isJsonMode()),
+        noInput: Boolean(globalOpts.input === false || globalOpts.nonInteractive),
+        yes: Boolean(globalOpts.yes),
+      });
     });
+
+  // ============ Core CLI commands ============
+  registerUseCommand(program);
+  registerQueryCommands(program, versionInfo);
+  registerHealthCommands(program);
+  registerLifecycleCommands(program);
+  registerIntrospectionCommands(program, versionInfo);
+  registerPluginCommands(program);
+
+  // ============ Tool command groups (registry-driven, sorted A-Z by CLI name) ============
+  const allTools = Array.from(new Set(adapterRegistry.all().map(a => a.tool)))
+    .sort((a, b) => cliNameForTool(a).localeCompare(cliNameForTool(b)));
+  for (const tool of allTools) {
+    registerToolGroup(program, tool);
+  }
+
+  // ============ Broadcast command groups (registry-driven, sorted A-Z) ============
+  registerBroadcastGroups(program);
+
+  // ============ Top-level --help: fold tool groups into one A-Z index line ============
+  const toolCliNames = new Set(allTools.map(cliNameForTool));
+  program.configureHelp({
+    visibleCommands: (cmd) =>
+      new Help()
+        .visibleCommands(cmd)
+        .filter(c => !toolCliNames.has(c.name()) && c.name() !== '_complete')
+        .sort((a, b) => a.name().localeCompare(b.name()))
   });
+  program.addHelpText('after', () =>
+    `\nTools (A-Z): ${[...toolCliNames].sort((a, b) => a.localeCompare(b)).join(', ')} (ais <tool> --help for details)\n` +
+    `Agent introspection: ais schema | ais --help --json | ais skill\n`
+  );
 
+  // ============ Utility & configuration commands ============
+  registerUtilityCommands(program);
+  registerConfigCommands(program);
 
-// ============ Core CLI commands ============
-registerUseCommand(program);
-registerQueryCommands(program, versionInfo);
-registerHealthCommands(program);
-registerLifecycleCommands(program);
-registerIntrospectionCommands(program, versionInfo);
+  // ============ Commander error handling for semantic exit code 2 & JSON errors ============
+  program.exitOverride();
+  if (isJsonMode()) {
+    program.configureOutput({
+      writeErr: () => {},
+    });
+  }
 
-// ============ Tool command groups (registry-driven, sorted A-Z by CLI name) ============
-const allTools = Array.from(new Set(adapterRegistry.all().map(a => a.tool)))
-  .sort((a, b) => cliNameForTool(a).localeCompare(cliNameForTool(b)));
-for (const tool of allTools) {
-  registerToolGroup(program, tool);
-}
-
-// ============ Broadcast command groups (registry-driven, sorted A-Z) ============
-registerBroadcastGroups(program);
-
-// ============ Top-level --help: fold tool groups into one A-Z index line ============
-const toolCliNames = new Set(allTools.map(cliNameForTool));
-program.configureHelp({
-  visibleCommands: (cmd) =>
-    new Help()
-      .visibleCommands(cmd)
-      .filter(c => !toolCliNames.has(c.name()) && c.name() !== '_complete')
-      .sort((a, b) => a.name().localeCompare(b.name()))
-});
-program.addHelpText('after', () =>
-  `\nTools (A-Z): ${[...toolCliNames].sort((a, b) => a.localeCompare(b)).join(', ')} (ais <tool> --help for details)\n` +
-  `Agent introspection: ais schema | ais --help --json | ais skill\n`
-);
-
-
-// ============ Utility & configuration commands ============
-registerUtilityCommands(program);
-registerConfigCommands(program);
-
-// ============ Commander error handling for semantic exit code 2 & JSON errors ============
-program.exitOverride();
-if (isJsonMode()) {
-  program.configureOutput({
-    writeErr: () => {},
-  });
+  return program;
 }
 
 // ============ Run CLI ============
@@ -111,6 +119,25 @@ async function main(): Promise<number> {
   }
 
   const rawArgs = process.argv.slice(2);
+  const allowPlugins = rawArgs.includes('--allow-plugins');
+  const noPlugins = rawArgs.includes('--no-plugins');
+  const isPluginManagementCmd = rawArgs[0] === 'plugin';
+
+  // Load ESM plugins before registering Commander tool groups so custom adapters
+  // are available across dynamic tool commands, install, add-all, list, status, and schema.
+  try {
+    await loadPlugins({
+      cwd: process.cwd(),
+      allowPlugins,
+      noPlugins,
+      quietUntrustedWarning: isPluginManagementCmd,
+      logger: getLogger(),
+    });
+  } catch (error: unknown) {
+    return emitCommandError('plugin', error, { json: isJsonMode() });
+  }
+
+  const program = createProgram();
 
   // Support `ais --help --json` (and `ais <subcommand> --help --json`) as schema alias
   if (rawArgs.includes('--json') && (rawArgs.includes('--help') || rawArgs.includes('-h'))) {
@@ -133,7 +160,8 @@ async function main(): Promise<number> {
     rawArgs[0] === 'schema' ||
     rawArgs[0] === 'skill' ||
     rawArgs[0] === '_complete' ||
-    rawArgs[0] === 'completion';
+    rawArgs[0] === 'completion' ||
+    rawArgs[0] === 'plugin';
 
   if (!skipCompletion) {
     await checkAndPromptCompletion();
@@ -157,4 +185,3 @@ const finalExitCode = await main();
 if (finalExitCode !== ExitCode.SUCCESS) {
   process.exit(finalExitCode);
 }
-

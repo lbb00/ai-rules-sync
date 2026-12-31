@@ -19,6 +19,8 @@ import { adapterRegistry } from '../adapters/index.js';
 import { buildAddPreviewRow } from './broadcast.js';
 import { CliError, ExitCode, parseLinkModeOption } from './errors.js';
 import { emitCommandError, emitJson, runWithStderrLogs, ActionPlanItem } from './output.js';
+import { getLogger } from '../logger.js';
+import { pluginRegistry } from '../plugins/index.js';
 import { isJsonMode } from './runtime.js';
 
 /**
@@ -66,6 +68,20 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
         const projectPath = isUser ? os.homedir() : process.cwd();
 
         if (cmdOptions.dryRun) {
+          const resolvedTargetDirPreview = cmdOptions.targetDir || (isUser ? (adapter.userTargetDir || adapter.targetDir) : adapter.targetDir);
+          const dryRunHookBase = {
+            command: 'add' as const,
+            cwd: projectPath,
+            userMode: isUser,
+            dryRun: true,
+            jsonMode: useJson,
+            tool: adapter.tool,
+            subtype: adapter.subtype,
+            targetDir: resolvedTargetDirPreview,
+            args: { name, alias, isLocal: Boolean(cmdOptions.local), linkMode },
+            logger: getLogger(),
+          };
+          await pluginRegistry.runBeforeHook('beforeAdd', { ...dryRunHookBase, phase: 'before' });
           const preview = await buildAddPreviewRow(adapter, repo, name, alias, isUser);
           const resolvedTargetDir = cmdOptions.targetDir || (isUser ? (adapter.userTargetDir || adapter.targetDir) : adapter.targetDir);
           const targetRel = path.join(resolvedTargetDir, alias || name);
@@ -121,6 +137,12 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
             : !preview.hit
               ? ExitCode.GENERAL_ERROR
               : ExitCode.SUCCESS;
+
+          await pluginRegistry.runAfterHook('afterAdd', {
+            ...dryRunHookBase,
+            phase: 'after',
+            results: { preview, action, exitCode },
+          });
 
           if (useJson) {
             emitJson({

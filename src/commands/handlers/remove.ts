@@ -5,6 +5,9 @@ import { getUserConfigPath, getUserProjectConfig } from '../../config.js';
 import type { SyncAdapter } from '../../adapters/types.js';
 import { dotfile } from '../../dotany/index.js';
 import { removeIgnoreEntry } from '../../utils.js';
+import { getLogger } from '../../logger.js';
+import { isJsonMode } from '../../runtime.js';
+import { pluginRegistry } from '../../plugins/index.js';
 import { removeUserDependency, getCombinedProjectConfig, getTargetDir, getEntryConfig, WILDCARD_TOOL, type ProjectConfig } from '../../project-config.js';
 
 
@@ -116,6 +119,20 @@ export async function handleRemove(
   isUser: boolean = false,
   options?: RemoveCommandOptions
 ): Promise<RemoveResult> {
+  const hookBase = {
+    command: 'remove' as const,
+    cwd: projectPath,
+    userMode: isUser,
+    dryRun: Boolean(options?.dryRun),
+    jsonMode: isJsonMode(),
+    tool: adapter.tool,
+    subtype: adapter.subtype,
+    targetDir: isUser && adapter.userTargetDir ? adapter.userTargetDir : adapter.targetDir,
+    args: { alias },
+    logger: getLogger(),
+  };
+  await pluginRegistry.runBeforeHook('beforeRemove', { ...hookBase, phase: 'before' });
+
   if (options?.dryRun) {
     const hits = await getConfigHitsForAlias(adapter, projectPath, alias, isUser);
     const target = await resolveRemoveTargetPath(adapter, projectPath, alias, isUser);
@@ -153,9 +170,9 @@ export async function handleRemove(
       console.log(chalk.gray(`  Filesystem: no matching path found (checked around ${target.targetPath})`));
     }
 
-    return {
-      removedFrom: hits
-    };
+    const dryResult: RemoveResult = { removedFrom: hits };
+    await pluginRegistry.runAfterHook('afterRemove', { ...hookBase, phase: 'after', results: dryResult });
+    return dryResult;
   }
 
   if (isUser) {
@@ -168,7 +185,9 @@ export async function handleRemove(
       console.log(chalk.yellow(`"${alias}" was not found in user config.`));
     }
 
-    return { removedFrom };
+    const userResult: RemoveResult = { removedFrom };
+    await pluginRegistry.runAfterHook('afterRemove', { ...hookBase, phase: 'after', results: userResult });
+    return userResult;
   }
 
   // Project mode: use forProject().remove() to do symlink deletion + manifest update in one step
@@ -214,5 +233,7 @@ export async function handleRemove(
     }
   }
 
-  return { removedFrom };
+  const projResult: RemoveResult = { removedFrom };
+  await pluginRegistry.runAfterHook('afterRemove', { ...hookBase, phase: 'after', results: projResult });
+  return projResult;
 }

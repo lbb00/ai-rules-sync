@@ -1,3 +1,6 @@
+import { getLogger } from '../../logger.js';
+import { pluginRegistry } from '../../plugins/index.js';
+import { isJsonMode } from '../../runtime.js';
 import chalk from 'chalk';
 import type { SyncAdapter } from '../../adapters/types.js';
 import { getConfig } from '../../config.js';
@@ -186,6 +189,16 @@ export async function installEntriesForTool(
     projectPath: string,
     options: { dryRun?: boolean; linkMode?: LinkMode } = {}
 ): Promise<InstallReport> {
+    const hookBase = {
+        command: 'install' as const,
+        cwd: projectPath,
+        userMode: false,
+        dryRun: Boolean(options.dryRun),
+        jsonMode: isJsonMode(),
+        args: { adapterCount: adapters.length, linkMode: options.linkMode },
+        logger: getLogger(),
+    };
+    await pluginRegistry.runBeforeHook('beforeInstall', { ...hookBase, phase: 'before' });
     const report = createEmptyInstallReport(Boolean(options.dryRun));
     let anyEntries = false;
     for (const adapter of adapters) {
@@ -200,6 +213,7 @@ export async function installEntriesForTool(
     if (!anyEntries) {
         console.log(chalk.yellow('No entries found in ai-rules-sync*.json.'));
     }
+    await pluginRegistry.runAfterHook('afterInstall', { ...hookBase, phase: 'after', results: report });
     return report;
 }
 

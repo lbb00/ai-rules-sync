@@ -1,3 +1,6 @@
+import { getLogger } from '../../logger.js';
+import { pluginRegistry } from '../../plugins/index.js';
+import { isJsonMode } from '../../runtime.js';
 import path from 'path';
 import { adapterRegistry } from '../../adapters/index.js';
 import { getConfig, getReposBaseDir } from '../../config.js';
@@ -41,6 +44,16 @@ function shouldConsiderUpdate(checkEntry?: RepoCheckEntry): boolean {
 
 export async function updateRepositories(options: CheckOptions & { dryRun?: boolean }): Promise<UpdateResult> {
   const dryRun = options.dryRun === true;
+  const hookBase = {
+    command: 'update' as const,
+    cwd: options.projectPath,
+    userMode: Boolean(options.user),
+    dryRun,
+    jsonMode: isJsonMode(),
+    args: { target: options.target },
+    logger: getLogger(),
+  };
+  await pluginRegistry.runBeforeHook('beforeUpdate', { ...hookBase, phase: 'before' });
   const checked = await checkRepositories({ ...options, fetch: true });
   const config = await getConfig();
   const repos = config.repos || {};
@@ -147,7 +160,7 @@ export async function updateRepositories(options: CheckOptions & { dryRun?: bool
     reinstalled = true;
   }
 
-  return {
+  const updateResult: UpdateResult = {
     scope: checked.scope,
     dryRun,
     total: checked.total,
@@ -157,5 +170,7 @@ export async function updateRepositories(options: CheckOptions & { dryRun?: bool
     reinstalled,
     entries
   };
+  await pluginRegistry.runAfterHook('afterUpdate', { ...hookBase, phase: 'after', results: updateResult });
+  return updateResult;
 }
 

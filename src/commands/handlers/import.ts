@@ -6,6 +6,9 @@ import type { LinkMode } from '../../dotany/types.js';
 import { addIgnoreEntry } from '../../utils.js';
 import { importEntry, type ImportOptions } from '../../sync-engine.js';
 import { getCombinedProjectConfig, getRepoSourceConfig, getSourceDir, getTargetDir } from '../../project-config.js';
+import { getLogger } from '../../logger.js';
+import { isJsonMode } from '../../runtime.js';
+import { pluginRegistry } from '../../plugins/index.js';
 import type { CommandContext } from './context.js';
 
 
@@ -83,6 +86,19 @@ export async function handleImport(
   name: string,
   options: ImportCommandOptions
 ): Promise<void> {
+  const hookBase = {
+    command: 'import' as const,
+    cwd: ctx.projectPath,
+    userMode: Boolean(ctx.user),
+    dryRun: Boolean(options.dryRun),
+    jsonMode: isJsonMode(),
+    tool: adapter.tool,
+    subtype: adapter.subtype,
+    targetDir: adapter.targetDir,
+    args: { name, isLocal: ctx.isLocal, force: options.force, push: options.push, linkMode: options.linkMode },
+    logger: getLogger(),
+  };
+  await pluginRegistry.runBeforeHook('beforeImport', { ...hookBase, phase: 'before' });
   console.log(chalk.gray(`Using repository: ${chalk.cyan(ctx.repo.name)} (${ctx.repo.url})`));
 
   if (options.dryRun) {
@@ -107,6 +123,7 @@ export async function handleImport(
       console.log(chalk.gray('  Git push: enabled'));
     }
     console.log(chalk.gray(`  Config update: ${preview.configFileName}`));
+    await pluginRegistry.runAfterHook('afterImport', { ...hookBase, phase: 'after', results: preview });
     return;
   }
 
@@ -154,5 +171,6 @@ export async function handleImport(
   }
 
   console.log(chalk.bold.green(`\n✓ Successfully imported "${name}"!`));
+  await pluginRegistry.runAfterHook('afterImport', { ...hookBase, phase: 'after', results: result });
 }
 
