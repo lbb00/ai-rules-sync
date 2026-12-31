@@ -1,0 +1,205 @@
+import chalk from 'chalk';
+import type { SyncAdapter } from '../../adapters/types.js';
+import { getConfig } from '../../config.js';
+import type { LinkMode, RepoResolverFn } from '../../dotany/types.js';
+import {
+  createEmptyInstallReport,
+  findOrCreateRepo,
+  mergeInstallReports,
+  readOnlyRepoResolver,
+  type InstallReport,
+} from './types.js';
+
+/**
+ * Preview installing entries for a single adapter without mutating filesystem or cloning repos.
+ */
+export async function previewInstallEntriesForAdapter(
+    adapter: SyncAdapter,
+    projectPath: string,
+    options: { quiet?: boolean } = {}
+): Promise<InstallReport> {
+    const report = createEmptyInstallReport(true);
+    const globalConfig = await getConfig();
+    const repos = globalConfig.repos || {};
+    const manager = adapter.forProject(projectPath, readOnlyRepoResolver(repos));
+    const status = await manager.status();
+
+    if (status.entries.length === 0) {
+        if (!options.quiet) {
+            console.log(chalk.yellow(`No ${adapter.tool} ${adapter.subtype} found in ai-rules-sync*.json.`));
+        }
+        return report;
+    }
+
+    for (const entry of status.entries) {
+        if (entry.status === 'conflict') {
+            const msg = `Real file/directory exists at ${entry.targetPath} — will not overwrite`;
+            report.conflicts.push({
+                tool: adapter.tool,
+                subtype: adapter.subtype,
+                alias: entry.alias,
+                targetPath: entry.targetPath,
+                error: msg,
+            });
+            report.actions.push({
+                op: 'conflict',
+                tool: adapter.tool,
+                subtype: adapter.subtype,
+                entry: entry.alias,
+                targetPath: entry.targetPath,
+                status: 'conflict',
+                reason: msg,
+            });
+            if (!options.quiet) {
+                console.log(chalk.red(`[DRY RUN] conflict  ${adapter.tool}/${adapter.subtype} ${entry.alias} -> ${entry.targetPath}`));
+            }
+        } else if (entry.status === 'linked') {
+            report.noop++;
+            report.actions.push({
+                op: 'link',
+                tool: adapter.tool,
+                subtype: adapter.subtype,
+                entry: entry.alias,
+                targetPath: entry.targetPath,
+                status: 'noop',
+                reason: 'already-linked',
+            });
+            if (!options.quiet) {
+                console.log(chalk.gray(`[DRY RUN] noop      ${adapter.tool}/${adapter.subtype} ${entry.alias} -> ${entry.targetPath}`));
+            }
+        } else {
+            report.linked++;
+            report.actions.push({
+                op: 'link',
+                tool: adapter.tool,
+                subtype: adapter.subtype,
+                entry: entry.alias,
+                targetPath: entry.targetPath,
+                status: 'will-do',
+            });
+            if (!options.quiet) {
+                console.log(chalk.green(`[DRY RUN] will-link ${adapter.tool}/${adapter.subtype} ${entry.alias} -> ${entry.targetPath}`));
+            }
+        }
+    }
+
+    return report;
+}
+
+/**
+ * Generic install function - works with any adapter.
+ * Uses manager.apply() from the dotfile API.
+ */
+export async function installEntriesForAdapter(
+    adapter: SyncAdapter,
+    projectPath: string,
+    options: { quiet?: boolean; dryRun?: boolean; report?: InstallReport; linkMode?: LinkMode } = {}
+): Promise<boolean> {
+    if (options.dryRun) {
+        const part = await previewInstallEntriesForAdapter(adapter, projectPath, { quiet: options.quiet });
+        if (options.report) mergeInstallReports(options.report, part);
+        return part.actions.length > 0;
+    }
+
+    const globalConfig = await getConfig();
+    const repos = globalConfig.repos || {};
+
+    const repoResolver: RepoResolverFn = (repoUrl: string, entryName: string) =>
+        findOrCreateRepo(repos, repoUrl, entryName);
+
+    const manager = adapter.forProject(projectPath, repoResolver, false, false, options.linkMode);
+    const result = await manager.apply();
+
+    if (result.linked.length === 0 && result.skipped.length === 0) {
+        if (!options.quiet) {
+            console.log(chalk.yellow(`No ${adapter.tool} ${adapter.subtype} found in ai-rules-sync*.json.`));
+        }
+        return false;
+    }
+
+    const part = createEmptyInstallReport(false);
+    for (const item of result.linked) {
+        if (!item.linked) {
+            const msg = `Real file/directory exists at ${item.targetPath} — not overwritten`;
+            part.conflicts.push({
+                tool: adapter.tool,
+                subtype: adapter.subtype,
+                alias: item.targetName,
+                targetPath: item.targetPath,
+                error: msg,
+            });
+            part.actions.push({
+                op: 'conflict',
+                tool: adapter.tool,
+                subtype: adapter.subtype,
+                entry: item.targetName,
+                targetPath: item.targetPath,
+                status: 'conflict',
+                reason: msg,
+            });
+        } else {
+            part.linked++;
+            part.actions.push({
+                op: 'link',
+                tool: adapter.tool,
+                subtype: adapter.subtype,
+                entry: item.targetName,
+                targetPath: item.targetPath,
+                status: 'done',
+            });
+        }
+    }
+    for (const alias of result.skipped) {
+        part.skipped.push({
+            tool: adapter.tool,
+            subtype: adapter.subtype,
+            alias,
+            reason: 'skipped during apply',
+        });
+        part.actions.push({
+            op: 'skip',
+            tool: adapter.tool,
+            subtype: adapter.subtype,
+            entry: alias,
+            status: 'skip',
+            reason: 'skipped during apply',
+        });
+    }
+
+    if (options.report) {
+        mergeInstallReports(options.report, part);
+    }
+
+    if (part.conflicts.length > 0) {
+        console.log(chalk.yellow(`${adapter.tool} ${adapter.subtype}: ${part.linked} linked, ${part.conflicts.length} conflict(s).`));
+    } else {
+        console.log(chalk.green(`All ${adapter.tool} ${adapter.subtype} installed successfully.`));
+    }
+    return true;
+}
+
+/**
+ * Install all entries for a tool (all subtypes).
+ */
+export async function installEntriesForTool(
+    adapters: SyncAdapter[],
+    projectPath: string,
+    options: { dryRun?: boolean; linkMode?: LinkMode } = {}
+): Promise<InstallReport> {
+    const report = createEmptyInstallReport(Boolean(options.dryRun));
+    let anyEntries = false;
+    for (const adapter of adapters) {
+        const hadEntries = await installEntriesForAdapter(adapter, projectPath, {
+            quiet: true,
+            dryRun: options.dryRun,
+            report,
+            linkMode: options.linkMode,
+        });
+        anyEntries = anyEntries || hadEntries;
+    }
+    if (!anyEntries) {
+        console.log(chalk.yellow('No entries found in ai-rules-sync*.json.'));
+    }
+    return report;
+}
+
