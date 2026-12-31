@@ -15,7 +15,17 @@ import { getRepoSourceConfig, getSourceDir, getSourceFileOverride, getSourceDirO
  * Link an entry using the specified adapter
  */
 
-function assertSafeTargetPath(absoluteRoot: string, targetPath: string): void {
+async function safeRealpath(p: string): Promise<string> {
+    try {
+        if (typeof fs.realpath !== 'function') return p;
+        const result = await fs.realpath(p);
+        return typeof result === 'string' && result.length > 0 ? result : p;
+    } catch {
+        return p;
+    }
+}
+
+async function assertSafeTargetPath(absoluteRoot: string, targetPath: string): Promise<void> {
     if (targetPath.includes('\0')) {
         throw new Error(`Invalid target path containing null byte: "${targetPath}"`);
     }
@@ -24,6 +34,19 @@ function assertSafeTargetPath(absoluteRoot: string, targetPath: string): void {
     const rel = path.relative(resolvedRoot, resolvedTarget);
     if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
         throw new Error(`Target path "${targetPath}" escapes project root "${resolvedRoot}"`);
+    }
+    // Also verify symlinked parent directories cannot escape project root
+    const realRoot = await safeRealpath(resolvedRoot);
+    let ancestor = path.dirname(resolvedTarget);
+    while (ancestor !== resolvedRoot && !(await fs.pathExists(ancestor))) {
+        const parent = path.dirname(ancestor);
+        if (parent === ancestor) break;
+        ancestor = parent;
+    }
+    const realAncestor = await safeRealpath(ancestor);
+    const realRel = path.relative(realRoot, realAncestor);
+    if (realRel === '..' || realRel.startsWith(`..${path.sep}`) || path.isAbsolute(realRel)) {
+        throw new Error(`Target path "${targetPath}" escapes project root via symlinked parent directory "${realAncestor}"`);
     }
 }
 
@@ -110,9 +133,9 @@ export async function linkEntry(
         targetDirPath = adapter.userTargetDir;
     }
 
-    const targetDir = path.join(absoluteProjectPath, targetDirPath);
-    const targetPath = path.join(targetDir, targetName);
-    assertSafeTargetPath(absoluteProjectPath, targetPath);
+    const targetDir = path.resolve(absoluteProjectPath, targetDirPath);
+    const targetPath = path.resolve(targetDir, targetName);
+    await assertSafeTargetPath(absoluteProjectPath, targetPath);
 
     // Ensure target directory exists
     await fs.ensureDir(targetDir);
@@ -170,12 +193,12 @@ export async function unlinkEntry(
         );
     }
 
-    const targetDir = path.join(absoluteProjectPath, targetDirPath);
+    const targetDir = path.resolve(absoluteProjectPath, targetDirPath);
 
     // Try to find the actual file - it may have a suffix added
     let actualFileName = alias;
-    let targetPath = path.join(targetDir, alias);
-    assertSafeTargetPath(absoluteProjectPath, targetPath);
+    let targetPath = path.resolve(targetDir, alias);
+    await assertSafeTargetPath(absoluteProjectPath, targetPath);
     let targetStats = await fs.lstat(targetPath).catch(() => null);
 
     if (!targetStats) {

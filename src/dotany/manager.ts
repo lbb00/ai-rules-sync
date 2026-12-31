@@ -12,7 +12,17 @@ import { DotfileCreateOptions, LinkResult, AddOptions, ApplyResult, ManifestEntr
  *   - Manifest mode: manifest tracks all linked entries
  */
 
-function assertSafeTargetPath(absoluteRoot: string, targetPath: string): void {
+async function safeRealpath(p: string): Promise<string> {
+    try {
+        if (typeof fs.realpath !== 'function') return p;
+        const result = await fs.realpath(p);
+        return typeof result === 'string' && result.length > 0 ? result : p;
+    } catch {
+        return p;
+    }
+}
+
+export async function assertSafeTargetPath(absoluteRoot: string, targetPath: string): Promise<void> {
     if (targetPath.includes('\0')) {
         throw new Error(`Invalid target path containing null byte: "${targetPath}"`);
     }
@@ -21,6 +31,20 @@ function assertSafeTargetPath(absoluteRoot: string, targetPath: string): void {
     const rel = path.relative(resolvedRoot, resolvedTarget);
     if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
         throw new Error(`Target path "${targetPath}" escapes target root "${resolvedRoot}"`);
+    }
+    // Resolve symlinks on the nearest existing ancestor directory to prevent
+    // escaping targetRoot through a symlinked parent directory.
+    const realRoot = await safeRealpath(resolvedRoot);
+    let ancestor = path.dirname(resolvedTarget);
+    while (ancestor !== resolvedRoot && !(await fs.pathExists(ancestor))) {
+        const parent = path.dirname(ancestor);
+        if (parent === ancestor) break;
+        ancestor = parent;
+    }
+    const realAncestor = await safeRealpath(ancestor);
+    const realRel = path.relative(realRoot, realAncestor);
+    if (realRel === '..' || realRel.startsWith(`..${path.sep}`) || path.isAbsolute(realRel)) {
+        throw new Error(`Target path "${targetPath}" escapes target root via symlinked parent directory "${realAncestor}"`);
     }
 }
 
@@ -55,9 +79,9 @@ export class DotfileManager {
         const targetDirPath = targetDir ? path.normalize(targetDir) : this.opts.targetDir;
 
         const absoluteRoot = path.resolve(this.targetRoot);
-        const targetDirAbsolute = path.join(absoluteRoot, targetDirPath);
-        const targetPath = path.join(targetDirAbsolute, targetName);
-        assertSafeTargetPath(absoluteRoot, targetPath);
+        const targetDirAbsolute = path.resolve(absoluteRoot, targetDirPath);
+        const targetPath = path.resolve(targetDirAbsolute, targetName);
+        await assertSafeTargetPath(absoluteRoot, targetPath);
 
         // Snapshot pre-existing symlink state for rollback if manifest.write fails
         const prevStats = await this.lstatIfExists(targetPath);
@@ -112,10 +136,10 @@ export class DotfileManager {
             }
         }
 
-        const targetDir = path.join(absoluteRoot, targetDirPath);
+        const targetDir = path.resolve(absoluteRoot, targetDirPath);
         let actualFileName = alias;
-        let targetPath = path.join(targetDir, alias);
-        assertSafeTargetPath(absoluteRoot, targetPath);
+        let targetPath = path.resolve(targetDir, alias);
+        await assertSafeTargetPath(absoluteRoot, targetPath);
 
         if (!await this.pathExistsNoFollow(targetPath)) {
             const found = await this.findWithCommonSuffix(targetDir, alias);
@@ -165,9 +189,9 @@ export class DotfileManager {
                         ? path.normalize(entry.meta.targetDir as string)
                         : this.opts.targetDir;
                     const absoluteRoot = path.resolve(this.targetRoot);
-                    const targetDirAbsolute = path.join(absoluteRoot, targetDirPath);
-                    const targetPath = path.join(targetDirAbsolute, targetName);
-                    assertSafeTargetPath(absoluteRoot, targetPath);
+                    const targetDirAbsolute = path.resolve(absoluteRoot, targetDirPath);
+                    const targetPath = path.resolve(targetDirAbsolute, targetName);
+                    await assertSafeTargetPath(absoluteRoot, targetPath);
 
                     await fs.ensureDir(targetDirAbsolute);
 
@@ -227,7 +251,9 @@ export class DotfileManager {
         } else if (this.opts.source.list) {
             const names = await this.opts.source.list({});
             for (const name of names) {
-                const targetPath = path.join(absoluteRoot, this.opts.targetDir, name);
+                const targetDirAbsolute = path.resolve(absoluteRoot, this.opts.targetDir);
+                const targetPath = path.resolve(targetDirAbsolute, name);
+                await assertSafeTargetPath(absoluteRoot, targetPath);
                 await this.doUnlink(targetPath);
             }
         } else {
@@ -391,11 +417,15 @@ export class DotfileManager {
         }
         const sourcePath = await this.opts.source.destinationPath(name);
 
-        // Handle existing destination
-        if (await fs.pathExists(sourcePath)) {
+        // Handle existing destination — back up before overwriting so rollback is exact
+        const hadExistingSource = await fs.pathExists(sourcePath);
+        let sourceBackupPath: string | null = null;
+        if (hadExistingSource) {
             if (!force) {
                 throw new Error(`"${name}" already exists at ${sourcePath}. Use force: true to overwrite.`);
             }
+            sourceBackupPath = `${sourcePath}.ais-backup-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+            await fs.copy(sourcePath, sourceBackupPath);
             await fs.remove(sourcePath);
         }
 
@@ -406,7 +436,7 @@ export class DotfileManager {
         await fs.copy(targetFilePath, sourcePath);
         console.log(chalk.green(`Copied "${name}" to source.`));
 
-        // Remove original and replace with symlink — roll back to original user file on failure
+        // Remove original and replace with symlink — roll back both targetFilePath and sourcePath on failure
         await fs.remove(targetFilePath);
         try {
             await this.doLink(sourcePath, targetFilePath);
@@ -423,6 +453,10 @@ export class DotfileManager {
                 await this.opts.manifest.write(targetName, manifestEntry);
             }
 
+            if (sourceBackupPath) {
+                await fs.remove(sourceBackupPath).catch(() => {});
+            }
+
             return { sourceName: name, targetName, linked: true, targetPath: targetFilePath };
         } catch (err) {
             // Roll back: remove partial symlink if created and restore user file from sourcePath
@@ -432,6 +466,13 @@ export class DotfileManager {
             }
             if (!await this.pathExistsNoFollow(targetFilePath) && await fs.pathExists(sourcePath)) {
                 await fs.copy(sourcePath, targetFilePath).catch(() => {});
+            }
+            // Restore sourcePath to its exact pre-import state
+            if (sourceBackupPath && await fs.pathExists(sourceBackupPath)) {
+                await fs.remove(sourcePath).catch(() => {});
+                await fs.move(sourceBackupPath, sourcePath, { overwrite: true }).catch(() => {});
+            } else if (!hadExistingSource) {
+                await fs.remove(sourcePath).catch(() => {});
             }
             throw err;
         }

@@ -17,7 +17,7 @@
     "release:version": "changeset version",
     "release:publish": "changeset publish",
     "test:fuzz": "vitest run src/__tests__/fuzz",
-    "verify:tla": "java -XX:+UseParallelGC -cp ${TLA2TOOLS_JAR:-/workspace/tools/tla2tools.jar} tlc2.TLC -workers auto -deadlock -cleanup -config verification/tla/SyncEngine.cfg verification/tla/SyncEngine.tla",
+    "verify:tla": "java -XX:+UseParallelGC -cp ${TLA2TOOLS_JAR:-/workspace/tools/tla2tools.jar} tlc2.TLC -workers auto -deadlock -cleanup -config verification/tla/SyncEngine.cfg verification/tla/SyncEngine.tla && java -XX:+UseParallelGC -cp ${TLA2TOOLS_JAR:-/workspace/tools/tla2tools.jar} tlc2.TLC -workers auto -deadlock -cleanup -config verification/tla/DotfileAnySync.cfg verification/tla/DotfileAnySync.tla",
     "verify:lean": "cd verification/lean && lake build",
     "verify:all": "pnpm test:fuzz && pnpm verify:tla && pnpm verify:lean"
   },
