@@ -109,6 +109,19 @@ The full unit, CLI contract, TLA+ trace conformance, Lean differential, and fuzz
 <!-- AUTO-GENERATED:VITEST_STATS_EN END -->
 
 ## Drift Guards (Model ↔ Code ↔ Docs)
+```text
+  ┌──────────────────────┐       shared contract + AST hashes        ┌────────────────────────────┐
+  │  TypeScript Source   │ ◄───────────────────────────────────────► │  TLA+ Specs & Lean 4 Proofs │
+  │  src/dotany, config  │   TLA+ trace replay + Lean oracle fuzz    │  (0 violations, 0 sorry)   │
+  └──────────┬───────────┘                                           └─────────────┬──────────────┘
+             │ ais schema --json                                                   │
+             │ & check-docs-examples                                               │ verify:all
+             ▼                                                                     ▼
+  ┌───────────────────────────────────────────────────────────────────────────────────────────────┐
+  │  verification/results.json (input-hashed) ──► scripts/docs-gen.mjs ──► README / Docs / SKILL  │
+  └───────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
 
 Formal specs and documentation only stay trustworthy if divergence from TypeScript code fails loudly. Every guard below runs in `pnpm run check:drift` and `.github/workflows/verify.yml`:
 

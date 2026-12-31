@@ -299,6 +299,8 @@ ais --no-plugins status --json
 
 ## AI Agent 与非交互使用
 
+完整实践指南见 [AI Agent 与自动化](/zh/guide/ai-agents)。
+
 `ais` 为 AI 编程 Agent 与 CI 流水线提供原生非交互支持：
 
 - **全局选项**：
@@ -345,6 +347,8 @@ ais skill --install .agents/skills/ais --dry-run --json
 
 ## 从 1.0 之前版本迁移
 
+完整破坏性变更与 JSON 契约变化见 [0.x → 1.0 迁移指南](/zh/guide/migration)。
+
 | 旧命令 | 新命令 |
 |-----|-----|
 | `ais add <name> [alias]`（顶层，自动猜测工具） | `ais <tool> <subtype> add <name> [alias]`，或 `ais <subtype> add <name> --tools <tool>` |
@@ -352,6 +356,8 @@ ais skill --install .agents/skills/ais --dry-run --json
 | `ais user install` | `ais install -g` |
 
 ## 跨平台链接模式（`--link-mode`）
+
+完整原理与降级说明见 [跨平台与链接模式](/zh/guide/link-modes)。
 
 适用于 `add`、`add-all`、`install` 与 `import`（工具级、子类型级、广播级与顶层命令）：
 

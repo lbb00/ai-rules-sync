@@ -299,6 +299,8 @@ See the [ESM Plugins Guide](/guide/plugins) for custom adapter and lifecycle hoo
 
 ## AI-Agent & Non-Interactive Usage
 
+Full walkthrough: [AI Agents & Automation](/guide/ai-agents).
+
 `ais` is designed to be invoked safely by AI coding agents and CI pipelines:
 
 - **Global flags**:
@@ -345,6 +347,8 @@ ais skill --install .agents/skills/ais --dry-run --json
 
 ## Migrating from pre-1.0
 
+See the full [0.x → 1.0 Migration Guide](/guide/migration) for breaking changes, JSON contract updates, and `requiresAis`.
+
 | Old | New |
 |-----|-----|
 | `ais add <name> [alias]` (top-level, guessed tool) | `ais <tool> <subtype> add <name> [alias]`, or `ais <subtype> add <name> --tools <tool>` |
@@ -352,6 +356,8 @@ ais skill --install .agents/skills/ais --dry-run --json
 | `ais user install` | `ais install -g` |
 
 ## Cross-Platform Link Mode (`--link-mode`)
+
+Full walkthrough: [Cross-Platform & Link Modes](/guide/link-modes).
 
 Available on `add`, `add-all`, `install`, and `import` (tool, subtype, broadcast, and top-level):
 

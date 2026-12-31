@@ -332,3 +332,52 @@ ais config user reset
 1. **`ai-rules-sync.local.json`** — 私有，项目级
 2. **`ai-rules-sync.json`** — 共享，项目级
 3. **`user.json`** — 全局，用户级
+
+#### 对象格式：指定 `linkMode`
+
+```json
+{
+  "version": 1,
+  "cursor": {
+    "rules": {
+      "react": {
+        "url": "https://github.com/user/repo.git",
+        "linkMode": "copy"
+      }
+    }
+  }
+}
+```
+
+可选 `linkMode` 取值：`auto`（默认）、`symlink`、`junction`、`hardlink`、`copy`。详见[跨平台与链接模式](/zh/guide/link-modes)。
+
+---
+
+## ESM 插件配置（`plugins`）
+
+可在 `ai-rules-sync.json`、`ai-rules-sync.local.json` 或 `user.json` 中声明轻量级 ESM 插件：
+
+```json
+{
+  "version": 1,
+  "plugins": [
+    "./scripts/ais-audit-plugin.mjs",
+    { "resolve": "@acme/ais-plugin", "options": { "strict": true }, "enabled": true }
+  ]
+}
+```
+
+- `user.json` 与 `ai-rules-sync.local.json` 中的插件默认受信任。
+- 项目 `ai-rules-sync.json` 中的插件**默认跳过**，需显式传入 `--allow-plugins`、`AIS_ALLOW_PLUGINS=1` 或运行 `ais plugin trust <specifier>`。详见[ESM 插件系统](/zh/guide/plugins)。
+
+---
+
+## 命名 Profile
+
+Profile 保存在全局配置（`~/.config/ai-rules-sync/config.json`）中，通过 CLI 管理：
+
+```bash
+ais config profile set personal --tools claude,codex,cursor
+ais config profile list
+ais skills add code-review --profile personal --global
+```

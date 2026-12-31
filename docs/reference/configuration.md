@@ -332,3 +332,52 @@ When multiple configs exist, they merge with this priority (highest first):
 1. **`ai-rules-sync.local.json`** — private, per-project
 2. **`ai-rules-sync.json`** — shared, per-project
 3. **`user.json`** — global, per-user
+
+#### Object with explicit `linkMode`
+
+```json
+{
+  "version": 1,
+  "cursor": {
+    "rules": {
+      "react": {
+        "url": "https://github.com/user/repo.git",
+        "linkMode": "copy"
+      }
+    }
+  }
+}
+```
+
+Valid `linkMode` values: `auto` (default), `symlink`, `junction`, `hardlink`, `copy`. See [Cross-Platform & Link Modes](/guide/link-modes).
+
+---
+
+## ESM Plugins (`plugins`)
+
+Declare lightweight ESM plugins in `ai-rules-sync.json`, `ai-rules-sync.local.json`, or `user.json`:
+
+```json
+{
+  "version": 1,
+  "plugins": [
+    "./scripts/ais-audit-plugin.mjs",
+    { "resolve": "@acme/ais-plugin", "options": { "strict": true }, "enabled": true }
+  ]
+}
+```
+
+- Plugins in `user.json` and `ai-rules-sync.local.json` are trusted by default.
+- Plugins in `ai-rules-sync.json` are **skipped by default** unless `--allow-plugins`, `AIS_ALLOW_PLUGINS=1`, or `ais plugin trust <specifier>` is configured. See [ESM Plugins](/guide/plugins).
+
+---
+
+## Named Profiles
+
+Profiles are stored in your global config (`~/.config/ai-rules-sync/config.json`) and managed via CLI:
+
+```bash
+ais config profile set personal --tools claude,codex,cursor
+ais config profile list
+ais skills add code-review --profile personal --global
+```
