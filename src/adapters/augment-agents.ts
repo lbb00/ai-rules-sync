@@ -7,6 +7,7 @@ export const augmentAgentsAdapter = createBaseAdapter({
   configPath: ['augment', 'agents'],
   defaultSourceDir: '.augment/agents',
   targetDir: '.augment/agents',
+  userTargetDir: '.augment/agents',
   mode: 'file',
   fileSuffixes: ['.md'],
   resolveSource: createMultiSuffixResolver(['.md'], 'Agent'),

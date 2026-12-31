@@ -15,6 +15,7 @@ export const geminiCommandsAdapter: SyncAdapter = createBaseAdapter({
   fileSuffixes: [SUFFIX],
   defaultSourceDir: '.gemini/commands',
   targetDir: '.gemini/commands',
+  userTargetDir: '.gemini/commands',
   resolveSource: createSingleSuffixResolver(SUFFIX, 'Command'),
   resolveTargetName: createSuffixAwareTargetResolver([SUFFIX])
 });

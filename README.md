@@ -128,10 +128,10 @@ _This table is generated from `docs/supported-tools.json` via `npm run docs:sync
 | Tool | rules | skills | commands | agents | AGENTS.md | tools | prompts | instructions |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | AdaL | — | ✅ | — | — | — | — | — | — |
-| Aider | — | ✅ | — | — | ✅ | — | — | — |
+| Aider | — | — | — | — | ✅ | — | — | — |
 | AiderDesk | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
 | Amp | — | ✅ | — | — | ✅ | — | — | — |
-| Antigravity CLI | ✅ | ✅ | ✅ | — | — | — | — | — |
+| Antigravity CLI | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
 | Augment Code | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
 | Autohand Code CLI | — | ✅ | — | — | — | — | — | — |
 | bb | — | ✅ | — | — | ✅ | — | — | — |
@@ -140,7 +140,6 @@ _This table is generated from `docs/supported-tools.json` via `npm run docs:sync
 | CodeArts Agent | — | ✅ | — | — | — | — | — | — |
 | CodeBuddy | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Codebuff | — | — | — | — | ✅ | — | — | — |
-| Codemaker | — | ✅ | — | — | — | — | — | — |
 | Codewhale | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Command Code | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Continue | ✅ | ✅ | — | ✅ | — | — | ✅ | — |
@@ -151,7 +150,7 @@ _This table is generated from `docs/supported-tools.json` via `npm run docs:sync
 | Devin | — | ✅ | — | ✅ | ✅ | — | — | — |
 | Factory Droid | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Firebender | — | ✅ | — | — | — | — | — | — |
-| ForgeCode | — | ✅ | — | — | — | — | — | — |
+| ForgeCode | — | ✅ | — | — | ✅ | — | — | — |
 | fx | — | ✅ | — | ✅ | ✅ | — | — | — |
 | Gemini CLI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Gemini in Android Studio | — | ✅ | — | — | — | — | — | — |
@@ -169,7 +168,7 @@ _This table is generated from `docs/supported-tools.json` via `npm run docs:sync
 | Kimchi | — | ✅ | — | — | — | — | — | — |
 | Kimi Code CLI | — | ✅ | — | ✅ | ✅ | — | — | — |
 | Kiro | ✅ | ✅ | — | ✅ | — | — | ✅ | — |
-| Kode | — | ✅ | — | — | — | — | — | — |
+| Kode | — | ✅ | — | — | ✅ | — | — | — |
 | Letta Code | — | ✅ | — | ✅ | — | — | — | — |
 | Lingma | — | ✅ | — | — | — | — | — | — |
 | MCPJam | — | ✅ | — | — | — | — | — | — |
@@ -194,14 +193,13 @@ _This table is generated from `docs/supported-tools.json` via `npm run docs:sync
 | Reasonix | — | ✅ | ✅ | — | ✅ | — | — | — |
 | Replit | — | ✅ | — | — | ✅ | — | — | — |
 | Roo Code | ✅ | ✅ | ✅ | — | ✅ | — | — | — |
-| Rovo CLI (Atlassian) | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Rovo Dev CLI (Atlassian) | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Snowflake Cortex Code | — | ✅ | — | ✅ | ✅ | — | — | — |
 | Tabnine CLI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Takt | — | ✅ | ✅ | ✅ | — | — | — | — |
 | Theia AI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Trae | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
-| Trae CN | — | ✅ | — | — | — | — | — | — |
+| Trae CN | ✅ | ✅ | — | — | — | — | — | — |
 | **Universal** | — | — | — | — | ✅ | — | — | — |
 | Warp | — | ✅ | — | — | ✅ | — | — | — |
 | Windsurf | ✅ | ✅ | ✅ | — | — | — | — | — |

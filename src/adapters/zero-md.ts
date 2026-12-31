@@ -7,6 +7,7 @@ export const zeroMdAdapter = createBaseAdapter({
   configPath: ['zero', 'md'],
   defaultSourceDir: '.',
   targetDir: '.',
+  userTargetDir: '.config/zero',
   mode: 'file',
   fileSuffixes: ['.md'],
   resolveSource: createMultiSuffixResolver(['.md'], 'ZERO.md'),

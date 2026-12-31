@@ -125,10 +125,10 @@ _此表由 `docs/supported-tools.json` 通过 `npm run docs:sync-tools` 自动�
 | 工具 | rules | skills | commands | agents | AGENTS.md | tools | prompts | instructions |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | AdaL | — | ✅ | — | — | — | — | — | — |
-| Aider | — | ✅ | — | — | ✅ | — | — | — |
+| Aider | — | — | — | — | ✅ | — | — | — |
 | AiderDesk | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
 | Amp | — | ✅ | — | — | ✅ | — | — | — |
-| Antigravity CLI | ✅ | ✅ | ✅ | — | — | — | — | — |
+| Antigravity CLI | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
 | Augment Code | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
 | Autohand Code CLI | — | ✅ | — | — | — | — | — | — |
 | bb | — | ✅ | — | — | ✅ | — | — | — |
@@ -137,7 +137,6 @@ _此表由 `docs/supported-tools.json` 通过 `npm run docs:sync-tools` 自动�
 | CodeArts Agent | — | ✅ | — | — | — | — | — | — |
 | CodeBuddy | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Codebuff | — | — | — | — | ✅ | — | — | — |
-| Codemaker | — | ✅ | — | — | — | — | — | — |
 | Codewhale | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Command Code | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Continue | ✅ | ✅ | — | ✅ | — | — | ✅ | — |
@@ -148,7 +147,7 @@ _此表由 `docs/supported-tools.json` 通过 `npm run docs:sync-tools` 自动�
 | Devin | — | ✅ | — | ✅ | ✅ | — | — | — |
 | Factory Droid | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Firebender | — | ✅ | — | — | — | — | — | — |
-| ForgeCode | — | ✅ | — | — | — | — | — | — |
+| ForgeCode | — | ✅ | — | — | ✅ | — | — | — |
 | fx | — | ✅ | — | ✅ | ✅ | — | — | — |
 | Gemini CLI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Android Studio Gemini | — | ✅ | — | — | — | — | — | — |
@@ -166,7 +165,7 @@ _此表由 `docs/supported-tools.json` 通过 `npm run docs:sync-tools` 自动�
 | Kimchi | — | ✅ | — | — | — | — | — | — |
 | Kimi Code CLI | — | ✅ | — | ✅ | ✅ | — | — | — |
 | Kiro | ✅ | ✅ | — | ✅ | — | — | ✅ | — |
-| Kode | — | ✅ | — | — | — | — | — | — |
+| Kode | — | ✅ | — | — | ✅ | — | — | — |
 | Letta Code | — | ✅ | — | ✅ | — | — | — | — |
 | Lingma | — | ✅ | — | — | — | — | — | — |
 | MCPJam | — | ✅ | — | — | — | — | — | — |
@@ -191,14 +190,13 @@ _此表由 `docs/supported-tools.json` 通过 `npm run docs:sync-tools` 自动�
 | Reasonix | — | ✅ | ✅ | — | ✅ | — | — | — |
 | Replit | — | ✅ | — | — | ✅ | — | — | — |
 | Roo Code | ✅ | ✅ | ✅ | — | ✅ | — | — | — |
-| Rovo CLI (Atlassian) | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Rovo Dev CLI (Atlassian) | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Snowflake Cortex Code | — | ✅ | — | ✅ | ✅ | — | — | — |
 | Tabnine CLI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Takt | — | ✅ | ✅ | ✅ | — | — | — | — |
 | Theia AI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
 | Trae | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
-| Trae CN | — | ✅ | — | — | — | — | — | — |
+| Trae CN | ✅ | ✅ | — | — | — | — | — | — |
 | **通用** | — | — | — | — | ✅ | — | — | — |
 | Warp | — | ✅ | — | — | ✅ | — | — | — |
 | Windsurf | ✅ | ✅ | ✅ | — | — | — | — | — |

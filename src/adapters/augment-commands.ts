@@ -7,6 +7,7 @@ export const augmentCommandsAdapter = createBaseAdapter({
   configPath: ['augment', 'commands'],
   defaultSourceDir: '.augment/commands',
   targetDir: '.augment/commands',
+  userTargetDir: '.augment/commands',
   mode: 'file',
   fileSuffixes: ['.md'],
   resolveSource: createMultiSuffixResolver(['.md'], 'Command'),

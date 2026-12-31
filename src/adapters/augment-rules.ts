@@ -7,6 +7,7 @@ export const augmentRulesAdapter = createBaseAdapter({
   configPath: ['augment', 'rules'],
   defaultSourceDir: '.augment/rules',
   targetDir: '.augment/rules',
+  userTargetDir: '.augment/rules',
   mode: 'file',
   fileSuffixes: ['.md'],
   resolveSource: createMultiSuffixResolver(['.md'], 'Rule'),

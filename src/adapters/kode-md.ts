@@ -1,13 +1,16 @@
 import { createBaseAdapter, createMultiSuffixResolver, createSuffixAwareTargetResolver } from './base.js';
 
-export const rovoMdAdapter = createBaseAdapter({
-  name: 'rovo-md',
-  tool: 'rovo',
+/**
+ * Adapter for Kode AGENTS.md instructions.
+ * Verified against shareAI-lab/Kode README.md
+ */
+export const kodeMdAdapter = createBaseAdapter({
+  name: 'kode-md',
+  tool: 'kode',
   subtype: 'md',
-  configPath: ['rovo', 'md'],
+  configPath: ['kode', 'md'],
   defaultSourceDir: '.',
   targetDir: '.',
-  userTargetDir: '.rovo',
   mode: 'file',
   fileSuffixes: ['.md'],
   resolveSource: createMultiSuffixResolver(['.md'], 'AGENTS.md'),

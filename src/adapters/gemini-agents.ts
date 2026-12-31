@@ -15,6 +15,7 @@ export const geminiAgentsAdapter: SyncAdapter = createBaseAdapter({
   fileSuffixes: [SUFFIX],
   defaultSourceDir: '.gemini/agents',
   targetDir: '.gemini/agents',
+  userTargetDir: '.gemini/agents',
   resolveSource: createSingleSuffixResolver(SUFFIX, 'Agent'),
   resolveTargetName: createSuffixAwareTargetResolver([SUFFIX])
 });

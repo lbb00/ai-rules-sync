@@ -7,5 +7,6 @@ export const augmentSkillsAdapter = createBaseAdapter({
   configPath: ['augment', 'skills'],
   defaultSourceDir: '.augment/skills',
   targetDir: '.augment/skills',
+  userTargetDir: '.augment/skills',
   mode: 'directory',
 });

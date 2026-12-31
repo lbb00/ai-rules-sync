@@ -62,6 +62,7 @@ describe('Adapters full ecosystem audit, userTargetDir fixes, A-Z ordering, and 
     it.each([
       ['amp', 'md', '.', '.config/amp'],
       ['amp', 'skills', '.agents/skills', '.config/agents/skills'],
+      ['antigravity-cli', 'agents', '.agents/agents', '.gemini/config/agents'],
       ['antigravity-cli', 'rules', '.agents/rules', '.gemini/config/rules'],
       ['antigravity-cli', 'skills', '.agents/skills', '.gemini/config/skills'],
       ['copilot-cli', 'agents', '.github/agents', '.copilot/agents'],
@@ -82,12 +83,15 @@ describe('Adapters full ecosystem audit, userTargetDir fixes, A-Z ordering, and 
       ['pi', 'prompts', '.pi/prompts', '.pi/agent/prompts'],
       ['pi', 'skills', '.pi/skills', '.pi/agent/skills'],
       ['qoder-cn', 'skills', '.qoder/skills', '.qoder-cn/skills'],
-      ['rovo', 'skills', '.rovodev/skills', '.rovo/skills'],
+      ['forgecode', 'skills', '.forge/skills', 'forge/skills'],
+      ['trae-cn', 'rules', '.trae/rules', '.trae-cn/user_rules'],
       ['trae-cn', 'skills', '.trae/skills', '.trae-cn/skills'],
       ['windsurf', 'commands', '.windsurf/workflows', '.codeium/windsurf/global_workflows'],
       ['windsurf', 'rules', '.windsurf/rules', '.codeium/windsurf/memories'],
       ['windsurf', 'skills', '.windsurf/skills', '.codeium/windsurf/skills'],
       ['zed', 'md', '.', '.config/zed'],
+      ['zed', 'skills', '.agents/skills', '.agents/skills'],
+      ['zero', 'md', '.', '.config/zero'],
     ])('%s/%s has targetDir=%s and userTargetDir=%s', (tool, subtype, targetDir, userTargetDir) => {
       const adapter = getAdapter(tool, subtype);
       expect(adapter.targetDir).toBe(targetDir);
@@ -114,7 +118,7 @@ describe('Adapters full ecosystem audit, userTargetDir fixes, A-Z ordering, and 
       ['crush', 'skills', '.crush/skills', 'directory'],
       ['deepseek', 'md', '.', 'file'],
       ['devin', 'skills', '.devin/skills', 'directory'],
-      ['gitlab-duo', 'skills', '.gitlab/duo/skills', 'directory'],
+      ['gitlab-duo', 'skills', '.agents/skills', 'directory'],
       ['goose', 'commands', '.goose/recipes', 'file'],
       ['grok-build', 'rules', '.grok/rules', 'file'],
       ['grok-build', 'skills', '.grok/skills', 'directory'],
@@ -131,7 +135,6 @@ describe('Adapters full ecosystem audit, userTargetDir fixes, A-Z ordering, and 
       ['qwen', 'workflows', '.qwen/workflows', 'file'],
       ['replit', 'md', '.', 'file'],
       ['roo', 'skills', '.roo/skills', 'directory'],
-      ['rovo', 'skills', '.rovodev/skills', 'directory'],
       ['rovodev', 'skills', '.rovodev/skills', 'directory'],
       ['tabnine', 'skills', '.tabnine/agent/skills', 'directory'],
       ['trae-cn', 'skills', '.trae/skills', 'directory'],

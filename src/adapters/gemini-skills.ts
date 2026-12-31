@@ -11,5 +11,6 @@ export const geminiSkillsAdapter: SyncAdapter = createBaseAdapter({
   configPath: ['gemini', 'skills'],
   mode: 'directory',
   defaultSourceDir: '.gemini/skills',
-  targetDir: '.gemini/skills'
+  targetDir: '.gemini/skills',
+  userTargetDir: '.gemini/skills'
 });
