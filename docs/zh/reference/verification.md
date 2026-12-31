@@ -2,15 +2,15 @@
 
 1.0 同步引擎（`src/sync-engine.ts`、`src/dotany/manager.ts`、`src/project-config.ts` 和 `src/dotany/manifest/json.ts`）由三层互补手段校验。每一层针对不同类别的问题：随机测试探索真实代码路径，模型检测穷尽状态机的有限抽象，Lean 证明则对所有输入确立抽象性质。
 
-源文件概览：[`verification/README.md`](https://github.com/lbb00/ai-rules-sync/blob/master/verification/README.md)。
+源文件概览：[`verification/README.md`](https://github.com/lbb00/ai-rules-sync/blob/main/verification/README.md)。
 
 ## 三层验证
 
 | 层次 | 检查内容 | 位置 |
 |---|---|---|
-| 1. 属性测试与有状态模糊测试 | 真实的 TypeScript 实现，使用随机输入和随机操作序列 | [`src/__tests__/fuzz/`](https://github.com/lbb00/ai-rules-sync/blob/master/src/__tests__/fuzz) |
-| 2. TLA+ / TLC 模型检测 | 同步与回滚状态机有限模型的每一个可达状态 | [`verification/tla/SyncEngine.tla`](https://github.com/lbb00/ai-rules-sync/blob/master/verification/tla/SyncEngine.tla) |
-| 3. Lean 4 证明 | 关于配置合并、源目录解析和同步操作的机器检查定理 | [`verification/lean/`](https://github.com/lbb00/ai-rules-sync/tree/master/verification/lean) |
+| 1. 属性测试与有状态模糊测试 | 真实的 TypeScript 实现，使用随机输入和随机操作序列 | [`src/__tests__/fuzz/`](https://github.com/lbb00/ai-rules-sync/blob/main/src/__tests__/fuzz) |
+| 2. TLA+ / TLC 模型检测 | 同步、回滚、`dotfile`/`any` 与跨平台降级状态机有限模型的每一个可达状态 | [`SyncEngine.tla`](https://github.com/lbb00/ai-rules-sync/blob/main/verification/tla/SyncEngine.tla) 与 [`DotfileAnySync.tla`](https://github.com/lbb00/ai-rules-sync/blob/main/verification/tla/DotfileAnySync.tla) |
+| 3. Lean 4 证明 | 关于配置合并、源目录解析和同步操作的机器检查定理 | [`verification/lean/`](https://github.com/lbb00/ai-rules-sync/tree/main/verification/lean) |
 
 ### 1. 属性测试与有状态模糊测试（`fast-check` + Vitest）
 
@@ -27,7 +27,10 @@
 
 `SyncEngine.tla` 建模多步同步与回滚状态机，包括 `CreateUserFile`、`CreateBrokenLink`、`BeginAdd` / `CommitAdd` / `FailAddAndRollback`、`BeginImport` / `CommitImport` / `FailImportAndRollback`、`Remove`、`Unstow`，以及 `BeginApply` / `StepApply` / `FinishApply`。
 
-模型使用 3 个槽位和 2 个源。TLC 穷尽探索 **166,718 个状态（31,519 个唯一状态）**，搜索深度 16，**0 项不变式违例**。
+TLC 穷尽检验两套规范，均 **0 项不变式违例**：
+
+- **`SyncEngine.tla`**（3 槽位、2 源）：**166,718 个状态（31,519 个唯一状态）**，6 项不变式。
+- **`DotfileAnySync.tla`**（2 个根内目标、1 个根外越界目标、2 源）：**1,641,081 个状态（243,800 个唯一状态）**，10 项不变式——覆盖根边界安全、`copy` 模式 SHA-256 漂移保护（`UserModifiedCopyPreservation`）、显式 `hardlink` 的 inode 实时链接语义（`HardlinkNeverFalseConflict`）以及 `import(force: true)` 在复制失败与链接失败两个窗口下的精确回滚（`BackupAndRollbackConsistency`、`NoLeakedBackupsWhenIdle`）。
 
 | 不变式 | 含义 |
 |---|---|
@@ -40,7 +43,7 @@
 
 ### 3. Lean 4 机器检查证明
 
-Lean 固定为 `v4.14.0`。`lake build` 检查 **20 条定理**，**0 个 `sorry`**。
+Lean 固定为 `v4.14.0`。`lake build` 检查 **39 条定理**，**0 个 `sorry`**（`ConfigMerge.lean` 13 条、`SyncModel.lean` 7 条、`DotfileAny.lean` 19 条——覆盖词法与 `realpath` 边界安全、`copy` SHA-256 漂移保护、显式 `hardlink` 在上游源码修改下的 inode 不变性，以及 `import(force: true)` 复制失败窗口的精确回滚）。
 
 `AiRulesSync/ConfigMerge.lean` — 13 条定理，建模 `mergeCombined`、`mergeLayeredConfigs` 和 `resolveSourceDir`：
 
@@ -74,7 +77,7 @@ Lean 固定为 `v4.14.0`。`lake build` 检查 **20 条定理**，**0 个 `sorry
 
 ## 工具路径一手核验
 
-每个适配器路径都对照一手证据核验：工具自身源码或安装包、能在 Linux 运行的工具的真实 CLI 安装，或闭源工具的厂商官方文档。台账见 [`verification/tool-source-audit.md`](https://github.com/lbb00/ai-rules-sync/blob/master/verification/tool-source-audit.md)。
+每个适配器路径都对照一手证据核验：工具自身源码或安装包、能在 Linux 运行的工具的真实 CLI 安装，或闭源工具的厂商官方文档。台账见 [`verification/tool-source-audit.md`](https://github.com/lbb00/ai-rules-sync/blob/main/verification/tool-source-audit.md)。
 
 | 核验方式 | 工具数 |
 |---|---:|

@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/ai-rules-sync"><img src="https://badgen.net/npm/v/ai-rules-sync" alt="npm 版本"></a>
-  <a href="https://github.com/lbb00/ai-rules-sync/blob/master/LICENSE"><img src="https://img.shields.io/github/license/lbb00/ai-rules-sync.svg" alt="Unlicense"></a>
+  <a href="https://github.com/lbb00/ai-rules-sync/blob/main/LICENSE"><img src="https://img.shields.io/github/license/lbb00/ai-rules-sync.svg" alt="Unlicense"></a>
   <a href="https://www.npmjs.com/package/ai-rules-sync"><img src="https://img.shields.io/npm/dw/ai-rules-sync.svg" alt="npm 下载量"></a>
 </p>
 
@@ -145,15 +145,25 @@ ais skill
 
 ---
 
+## 跨平台链接降级（`--link-mode`）
+
+底层 `dotany` 引擎支持按目标配置链接策略，可在 `add`、`add-all`、`install`、`import` 中通过 `--link-mode <auto|symlink|junction|hardlink|copy>` 指定（并持久化到 `ai-rules-sync.json` 的 `linkMode` 字段）：
+
+- **`auto`（默认）**：`symlink` → `junction`（Windows 目录）→ `copy`（文件与目录）。纯软链工作区零额外状态文件。
+- **`copy`**：在项目目录之外（`~/.ais/state/<project-hash>.json`）原子化存储规范化 SHA-256 指纹，不污染 `git status`，用户修改过的受管副本绝不被静默覆盖或误删。
+- **`hardlink`** *（仅显式启用，限于文件）*：按 inode `(dev, ino)` 身份追踪而非快照哈希，上游规则仓更新源文件时不会误报漂移冲突。
+
+---
+
 ## 形式化验证与高强度测试
 
 1.0 同步引擎由三层互补手段校验，并对每个适配器路径做了一手核验：
 
 | 层次 | 位置 | 结果 |
 |---|---|---|
-| 属性测试与有状态模糊测试（`fast-check` + Vitest） | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 覆盖配置合并、源目录解析、manifest 解析、软链接/回滚序列与故障注入 |
-| TLA+ / TLC 模型检测 | [`verification/tla/SyncEngine.tla`](./verification/tla/SyncEngine.tla) | 生成 166,718 个状态（31,519 个唯一状态），6 项不变式，0 违例 |
-| Lean 4 机器检查证明 | [`verification/lean/`](./verification/lean) | 20 条定理，0 个 `sorry`（Lean v4.14.0） |
+| 属性测试与有状态模糊测试（`fast-check` + Vitest） | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 3 套模糊测试（配置合并、同步引擎、`dotfile`/`any` 与降级模式）；全仓 60 个 Vitest 文件 / 505 项测试 |
+| TLA+ / TLC 模型检测 | [`SyncEngine.tla`](./verification/tla/SyncEngine.tla) 与 [`DotfileAnySync.tla`](./verification/tla/DotfileAnySync.tla) | `SyncEngine`：166,718 状态（31,519 唯一），6 项不变式；`DotfileAnySync`：1,641,081 状态（243,800 唯一），10 项不变式，均 0 违例 |
+| Lean 4 机器检查证明 | [`verification/lean/`](./verification/lean) | 39 条定理，0 个 `sorry`（Lean v4.14.0） |
 | 适配器一手源码核验 | [`verification/tool-source-audit.md`](./verification/tool-source-audit.md) | 84 个工具 / 241 个适配器，对照工具源码、安装包或官方文档核验 |
 
 ```bash

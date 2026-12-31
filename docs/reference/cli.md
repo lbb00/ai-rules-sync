@@ -334,3 +334,17 @@ ais skill --install .agents/skills/ais --dry-run --json
 | `ais add <name> [alias]` (top-level, guessed tool) | `ais <tool> <subtype> add <name> [alias]`, or `ais <subtype> add <name> --tools <tool>` |
 | `ais remove <alias>` (top-level, guessed tool) | `ais <tool> <subtype> remove <alias>` — or if you don't remember which tool, `ais search --configured <alias>` first |
 | `ais user install` | `ais install -g` |
+
+## Cross-Platform Link Mode (`--link-mode`)
+
+Available on `add`, `add-all`, `install`, and `import` (tool, subtype, broadcast, and top-level):
+
+| Value | Behavior |
+|---|---|
+| `auto` *(default)* | `symlink` → `junction` (Windows directories) → `copy` (files & directories) |
+| `symlink` | Symbolic link only |
+| `junction` | Windows directory junction only (directories) |
+| `hardlink` | Explicit opt-in hardlink (files only; tracked by inode `(dev, ino)`, never false-conflicted by upstream source edits) |
+| `copy` | Independent copy with canonical SHA-256 fingerprint stored in `~/.ais/state/<project-hash>.json` (protects user-modified copies) |
+
+Invalid `--link-mode` values exit with code `2` (`INVALID_USAGE`). Running `ais git <args> --json` returns structured JSON `{ ok, command: "git", exitCode, stdout, stderr, errors }`.

@@ -69,3 +69,11 @@ ais schema skills add
 ais schema config project
 ais --help --json
 ```
+
+### Cross-platform link strategy (`--link-mode`)
+Supported on `add`, `add-all`, `install`, and `import`: `auto` (default: symlink → Win32 directory junction → copy), `symlink`, `junction`, `hardlink` (explicit opt-in for files, inode-tracked), or `copy` (SHA-256 fingerprint protected, state stored outside the project in `~/.ais/state/`). Invalid values exit with code `2`.
+```bash
+ais cursor rules add react --link-mode copy --json
+ais install --link-mode copy --json
+ais git status --short --json
+```

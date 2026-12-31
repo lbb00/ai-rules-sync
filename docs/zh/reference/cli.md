@@ -334,3 +334,17 @@ ais skill --install .agents/skills/ais --dry-run --json
 | `ais add <name> [alias]`（顶层，自动猜测工具） | `ais <tool> <subtype> add <name> [alias]`，或 `ais <subtype> add <name> --tools <tool>` |
 | `ais remove <alias>`（顶层，自动猜测工具） | `ais <tool> <subtype> remove <alias>`——如果不记得是哪个工具，可以先用 `ais search --configured <alias>` 查找 |
 | `ais user install` | `ais install -g` |
+
+## 跨平台链接模式（`--link-mode`）
+
+适用于 `add`、`add-all`、`install` 与 `import`（工具级、子类型级、广播级与顶层命令）：
+
+| 取值 | 行为 |
+|---|---|
+| `auto` *（默认）* | `symlink` → `junction`（Windows 目录）→ `copy`（文件与目录） |
+| `symlink` | 仅使用符号链接 |
+| `junction` | 仅使用 Windows 目录联接（仅目录） |
+| `hardlink` | 显式启用硬链接（仅文件；按 inode `(dev, ino)` 追踪，上游更新源文件不会误报冲突） |
+| `copy` | 独立副本，规范化 SHA-256 指纹存储在项目外的 `~/.ais/state/<project-hash>.json`（保护用户本地修改） |
+
+传入非法 `--link-mode` 时以退出码 `2`（`INVALID_USAGE`）快速失败。`ais git <args> --json` 在成功与失败时均输出结构化 JSON `{ ok, command: "git", exitCode, stdout, stderr, errors }`。

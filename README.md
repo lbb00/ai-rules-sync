@@ -6,7 +6,7 @@
 
 <p align="center">
   <a href="https://www.npmjs.com/package/ai-rules-sync"><img src="https://badgen.net/npm/v/ai-rules-sync" alt="npm version"></a>
-  <a href="https://github.com/lbb00/ai-rules-sync/blob/master/LICENSE"><img src="https://img.shields.io/github/license/lbb00/ai-rules-sync.svg" alt="Unlicense"></a>
+  <a href="https://github.com/lbb00/ai-rules-sync/blob/main/LICENSE"><img src="https://img.shields.io/github/license/lbb00/ai-rules-sync.svg" alt="Unlicense"></a>
   <a href="https://www.npmjs.com/package/ai-rules-sync"><img src="https://img.shields.io/npm/dw/ai-rules-sync.svg" alt="npm downloads"></a>
 </p>
 
@@ -148,15 +148,25 @@ ais skill
 
 ---
 
+## Cross-Platform Link Fallback (`--link-mode`)
+
+The underlying `dotany` engine supports per-target link strategies via `--link-mode <auto|symlink|junction|hardlink|copy>` on `add`, `add-all`, `install`, and `import` (persisted per-entry as `linkMode` in `ai-rules-sync.json`):
+
+- **`auto` (default)**: `symlink` → `junction` (Windows directories) → `copy` (files and directories). Pure symlink workspaces create zero extra state files.
+- **`copy`**: stores canonical SHA-256 fingerprints outside the project tree (`~/.ais/state/<project-hash>.json`) so `git status` stays clean and user-modified copies are never silently overwritten or deleted.
+- **`hardlink`** *(explicit opt-in for files only)*: tracked by inode `(dev, ino)` identity rather than snapshot hashes, so upstream source updates never trigger false conflicts.
+
+---
+
 ## Formal Verification & High-Intensity Testing
 
 The 1.0 sync engine is checked by three complementary layers, plus a first-party audit of every adapter path:
 
 | Layer | Location | Result |
 |---|---|---|
-| Property-based & stateful fuzzing (`fast-check` + Vitest) | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | Config merge, source-dir resolution, manifest parsing, symlink/rollback sequences, fault injection |
-| TLA+ / TLC model checking | [`verification/tla/SyncEngine.tla`](./verification/tla/SyncEngine.tla) | 166,718 states generated (31,519 distinct), 6 invariants, 0 violations |
-| Lean 4 machine-checked proofs | [`verification/lean/`](./verification/lean) | 20 theorems, 0 `sorry` (Lean v4.14.0) |
+| Property-based & stateful fuzzing (`fast-check` + Vitest) | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 3 fuzz suites (config merge, sync engine, `dotfile`/`any` & fallback modes); 60 Vitest files / 505 tests total |
+| TLA+ / TLC model checking | [`SyncEngine.tla`](./verification/tla/SyncEngine.tla) & [`DotfileAnySync.tla`](./verification/tla/DotfileAnySync.tla) | `SyncEngine`: 166,718 states (31,519 distinct), 6 invariants; `DotfileAnySync`: 1,641,081 states (243,800 distinct), 10 invariants — 0 violations |
+| Lean 4 machine-checked proofs | [`verification/lean/`](./verification/lean) | 39 theorems, 0 `sorry` (Lean v4.14.0) |
 | First-party adapter source audit | [`verification/tool-source-audit.md`](./verification/tool-source-audit.md) | 84 tools / 241 adapters checked against tool source, packages, or official docs |
 
 ```bash

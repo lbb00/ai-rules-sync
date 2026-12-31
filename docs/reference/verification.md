@@ -2,15 +2,15 @@
 
 The 1.0 sync engine (`src/sync-engine.ts`, `src/dotany/manager.ts`, `src/project-config.ts`, and `src/dotany/manifest/json.ts`) is checked by three complementary layers. Each layer catches a different class of mistake: randomized testing explores real code paths, model checking exhausts a finite abstraction of the state machine, and Lean proofs establish the abstract properties for all inputs.
 
-Source overview: [`verification/README.md`](https://github.com/lbb00/ai-rules-sync/blob/master/verification/README.md).
+Source overview: [`verification/README.md`](https://github.com/lbb00/ai-rules-sync/blob/main/verification/README.md).
 
 ## The three layers
 
 | Layer | What it checks | Where |
 |---|---|---|
-| 1. Property-based & stateful fuzzing | The real TypeScript implementation, with random inputs and random operation sequences | [`src/__tests__/fuzz/`](https://github.com/lbb00/ai-rules-sync/blob/master/src/__tests__/fuzz) |
-| 2. TLA+ / TLC model checking | Every reachable state of a finite model of the sync & rollback state machine | [`verification/tla/SyncEngine.tla`](https://github.com/lbb00/ai-rules-sync/blob/master/verification/tla/SyncEngine.tla) |
-| 3. Lean 4 proofs | Machine-checked theorems about config merge, source-dir resolution, and sync operations | [`verification/lean/`](https://github.com/lbb00/ai-rules-sync/tree/master/verification/lean) |
+| 1. Property-based & stateful fuzzing | The real TypeScript implementation, with random inputs and random operation sequences | [`src/__tests__/fuzz/`](https://github.com/lbb00/ai-rules-sync/blob/main/src/__tests__/fuzz) |
+| 2. TLA+ / TLC model checking | Every reachable state of finite models of the sync, rollback, `dotfile`/`any`, and link-fallback state machines | [`SyncEngine.tla`](https://github.com/lbb00/ai-rules-sync/blob/main/verification/tla/SyncEngine.tla) & [`DotfileAnySync.tla`](https://github.com/lbb00/ai-rules-sync/blob/main/verification/tla/DotfileAnySync.tla) |
+| 3. Lean 4 proofs | Machine-checked theorems about config merge, source-dir resolution, and sync operations | [`verification/lean/`](https://github.com/lbb00/ai-rules-sync/tree/main/verification/lean) |
 
 ### 1. Property-based & stateful fuzzing (`fast-check` + Vitest)
 
@@ -22,12 +22,18 @@ Source overview: [`verification/README.md`](https://github.com/lbb00/ai-rules-sy
 - `sync-engine.fuzz.test.ts`
   - Stateful model-based fuzzing of `DotfileManager` with random sequences of pre-existing user files, broken/dangling symlinks, `add` / `apply` / `remove` / `unstow`, and mid-operation fault injection (manifest write failure during `add`, failure after the original file is removed during `import`).
   - Direct `linkEntry` / `unlinkEntry` fuzzing: broken symlink replacement, user file preservation, idempotency, and rejection of path traversal (`..`) and null bytes.
+- `dotfile-any.fuzz.test.ts`
+  - Arbitrary target path safety (`..` traversal, absolute escapes, null bytes, symlinked parent escapes, trailing slashes, Unicode names) across `assertSafeTargetPath`, `DotfileManager`, and `FileSystemSource`.
+  - Stateful model-based fuzzing of `dotfile`/`any` sync, `copy`/`hardlink`/`auto` fallback modes, SHA-256 user-edit drift protection, `import(force: true)` backup & exact rollback, and manifest-less `stow`/`unstow`.
 
 ### 2. TLA+ / TLC model checking
 
 `SyncEngine.tla` models the multi-step sync and rollback state machine, including `CreateUserFile`, `CreateBrokenLink`, `BeginAdd` / `CommitAdd` / `FailAddAndRollback`, `BeginImport` / `CommitImport` / `FailImportAndRollback`, `Remove`, `Unstow`, and `BeginApply` / `StepApply` / `FinishApply`.
 
-The model uses 3 slots and 2 sources. TLC exhaustively explores **166,718 states (31,519 distinct)**, search depth 16, with **0 invariant violations**.
+Two specifications are exhaustively checked by TLC with **0 invariant violations**:
+
+- **`SyncEngine.tla`** (3 slots, 2 sources): **166,718 states (31,519 distinct)**, 6 invariants.
+- **`DotfileAnySync.tla`** (2 inside targets, 1 outside escape target, 2 sources): **1,641,081 states (243,800 distinct)**, 10 invariants — covering root-boundary safety, `copy` SHA-256 drift protection (`UserModifiedCopyPreservation`), explicit `hardlink` inode live-link semantics (`HardlinkNeverFalseConflict`), and `import(force: true)` rollback across both copy-failure and link-failure windows (`BackupAndRollbackConsistency`, `NoLeakedBackupsWhenIdle`).
 
 | Invariant | Meaning |
 |---|---|
@@ -40,7 +46,7 @@ The model uses 3 slots and 2 sources. TLC exhaustively explores **166,718 states
 
 ### 3. Lean 4 machine-checked proofs
 
-Lean is pinned to `v4.14.0`. `lake build` checks **20 theorems**, with **0 `sorry`**.
+Lean is pinned to `v4.14.0`. `lake build` checks **39 theorems**, with **0 `sorry`** (`ConfigMerge.lean`: 13, `SyncModel.lean`: 7, `DotfileAny.lean`: 19 — covering lexical + realpath boundary safety, `copy` SHA-256 drift protection, explicit `hardlink` inode-identity invariance under upstream source edits, and `import(force: true)` copy-failure rollback).
 
 `AiRulesSync/ConfigMerge.lean` — 13 theorems modeling `mergeCombined`, `mergeLayeredConfigs`, and `resolveSourceDir`:
 
@@ -74,7 +80,7 @@ Lean is pinned to `v4.14.0`. `lake build` checks **20 theorems**, with **0 `sorr
 
 ## First-party tool path audit
 
-Every adapter path was checked against first-party evidence: the tool's own source or package, a real CLI install where the tool runs on Linux, or the vendor's official documentation for closed-source tools. The ledger is [`verification/tool-source-audit.md`](https://github.com/lbb00/ai-rules-sync/blob/master/verification/tool-source-audit.md).
+Every adapter path was checked against first-party evidence: the tool's own source or package, a real CLI install where the tool runs on Linux, or the vendor's official documentation for closed-source tools. The ledger is [`verification/tool-source-audit.md`](https://github.com/lbb00/ai-rules-sync/blob/main/verification/tool-source-audit.md).
 
 | Verification method | Tools |
 |---|---:|
@@ -89,9 +95,9 @@ The audit started from 86 tools / 243 adapters and removed entries with no first
 
 ```bash
 pnpm run test:fuzz      # fast-check property & fuzz tests
-pnpm run verify:tla     # TLC (needs Java and tla2tools.jar; override with TLA2TOOLS_JAR)
-pnpm run verify:lean    # Lean 4 / lake build
+pnpm run verify:tla     # Portable scripts/verify-tla.mjs (Java + tla2tools.jar; override via TLA2TOOLS_JAR)
+pnpm run verify:lean    # Portable scripts/verify-lean.mjs (Lean 4 / lake on PATH or ~/.elan/bin)
 pnpm run verify:all     # test:fuzz, then verify:tla, then verify:lean
 ```
 
-The full unit and contract suite, including the fuzz tests, runs with `pnpm exec vitest run`.
+The full unit, CLI contract, and fuzz suite (**60 test files / 505 tests**) runs with `pnpm exec vitest run`.
