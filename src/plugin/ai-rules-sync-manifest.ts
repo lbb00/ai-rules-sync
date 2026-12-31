@@ -14,13 +14,14 @@ export function parseManifestSection(section: Record<string, RuleEntry>): Record
                 meta: { repoUrl: value },
             };
         } else if (value && typeof value === 'object') {
-            const entry = value as { url: string; rule?: string; targetDir?: string };
+            const entry = value as { url: string; rule?: string; targetDir?: string; linkMode?: string };
             result[key] = {
                 sourceName: entry.rule || key,
                 meta: {
                     repoUrl: entry.url,
                     ...(entry.targetDir ? { targetDir: entry.targetDir } : {}),
                     ...(entry.rule && entry.rule !== key ? { alias: key } : {}),
+                    ...(entry.linkMode ? { linkMode: entry.linkMode } : {}),
                 },
             };
         }

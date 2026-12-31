@@ -241,4 +241,194 @@ theorem dotfileUnstow_preserves_userFile {Target Content Src : Type}
     (dotfileUnstow st).fs t = .userFile c := by
   cases hm : st.manifest t <;> simp [dotfileUnstow, hm, hUser]
 
+
+/-!
+## Copy-Mode Cross-Platform Fallback & Managed Content-Hash Verification
+Models `copy` / `hardlink` fallback materialization in `src/dotany/link-strategy.ts` and
+`src/dotany/manager.ts`: every managed copy records its canonical SHA-256 content hash;
+a local user edit changes `actualHash` so `recordedHash ≠ actualHash`, turning the slot into
+a protected user-modified conflict that is NEVER silently overwritten or deleted.
+-/
+
+/-- Slot state for copy/hardlink fallback mode with SHA-256 fingerprint tracking. -/
+inductive CopySlot (Content Hash Src : Type) where
+  | empty : CopySlot Content Hash Src
+  | userFile (content : Content) : CopySlot Content Hash Src
+  | managedCopy (src : Src) (content : Content) (recordedHash : Hash) (actualHash : Hash) :
+      CopySlot Content Hash Src
+  deriving DecidableEq
+
+/-- State for copy-mode managed targets and their sidecar fingerprint store. -/
+structure CopyState (Target Content Hash Src : Type) where
+  fs : Target → CopySlot Content Hash Src
+  stateStore : Target → Option (Src × Hash)
+  manifest : Target → Option Src
+
+/-- Copy-mode `add` begin step: refuses to overwrite unmanaged user files OR user-modified
+    managed copies (`recordedHash ≠ actualHash`). -/
+def copyAddBegin {Target Content Hash Src : Type} [DecidableEq Target] [DecidableEq Hash]
+    (st : CopyState Target Content Hash Src) (t : Target) (src : Src) (c : Content) (h : Hash) :
+    CopyState Target Content Hash Src :=
+  match st.fs t with
+  | .userFile _ => st
+  | .managedCopy _ _ rh ah =>
+      if rh ≠ ah then st
+      else
+        { st with
+          fs := upd st.fs t (.managedCopy src c h h)
+          stateStore := upd st.stateStore t (some (src, h)) }
+  | .empty =>
+      { st with
+        fs := upd st.fs t (.managedCopy src c h h)
+        stateStore := upd st.stateStore t (some (src, h)) }
+
+/-- Exact rollback of `copyAddBegin` when manifest write or copy materialization fails. -/
+def copyAddRollback {Target Content Hash Src : Type} [DecidableEq Target]
+    (pre : CopyState Target Content Hash Src) (t : Target)
+    (mid : CopyState Target Content Hash Src) : CopyState Target Content Hash Src :=
+  { mid with
+    fs := upd mid.fs t (pre.fs t)
+    stateStore := upd mid.stateStore t (pre.stateStore t) }
+
+/-- Non-force copy-mode `unlink`: removes ONLY clean managed copies (`recordedHash = actualHash`);
+    preserves unmanaged user files and user-modified copies (`recordedHash ≠ actualHash`). -/
+def copyUnlink {Target Content Hash Src : Type} [DecidableEq Target] [DecidableEq Hash]
+    (st : CopyState Target Content Hash Src) (t : Target) :
+    CopyState Target Content Hash Src :=
+  match st.fs t with
+  | .managedCopy _ _ rh ah =>
+      if rh = ah then
+        { st with
+          fs := upd st.fs t .empty
+          stateStore := upd st.stateStore t none }
+      else
+        { st with stateStore := upd st.stateStore t none }
+  | _ => st
+
+/-- Idempotent copy-mode `apply`: updates clean managed copies / empty slots while preserving
+    both unmanaged user files and user-modified managed copies. -/
+def copyApply {Target Content Hash Src : Type} [DecidableEq Hash]
+    (srcContent : Src → Content) (srcHash : Src → Hash)
+    (st : CopyState Target Content Hash Src) : CopyState Target Content Hash Src :=
+  { st with
+    fs := fun t =>
+      match st.fs t, st.manifest t with
+      | .userFile c, _ => .userFile c
+      | .managedCopy s c rh ah, _ =>
+          if rh ≠ ah then .managedCopy s c rh ah
+          else
+            match st.manifest t with
+            | some msrc => .managedCopy msrc (srcContent msrc) (srcHash msrc) (srcHash msrc)
+            | none      => .managedCopy s c rh ah
+      | .empty, some msrc => .managedCopy msrc (srcContent msrc) (srcHash msrc) (srcHash msrc)
+      | .empty, none      => .empty }
+
+/-- Theorem 12: `copyAddBegin` NEVER overwrites a user-modified managed copy (`rh ≠ ah`). -/
+theorem copyAdd_preserves_userModifiedCopy {Target Content Hash Src : Type}
+    [DecidableEq Target] [DecidableEq Hash]
+    (st : CopyState Target Content Hash Src) (t target : Target)
+    (s src : Src) (c cNew : Content) (rh ah hNew : Hash)
+    (hMod : st.fs t = .managedCopy s c rh ah) (hDrift : rh ≠ ah) :
+    (copyAddBegin st target src cNew hNew).fs t = .managedCopy s c rh ah := by
+  unfold copyAddBegin
+  by_cases hEq : t = target
+  · subst hEq
+    simp [hMod, hDrift]
+  · cases hT : st.fs target with
+    | userFile _ => simpa using hMod
+    | empty => simp [upd, hEq, hMod]
+    | managedCopy s' c' rh' ah' =>
+      by_cases hD : rh' ≠ ah'
+      · simp [hD, hMod]
+      · simp [hD, upd, hEq, hMod]
+
+/-- Theorem 13: Non-force `copyUnlink` NEVER deletes a user-modified managed copy (`rh ≠ ah`)
+    and preserves its exact user content. -/
+theorem copyUnlink_preserves_userModifiedCopy {Target Content Hash Src : Type}
+    [DecidableEq Target] [DecidableEq Hash]
+    (st : CopyState Target Content Hash Src) (t : Target)
+    (s : Src) (c : Content) (rh ah : Hash)
+    (hMod : st.fs t = .managedCopy s c rh ah) (hDrift : rh ≠ ah) :
+    (copyUnlink st t).fs t = .managedCopy s c rh ah := by
+  unfold copyUnlink
+  simp [hMod, hDrift]
+
+/-- Theorem 14: `copyUnlink` cleanly removes an unmodified managed copy (`rh = ah`)
+    and clears its fingerprint state entry. -/
+theorem copyUnlink_removes_cleanManagedCopy {Target Content Hash Src : Type}
+    [DecidableEq Target] [DecidableEq Hash]
+    (st : CopyState Target Content Hash Src) (t : Target)
+    (s : Src) (c : Content) (h : Hash)
+    (hClean : st.fs t = .managedCopy s c h h) :
+    (copyUnlink st t).fs t = .empty ∧ (copyUnlink st t).stateStore t = none := by
+  unfold copyUnlink
+  simp [hClean, upd]
+
+/-- Theorem 15: Copy-mode `add`-then-rollback restores the EXACT pre-operation filesystem
+    and fingerprint state store (for empty, userFile, clean copy, or modified copy). -/
+theorem copyAddRollback_exact_restoration {Target Content Hash Src : Type}
+    [DecidableEq Target] [DecidableEq Hash]
+    (st : CopyState Target Content Hash Src) (t : Target) (src : Src) (c : Content) (h : Hash) :
+    copyAddRollback st t (copyAddBegin st t src c h) = st := by
+  cases st with
+  | mk fs stateStore manifest =>
+    cases hfs : fs t with
+    | empty =>
+      simp only [copyAddBegin, copyAddRollback, hfs]
+      congr 1
+      · funext x
+        by_cases hx : x = t
+        · subst hx; simp [upd, hfs]
+        · simp [upd, hx]
+      · funext x
+        by_cases hx : x = t <;> simp [upd, hx]
+    | userFile uc =>
+      simp only [copyAddBegin, copyAddRollback, hfs]
+      congr 1
+      · funext x
+        by_cases hx : x = t
+        · subst hx; simp [upd, hfs]
+        · simp [upd, hx]
+      · funext x
+        by_cases hx : x = t <;> simp [upd, hx]
+    | managedCopy s' c' rh' ah' =>
+      by_cases hD : rh' = ah'
+      · simp [copyAddBegin, copyAddRollback, hfs, hD]
+        constructor
+        · funext x
+          by_cases hx : x = t
+          · subst hx; simp [upd, hfs, hD]
+          · simp [upd, hx]
+        · funext x
+          by_cases hx : x = t <;> simp [upd, hx]
+      · simp [copyAddBegin, copyAddRollback, hfs, hD]
+        constructor
+        · funext x
+          by_cases hx : x = t
+          · subst hx; simp [upd, hfs]
+          · simp [upd, hx]
+        · funext x
+          by_cases hx : x = t <;> simp [upd, hx]
+
+/-- Theorem 16: Copy-mode `copyApply` is strictly idempotent while preserving user-modified copies. -/
+theorem copyApply_idempotent {Target Content Hash Src : Type} [DecidableEq Hash]
+    (srcContent : Src → Content) (srcHash : Src → Hash)
+    (st : CopyState Target Content Hash Src) :
+    copyApply srcContent srcHash (copyApply srcContent srcHash st) =
+      copyApply srcContent srcHash st := by
+  cases st with
+  | mk fs stateStore manifest =>
+    simp only [copyApply]
+    congr 1
+    funext t
+    cases hfs : fs t with
+    | empty =>
+      cases hm : manifest t <;> simp
+    | userFile c =>
+      simp
+    | managedCopy s c rh ah =>
+      by_cases hD : rh ≠ ah
+      · simp [hD]
+      · cases hm : manifest t <;> simp [hD]
+
 end AiRulesSync

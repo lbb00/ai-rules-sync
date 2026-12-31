@@ -414,4 +414,190 @@ describe('Fuzz: dotfile / any mode (DotfileManager, FileSystemSource, DotfileCom
             { numRuns: 40 }
         );
     });
+
+    it('stateful fuzzing of copy / hardlink / auto fallback modes, user-edit drift protection, idempotency, and rollback', async () => {
+        const ALIASES = ['a.conf', 'b.conf', 'c.conf'];
+        const SOURCES = ['s1.conf', 's2.conf'];
+
+        type ModeOp =
+            | { op: 'add'; alias: string; src: string; mode: 'copy' | 'hardlink' | 'auto'; failManifest: boolean }
+            | { op: 'userEdit'; alias: string; content: string }
+            | { op: 'createUserFile'; alias: string; content: string }
+            | { op: 'apply' }
+            | { op: 'remove'; alias: string; force: boolean }
+            | { op: 'unstow' };
+
+        const opArb: fc.Arbitrary<ModeOp> = fc.oneof(
+            fc.record({
+                op: fc.constant('add' as const),
+                alias: fc.constantFrom(...ALIASES),
+                src: fc.constantFrom(...SOURCES),
+                mode: fc.constantFrom('copy' as const, 'hardlink' as const, 'auto' as const),
+                failManifest: fc.boolean(),
+            }),
+            fc.record({
+                op: fc.constant('userEdit' as const),
+                alias: fc.constantFrom(...ALIASES),
+                content: fc.string({ minLength: 1, maxLength: 24 }).map(s => `USER_EDIT:${s}`),
+            }),
+            fc.record({
+                op: fc.constant('createUserFile' as const),
+                alias: fc.constantFrom(...ALIASES),
+                content: fc.string({ minLength: 1, maxLength: 24 }).map(s => `UNMANAGED:${s}`),
+            }),
+            fc.record({ op: fc.constant('apply' as const) }),
+            fc.record({
+                op: fc.constant('remove' as const),
+                alias: fc.constantFrom(...ALIASES),
+                force: fc.boolean(),
+            }),
+            fc.record({ op: fc.constant('unstow' as const) })
+        );
+
+        await fc.assert(
+            fc.asyncProperty(
+                fc.array(opArb, { minLength: 1, maxLength: 16 }),
+                fc.boolean(), // simulate EPERM on symlink in auto mode
+                async (ops, simulateEperm) => {
+                    const runDir = await fs.mkdtemp(path.join(baseTmp, 'fallback-fuzz-'));
+                    const rootDir = path.join(runDir, 'proj');
+                    const sourceDir = path.join(runDir, 'src');
+                    const manifestPath = path.join(runDir, 'manifest.json');
+                    await fs.ensureDir(rootDir);
+                    await fs.ensureDir(sourceDir);
+                    for (const s of SOURCES) {
+                        await fs.writeFile(path.join(sourceDir, s), `SRC:${s}`, 'utf8');
+                    }
+
+                    const faultManifest = new FaultInjectingManifest(new JsonManifest(manifestPath));
+                    const manager = new DotfileManager({
+                        name: 'fallback-fuzz',
+                        source: new FileSystemSource(sourceDir),
+                        targetRoot: rootDir,
+                        targetDir: '.cfg',
+                        manifest: faultManifest,
+                        linkMode: 'auto',
+                        linkPrimitives: simulateEperm
+                            ? {
+                                  async symlink() {
+                                      const e = new Error('EPERM: simulated unprivileged symlink') as NodeJS.ErrnoException;
+                                      e.code = 'EPERM';
+                                      throw e;
+                                  },
+                              }
+                            : undefined,
+                    });
+
+                    // Track protected contents: unmanaged user files (NEVER deleted) and user-edited copies (protected unless force remove)
+                    const unmanagedFiles = new Map<string, string>();
+                    const userEditedCopies = new Map<string, string>();
+                    const targetPathOf = (alias: string) => path.join(rootDir, '.cfg', alias);
+
+                    for (const step of ops) {
+                        if (step.op === 'createUserFile') {
+                            const p = targetPathOf(step.alias);
+                            const st = await fs.lstat(p).catch(() => null);
+                            const man = await faultManifest.readAll();
+                            if (!st && !man[step.alias]) {
+                                await fs.ensureDir(path.dirname(p));
+                                await fs.writeFile(p, step.content, 'utf8');
+                                unmanagedFiles.set(step.alias, step.content);
+                            }
+                        } else if (step.op === 'userEdit') {
+                            const p = targetPathOf(step.alias);
+                            const st = await fs.lstat(p).catch(() => null);
+                            if (st && !st.isSymbolicLink() && !unmanagedFiles.has(step.alias)) {
+                                // Only edit if it's a copy (not a hardlink sharing inode with source)
+                                const srcStats = await Promise.all(
+                                    SOURCES.map(s => fs.lstat(path.join(sourceDir, s)))
+                                );
+                                const isHardlink = srcStats.some(ss => ss.ino === st.ino);
+                                if (!isHardlink) {
+                                    await fs.writeFile(p, step.content, 'utf8');
+                                    userEditedCopies.set(step.alias, step.content);
+                                }
+                            }
+                        } else if (step.op === 'add') {
+                            const p = targetPathOf(step.alias);
+                            const hadBefore = (await fs.lstat(p).catch(() => null)) !== null;
+                            const contentBefore = hadBefore && !(await fs.lstat(p)).isSymbolicLink()
+                                ? await fs.readFile(p, 'utf8')
+                                : null;
+
+                            faultManifest.failNextWrite = step.failManifest;
+                            try {
+                                const res = await manager.add(step.src, {
+                                    alias: step.alias,
+                                    linkMode: step.mode,
+                                });
+                                if (unmanagedFiles.has(step.alias) || userEditedCopies.has(step.alias)) {
+                                    expect(res.linked).toBe(false);
+                                }
+                            } catch {
+                                // Injected manifest write failure: exact rollback must have occurred
+                                const stAfter = await fs.lstat(p).catch(() => null);
+                                if (!hadBefore) {
+                                    expect(stAfter).toBeNull();
+                                } else if (contentBefore !== null && stAfter && !stAfter.isSymbolicLink()) {
+                                    expect(await fs.readFile(p, 'utf8')).toBe(contentBefore);
+                                }
+                            } finally {
+                                faultManifest.failNextWrite = false;
+                            }
+                        } else if (step.op === 'apply') {
+                            await manager.apply();
+                            // Idempotency check: second apply leaves every target's status identical
+                            const st1 = await manager.status();
+                            await manager.apply();
+                            const st2 = await manager.status();
+                            expect(st2).toEqual(st1);
+                        } else if (step.op === 'remove') {
+                            await manager.remove(step.alias, { force: step.force });
+                            if (userEditedCopies.has(step.alias)) {
+                                if (step.force) {
+                                    userEditedCopies.delete(step.alias);
+                                } else {
+                                    // Preserved on disk, now unmanaged
+                                    unmanagedFiles.set(step.alias, userEditedCopies.get(step.alias)!);
+                                    userEditedCopies.delete(step.alias);
+                                }
+                            }
+                        } else if (step.op === 'unstow') {
+                            await manager.unstow();
+                            for (const [k, v] of userEditedCopies.entries()) {
+                                unmanagedFiles.set(k, v);
+                            }
+                            userEditedCopies.clear();
+                        }
+
+                        // Invariant 1: Every unmanaged user file is strictly preserved
+                        for (const [alias, expected] of unmanagedFiles.entries()) {
+                            const p = targetPathOf(alias);
+                            const st = await fs.lstat(p).catch(() => null);
+                            expect(st).not.toBeNull();
+                            expect(st!.isSymbolicLink()).toBe(false);
+                            expect(await fs.readFile(p, 'utf8')).toBe(expected);
+                        }
+
+                        // Invariant 2: Every user-edited managed copy is strictly preserved
+                        for (const [alias, expected] of userEditedCopies.entries()) {
+                            const p = targetPathOf(alias);
+                            const st = await fs.lstat(p).catch(() => null);
+                            expect(st).not.toBeNull();
+                            expect(st!.isSymbolicLink()).toBe(false);
+                            expect(await fs.readFile(p, 'utf8')).toBe(expected);
+                        }
+
+                        // Invariant 3: Zero leaked .dotany-rollback-* temp files
+                        const cfgDir = path.join(rootDir, '.cfg');
+                        if (await fs.pathExists(cfgDir)) {
+                            const entries = await fs.readdir(cfgDir);
+                            expect(entries.filter(e => e.includes('.dotany-rollback-'))).toEqual([]);
+                        }
+                    }
+                }
+            ),
+            { numRuns: 60 }
+        );
+    });
 });

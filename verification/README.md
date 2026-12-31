@@ -29,7 +29,7 @@ Location: `verification/tla/`
 - `SyncEngine.tla` & `SyncEngine.cfg`:
   Models the 1.0 sync & rollback state machine (`TypeOK`, `UserFilePreservation`, `RollbackConsistency`, `NoOrphanManagedLinks`, `CleanEmptyManifestHasNoManagedLinks`, `ApplyIdempotency`).
 - `DotfileAnySync.tla` & `DotfileAnySync.cfg`:
-  Models general `dotfile` / `any` arbitrary target path resolution, root-boundary safety against out-of-root targets, pre-existing unmanaged user file preservation, `import` source backup & exact rollback with zero leaked backups, clean `unstow`, and `apply` idempotency (`TypeOK`, `RootBoundarySafety`, `UserFilePreservation`, `BackupAndRollbackConsistency`, `NoLeakedBackupsWhenIdle`, `NoOrphanManagedLinks`, `CleanUnstowNoManagedLinks`, `ApplyIdempotency`).
+  Models general `dotfile` / `any` arbitrary target path resolution, cross-platform `copy` fallback mode with SHA-256 managed content-hash drift (`CleanManagedCopy` vs `UserModifiedCopy`), root-boundary safety against out-of-root targets, pre-existing unmanaged user file & user-modified copy preservation, `import` source backup & exact rollback with zero leaked backups, clean `unstow`, and `apply` idempotency (`TypeOK`, `RootBoundarySafety`, `UserFilePreservation`, `UserModifiedCopyPreservation`, `BackupAndRollbackConsistency`, `NoLeakedBackupsWhenIdle`, `NoOrphanManagedLinks`, `CleanUnstowNoManagedLinks`, `ApplyIdempotency`).
 
 Run both TLA+ specs (requires Java and `tla2tools.jar`, override path via `TLA2TOOLS_JAR`):
 ```bash
@@ -41,7 +41,7 @@ pnpm run verify:tla
 Location: `verification/lean/`
 - `AiRulesSync/ConfigMerge.lean` (13 theorems): 3-layer merge precedence, associativity, idempotency, identity laws, and 4-tier `resolveSourceDir` precedence.
 - `AiRulesSync/SyncModel.lean` (7 theorems): `applyState` idempotency, unmanaged user file preservation across all operations, exact state restoration on `add` and `import` rollback, and zero orphan managed links after `unstow`.
-- `AiRulesSync/DotfileAny.lean` (11 theorems): `validateTargetPath` soundness (lexical + realpath symlinked-parent boundary), null-byte / absolute-escape / symlink-escape rejection, invalid-path state invariance, user-file preservation, `add` rollback exact restoration, `import` backup-and-rollback exact restoration (including zero leaked backups), `apply` idempotency, and clean `unstow`.
+- `AiRulesSync/DotfileAny.lean` (16 theorems): `validateTargetPath` soundness (lexical + realpath symlinked-parent boundary), null-byte / absolute-escape / symlink-escape rejection, invalid-path state invariance, user-file preservation, `add` rollback exact restoration, `import` backup-and-rollback exact restoration (including zero leaked backups), `apply` idempotency, clean `unstow`, and `copy`-mode managed SHA-256 fingerprint preservation (user-modified copies never silently overwritten/deleted, clean copies removed, exact rollback restoration, and idempotent `copyApply`).
 
 Run (requires Lean 4 / `lake`, pinned to `v4.14.0`):
 ```bash

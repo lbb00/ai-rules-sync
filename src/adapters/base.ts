@@ -9,7 +9,7 @@ import { AiRulesSyncManifest } from '../plugin/ai-rules-sync-manifest.js';
 import { UserRulesSyncManifest } from '../plugin/user-rules-sync-manifest.js';
 import type { DotfileManager } from '../dotany/manager.js';
 import { RepoConfig } from '../config.js';
-import type { RepoResolverFn } from '../dotany/types.js';
+import type { RepoResolverFn, LinkMode } from '../dotany/types.js';
 
 /**
  * Configuration for creating a base adapter
@@ -27,6 +27,8 @@ export interface AdapterConfig {
     hybridFileSuffixes?: string[];
     resolveSource?: (repoDir: string, rootPath: string, name: string, options?: { sourceFileOverride?: string; sourceDirOverride?: string }) => Promise<any>;
     resolveTargetName?: (name: string, alias?: string, sourceSuffix?: string) => string;
+    /** Optional default link mode for this adapter (defaults to 'auto') */
+    linkMode?: LinkMode;
 }
 
 /**
@@ -48,7 +50,7 @@ export function createBaseAdapter(config: AdapterConfig): SyncAdapter {
         resolveSource: config.resolveSource,
         resolveTargetName: config.resolveTargetName,
 
-        forProject(projectPath: string, repoOrResolver: RepoConfig | RepoResolverFn | null, isLocal?: boolean, isUser?: boolean): DotfileManager {
+        forProject(projectPath: string, repoOrResolver: RepoConfig | RepoResolverFn | null, isLocal?: boolean, isUser?: boolean, linkMode?: LinkMode): DotfileManager {
             return dotfile.create({
                 name: config.name,
                 source: new GitRepoSource(repoOrResolver, config),
@@ -59,6 +61,7 @@ export function createBaseAdapter(config: AdapterConfig): SyncAdapter {
                     : new AiRulesSyncManifest(projectPath, config.configPath, isLocal),
                 resolveTargetName: config.resolveTargetName,
                 knownSuffixes: config.mode === 'hybrid' ? config.hybridFileSuffixes : config.fileSuffixes,
+                linkMode: linkMode ?? config.linkMode,
             });
         },
 
@@ -88,6 +91,7 @@ export function createBaseAdapter(config: AdapterConfig): SyncAdapter {
                 alias: options.alias,
                 targetDir: options.targetDir,
                 repoUrl: options.repo.url,
+                linkMode: options.linkMode ?? config.linkMode,
             });
         },
 

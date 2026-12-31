@@ -10,32 +10,38 @@ EmptySlot == [kind |-> "Empty", src |-> None]
 UserFileSlot == [kind |-> "UserFile", src |-> None]
 BrokenLinkSlot == [kind |-> "BrokenLink", src |-> None]
 LinkSlot(s) == [kind |-> "Link", src |-> s]
+CleanManagedCopySlot(s) == [kind |-> "CleanManagedCopy", src |-> s]
+UserModifiedCopySlot(s) == [kind |-> "UserModifiedCopy", src |-> s]
+
+IsProtectedSlot(slot) == slot.kind \in {"UserFile", "UserModifiedCopy"}
+IsCleanManagedSlot(slot) == slot.kind \in {"Link", "CleanManagedCopy"}
 
 SlotStates ==
     {EmptySlot, UserFileSlot, BrokenLinkSlot}
-    \cup [kind : {"Link"}, src : Sources]
+    \cup [kind : {"Link", "CleanManagedCopy", "UserModifiedCopy"}, src : Sources]
 
 SourceStates == {"Absent", "Orig", "Imported"}
 BackupStates == {None, "Orig", "Imported"}
 Phases == {"Idle", "AddingLink", "ImportingWithBackup", "Applying"}
 
 VARIABLES
-    fs,             \* [AllTargets -> SlotStates]
-    sourceStore,    \* [Sources -> SourceStates]
-    backupStore,    \* [Sources -> BackupStates]
-    manifest,       \* [InsideTargets -> Sources \cup {None}]
-    userTargets,    \* SUBSET AllTargets: unmanaged real user files
-    phase,          \* Current phase of DotfileManager
-    activeTarget,   \* Target path currently undergoing a multi-step op
-    activeSrc,      \* Source asset currently being linked/imported
-    preFs,          \* Pre-op snapshot of fs
-    preSourceStore, \* Pre-op snapshot of sourceStore
-    preManifest,    \* Pre-op snapshot of manifest
-    pendingApply,   \* Remaining InsideTargets during apply()
-    rolledBack      \* TRUE immediately after a failure-induced rollback
+    fs,                  \* [AllTargets -> SlotStates]
+    sourceStore,         \* [Sources -> SourceStates]
+    backupStore,         \* [Sources -> BackupStates]
+    manifest,            \* [InsideTargets -> Sources \cup {None}]
+    userTargets,         \* SUBSET AllTargets: unmanaged real user files
+    modifiedCopyTargets, \* SUBSET InsideTargets: managed copies edited by user (hash mismatch)
+    phase,               \* Current phase of DotfileManager
+    activeTarget,        \* Target path currently undergoing a multi-step op
+    activeSrc,           \* Source asset currently being linked/copied/imported
+    preFs,               \* Pre-op snapshot of fs
+    preSourceStore,      \* Pre-op snapshot of sourceStore
+    preManifest,         \* Pre-op snapshot of manifest
+    pendingApply,        \* Remaining InsideTargets during apply()
+    rolledBack           \* TRUE immediately after a failure-induced rollback
 
-vars == <<fs, sourceStore, backupStore, manifest, userTargets, phase,
-          activeTarget, activeSrc, preFs, preSourceStore, preManifest,
+vars == <<fs, sourceStore, backupStore, manifest, userTargets, modifiedCopyTargets,
+          phase, activeTarget, activeSrc, preFs, preSourceStore, preManifest,
           pendingApply, rolledBack>>
 
 Init ==
@@ -44,6 +50,7 @@ Init ==
     /\ backupStore = [s \in Sources |-> None]
     /\ manifest = [t \in InsideTargets |-> None]
     /\ userTargets = {}
+    /\ modifiedCopyTargets = {}
     /\ phase = "Idle"
     /\ activeTarget = None
     /\ activeSrc = None
@@ -61,8 +68,8 @@ CreateUserFile(t) ==
     /\ fs' = [fs EXCEPT ![t] = UserFileSlot]
     /\ userTargets' = userTargets \cup {t}
     /\ rolledBack' = FALSE
-    /\ UNCHANGED <<sourceStore, backupStore, manifest, phase, activeTarget, activeSrc,
-                   preFs, preSourceStore, preManifest, pendingApply>>
+    /\ UNCHANGED <<sourceStore, backupStore, manifest, modifiedCopyTargets, phase, activeTarget,
+                   activeSrc, preFs, preSourceStore, preManifest, pendingApply>>
 
 \* Environment creates a stale/dangling symlink inside targetRoot
 CreateBrokenLink(t) ==
@@ -72,8 +79,19 @@ CreateBrokenLink(t) ==
     /\ manifest[t] = None
     /\ fs' = [fs EXCEPT ![t] = BrokenLinkSlot]
     /\ rolledBack' = FALSE
-    /\ UNCHANGED <<sourceStore, backupStore, manifest, userTargets, phase, activeTarget, activeSrc,
-                   preFs, preSourceStore, preManifest, pendingApply>>
+    /\ UNCHANGED <<sourceStore, backupStore, manifest, userTargets, modifiedCopyTargets, phase,
+                   activeTarget, activeSrc, preFs, preSourceStore, preManifest, pendingApply>>
+
+\* Environment edits a CleanManagedCopy on disk -> SHA-256 fingerprint mismatch (UserModifiedCopy)
+UserEditCopy(t) ==
+    /\ phase = "Idle"
+    /\ t \in InsideTargets
+    /\ fs[t].kind = "CleanManagedCopy"
+    /\ fs' = [fs EXCEPT ![t] = UserModifiedCopySlot(fs[t].src)]
+    /\ modifiedCopyTargets' = modifiedCopyTargets \cup {t}
+    /\ rolledBack' = FALSE
+    /\ UNCHANGED <<sourceStore, backupStore, manifest, userTargets, phase, activeTarget,
+                   activeSrc, preFs, preSourceStore, preManifest, pendingApply>>
 
 \* Adversarial target path (.. / absolute escape / symlinked parent dir):
 \* assertSafeTargetPath rejects before mutating fs, sourceStore, or manifest.
@@ -81,17 +99,17 @@ AttemptUnsafeAdd(t, src) ==
     /\ phase = "Idle"
     /\ t \in OutsideTargets
     /\ rolledBack' = FALSE
-    /\ UNCHANGED <<fs, sourceStore, backupStore, manifest, userTargets, phase, activeTarget, activeSrc,
-                   preFs, preSourceStore, preManifest, pendingApply>>
+    /\ UNCHANGED <<fs, sourceStore, backupStore, manifest, userTargets, modifiedCopyTargets,
+                   phase, activeTarget, activeSrc, preFs, preSourceStore, preManifest, pendingApply>>
 
-\* Step 1 of DotfileManager.add(src, { alias: t }) for validated inside target:
+\* Step 1 of DotfileManager.add(src, { alias: t, linkMode: 'symlink' }) for validated inside target:
 BeginAdd(t, src) ==
     /\ phase = "Idle"
     /\ t \in InsideTargets
-    /\ IF fs[t].kind = "UserFile"
+    /\ IF IsProtectedSlot(fs[t])
        THEN /\ rolledBack' = FALSE
-            /\ UNCHANGED <<fs, sourceStore, backupStore, manifest, userTargets, phase,
-                           activeTarget, activeSrc, preFs, preSourceStore, preManifest, pendingApply>>
+            /\ UNCHANGED <<fs, sourceStore, backupStore, manifest, userTargets, modifiedCopyTargets,
+                           phase, activeTarget, activeSrc, preFs, preSourceStore, preManifest, pendingApply>>
        ELSE /\ preFs' = fs
             /\ preSourceStore' = sourceStore
             /\ preManifest' = manifest
@@ -100,7 +118,25 @@ BeginAdd(t, src) ==
             /\ activeTarget' = t
             /\ activeSrc' = src
             /\ rolledBack' = FALSE
-            /\ UNCHANGED <<sourceStore, backupStore, manifest, userTargets, pendingApply>>
+            /\ UNCHANGED <<sourceStore, backupStore, manifest, userTargets, modifiedCopyTargets, pendingApply>>
+
+\* Step 1 of DotfileManager.add(src, { alias: t, linkMode: 'copy' }) fallback mode:
+BeginAddCopy(t, src) ==
+    /\ phase = "Idle"
+    /\ t \in InsideTargets
+    /\ IF IsProtectedSlot(fs[t])
+       THEN /\ rolledBack' = FALSE
+            /\ UNCHANGED <<fs, sourceStore, backupStore, manifest, userTargets, modifiedCopyTargets,
+                           phase, activeTarget, activeSrc, preFs, preSourceStore, preManifest, pendingApply>>
+       ELSE /\ preFs' = fs
+            /\ preSourceStore' = sourceStore
+            /\ preManifest' = manifest
+            /\ fs' = [fs EXCEPT ![t] = CleanManagedCopySlot(src)]
+            /\ phase' = "AddingLink"
+            /\ activeTarget' = t
+            /\ activeSrc' = src
+            /\ rolledBack' = FALSE
+            /\ UNCHANGED <<sourceStore, backupStore, manifest, userTargets, modifiedCopyTargets, pendingApply>>
 
 CommitAdd ==
     /\ phase = "AddingLink"
@@ -109,7 +145,8 @@ CommitAdd ==
     /\ activeTarget' = None
     /\ activeSrc' = None
     /\ rolledBack' = FALSE
-    /\ UNCHANGED <<fs, sourceStore, backupStore, userTargets, preFs, preSourceStore, preManifest, pendingApply>>
+    /\ UNCHANGED <<fs, sourceStore, backupStore, userTargets, modifiedCopyTargets,
+                   preFs, preSourceStore, preManifest, pendingApply>>
 
 FailAddAndRollback ==
     /\ phase = "AddingLink"
@@ -118,7 +155,8 @@ FailAddAndRollback ==
     /\ activeTarget' = None
     /\ activeSrc' = None
     /\ rolledBack' = TRUE
-    /\ UNCHANGED <<sourceStore, backupStore, manifest, userTargets, preFs, preSourceStore, preManifest, pendingApply>>
+    /\ UNCHANGED <<sourceStore, backupStore, manifest, userTargets, modifiedCopyTargets,
+                   preFs, preSourceStore, preManifest, pendingApply>>
 
 \* Step 1 of DotfileManager.import(t, src, { force: true }):
 \* Back up existing sourceStore[src], copy user file to sourceStore[src], remove fs[t].
@@ -137,7 +175,7 @@ BeginImportWithBackup(t, src) ==
     /\ activeTarget' = t
     /\ activeSrc' = src
     /\ rolledBack' = FALSE
-    /\ UNCHANGED <<manifest, userTargets, pendingApply>>
+    /\ UNCHANGED <<manifest, userTargets, modifiedCopyTargets, pendingApply>>
 
 CommitImport ==
     /\ phase = "ImportingWithBackup"
@@ -149,7 +187,7 @@ CommitImport ==
     /\ activeTarget' = None
     /\ activeSrc' = None
     /\ rolledBack' = FALSE
-    /\ UNCHANGED <<sourceStore, preFs, preSourceStore, preManifest, pendingApply>>
+    /\ UNCHANGED <<sourceStore, modifiedCopyTargets, preFs, preSourceStore, preManifest, pendingApply>>
 
 FailImportAndRollback ==
     /\ phase = "ImportingWithBackup"
@@ -161,26 +199,39 @@ FailImportAndRollback ==
     /\ activeTarget' = None
     /\ activeSrc' = None
     /\ rolledBack' = TRUE
-    /\ UNCHANGED <<manifest, userTargets, preFs, preSourceStore, preManifest, pendingApply>>
+    /\ UNCHANGED <<manifest, userTargets, modifiedCopyTargets, preFs, preSourceStore, preManifest, pendingApply>>
 
+\* Non-force remove: deletes symlinks and clean managed copies; preserves UserFile and UserModifiedCopy
 Remove(t) ==
     /\ phase = "Idle"
     /\ t \in InsideTargets
-    /\ fs' = IF fs[t].kind = "UserFile" THEN fs ELSE [fs EXCEPT ![t] = EmptySlot]
+    /\ IF fs[t].kind = "UserModifiedCopy"
+       THEN /\ fs' = [fs EXCEPT ![t] = UserFileSlot]
+            /\ userTargets' = userTargets \cup {t}
+            /\ modifiedCopyTargets' = modifiedCopyTargets \ {t}
+       ELSE /\ fs' = IF fs[t].kind = "UserFile" THEN fs ELSE [fs EXCEPT ![t] = EmptySlot]
+            /\ userTargets' = userTargets
+            /\ modifiedCopyTargets' = modifiedCopyTargets
     /\ manifest' = [manifest EXCEPT ![t] = None]
     /\ rolledBack' = FALSE
-    /\ UNCHANGED <<sourceStore, backupStore, userTargets, phase, activeTarget, activeSrc,
+    /\ UNCHANGED <<sourceStore, backupStore, phase, activeTarget, activeSrc,
                    preFs, preSourceStore, preManifest, pendingApply>>
 
+\* Non-force unstow: removes clean managed links/copies; preserves UserFile and UserModifiedCopy
 Unstow ==
     /\ phase = "Idle"
-    /\ fs' = [t \in AllTargets |->
-                IF t \in InsideTargets /\ manifest[t] # None /\ fs[t].kind # "UserFile"
-                THEN EmptySlot
-                ELSE fs[t]]
+    /\ LET released == {t \in InsideTargets : manifest[t] # None /\ fs[t].kind = "UserModifiedCopy"}
+       IN /\ fs' = [t \in AllTargets |->
+                     IF t \in released
+                     THEN UserFileSlot
+                     ELSE IF t \in InsideTargets /\ manifest[t] # None /\ fs[t].kind # "UserFile"
+                     THEN EmptySlot
+                     ELSE fs[t]]
+          /\ userTargets' = userTargets \cup released
+          /\ modifiedCopyTargets' = modifiedCopyTargets \ released
     /\ manifest' = [t \in InsideTargets |-> None]
     /\ rolledBack' = FALSE
-    /\ UNCHANGED <<sourceStore, backupStore, userTargets, phase, activeTarget, activeSrc,
+    /\ UNCHANGED <<sourceStore, backupStore, phase, activeTarget, activeSrc,
                    preFs, preSourceStore, preManifest, pendingApply>>
 
 BeginApply ==
@@ -188,33 +239,37 @@ BeginApply ==
     /\ pendingApply' = {t \in InsideTargets : manifest[t] # None}
     /\ phase' = "Applying"
     /\ rolledBack' = FALSE
-    /\ UNCHANGED <<fs, sourceStore, backupStore, manifest, userTargets, activeTarget, activeSrc,
-                   preFs, preSourceStore, preManifest>>
+    /\ UNCHANGED <<fs, sourceStore, backupStore, manifest, userTargets, modifiedCopyTargets,
+                   activeTarget, activeSrc, preFs, preSourceStore, preManifest>>
 
 StepApply(t) ==
     /\ phase = "Applying"
     /\ t \in pendingApply
-    /\ fs' = IF fs[t].kind = "UserFile"
+    /\ fs' = IF IsProtectedSlot(fs[t])
               THEN fs
+              ELSE IF fs[t].kind = "CleanManagedCopy"
+              THEN [fs EXCEPT ![t] = CleanManagedCopySlot(manifest[t])]
               ELSE [fs EXCEPT ![t] = LinkSlot(manifest[t])]
     /\ pendingApply' = pendingApply \ {t}
     /\ rolledBack' = FALSE
-    /\ UNCHANGED <<sourceStore, backupStore, manifest, userTargets, phase, activeTarget, activeSrc,
-                   preFs, preSourceStore, preManifest>>
+    /\ UNCHANGED <<sourceStore, backupStore, manifest, userTargets, modifiedCopyTargets,
+                   phase, activeTarget, activeSrc, preFs, preSourceStore, preManifest>>
 
 FinishApply ==
     /\ phase = "Applying"
     /\ pendingApply = {}
     /\ phase' = "Idle"
     /\ rolledBack' = FALSE
-    /\ UNCHANGED <<fs, sourceStore, backupStore, manifest, userTargets, activeTarget, activeSrc,
-                   preFs, preSourceStore, preManifest, pendingApply>>
+    /\ UNCHANGED <<fs, sourceStore, backupStore, manifest, userTargets, modifiedCopyTargets,
+                   activeTarget, activeSrc, preFs, preSourceStore, preManifest, pendingApply>>
 
 Next ==
     \/ \E t \in AllTargets : CreateUserFile(t)
     \/ \E t \in InsideTargets : CreateBrokenLink(t)
+    \/ \E t \in InsideTargets : UserEditCopy(t)
     \/ \E t \in OutsideTargets, src \in Sources : AttemptUnsafeAdd(t, src)
     \/ \E t \in InsideTargets, src \in Sources : BeginAdd(t, src)
+    \/ \E t \in InsideTargets, src \in Sources : BeginAddCopy(t, src)
     \/ CommitAdd
     \/ FailAddAndRollback
     \/ \E t \in InsideTargets, src \in Sources : BeginImportWithBackup(t, src)
@@ -236,6 +291,7 @@ TypeOK ==
     /\ backupStore \in [Sources -> BackupStates]
     /\ manifest \in [InsideTargets -> Sources \cup {None}]
     /\ userTargets \subseteq AllTargets
+    /\ modifiedCopyTargets \subseteq InsideTargets
     /\ phase \in Phases
     /\ activeTarget \in InsideTargets \cup {None}
     /\ activeSrc \in Sources \cup {None}
@@ -251,7 +307,11 @@ UserFilePreservation ==
     \A t \in userTargets :
         (phase = "ImportingWithBackup" /\ activeTarget = t) \/ (fs[t] = UserFileSlot)
 
-\* 3. Any failed operation rolls back fs, sourceStore, and manifest identically with no leaked backup
+\* 3. User-modified managed copies (SHA-256 drift) are NEVER silently overwritten or deleted
+UserModifiedCopyPreservation ==
+    \A t \in modifiedCopyTargets : fs[t].kind = "UserModifiedCopy"
+
+\* 4. Any failed operation rolls back fs, sourceStore, and manifest identically with no leaked backup
 BackupAndRollbackConsistency ==
     rolledBack =>
         /\ fs = preFs
@@ -259,29 +319,32 @@ BackupAndRollbackConsistency ==
         /\ manifest = preManifest
         /\ \A s \in Sources : backupStore[s] = None
 
-\* 4. No temporary backup files are left behind once Idle
+\* 5. No temporary backup files are left behind once Idle
 NoLeakedBackupsWhenIdle ==
     phase = "Idle" => \A s \in Sources : backupStore[s] = None
 
-\* 5. Whenever Idle, every managed symlink on disk is backed by an identical manifest entry
+\* 6. Whenever Idle, every clean managed link or copy on disk is backed by an identical manifest entry
 NoOrphanManagedLinks ==
     phase = "Idle" =>
         \A t \in InsideTargets :
-            fs[t].kind = "Link" => (manifest[t] = fs[t].src)
+            IsCleanManagedSlot(fs[t]) => (manifest[t] = fs[t].src)
 
-\* 6. Empty manifest while Idle implies zero managed symlinks anywhere
+\* 7. Empty manifest while Idle implies zero clean managed links or copies anywhere
 CleanUnstowNoManagedLinks ==
     (phase = "Idle" /\ \A t \in InsideTargets : manifest[t] = None) =>
-        \A t \in AllTargets : fs[t].kind # "Link"
+        \A t \in AllTargets : ~IsCleanManagedSlot(fs[t])
 
-\* 7. Idempotency of repeated apply()
+\* 8. Idempotency of repeated apply() across symlink and copy modes
 ApplyIdempotency ==
     (phase = "Idle" /\ \A t \in InsideTargets :
-        (manifest[t] # None /\ fs[t].kind # "UserFile") => fs[t] = LinkSlot(manifest[t]))
+        (manifest[t] # None /\ ~IsProtectedSlot(fs[t])) =>
+            (fs[t] = LinkSlot(manifest[t]) \/ fs[t] = CleanManagedCopySlot(manifest[t])))
     =>
     [t \in AllTargets |->
-        IF t \in InsideTargets /\ manifest[t] # None /\ fs[t].kind # "UserFile"
-        THEN LinkSlot(manifest[t])
+        IF t \in InsideTargets /\ manifest[t] # None /\ ~IsProtectedSlot(fs[t])
+        THEN IF fs[t].kind = "CleanManagedCopy"
+             THEN CleanManagedCopySlot(manifest[t])
+             ELSE LinkSlot(manifest[t])
         ELSE fs[t]] = fs
 
 =============================================================================

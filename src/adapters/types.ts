@@ -1,6 +1,6 @@
 import { RepoConfig } from '../config.js';
 import type { DotfileManager } from '../dotany/manager.js';
-import type { RepoResolverFn } from '../dotany/types.js';
+import type { RepoResolverFn, LinkMode, EffectiveLinkMode } from '../dotany/types.js';
 
 /**
  * SyncAdapter defines how a specific type of AI tool configuration
@@ -64,7 +64,7 @@ export interface SyncAdapter {
      * isUser reads/writes user.json (via UserRulesSyncManifest) and targets
      * userTargetDir instead of targetDir, mirroring link()'s skipIgnore branch.
      */
-    forProject(projectPath: string, repo: RepoConfig | RepoResolverFn | null, isLocal?: boolean, isUser?: boolean): DotfileManager;
+    forProject(projectPath: string, repo: RepoConfig | RepoResolverFn | null, isLocal?: boolean, isUser?: boolean, linkMode?: LinkMode): DotfileManager;
 
     /** Add a dependency to project config */
     addDependency(
@@ -115,6 +115,12 @@ export interface LinkResult {
 
     /** Whether the link was created (false if skipped due to existing non-symlink) */
     linked: boolean;
+
+    /** Concrete link mode used (when linked is true) */
+    effectiveMode?: EffectiveLinkMode;
+
+    /** Canonical SHA-256 content hash when materialized via copy or hardlink */
+    contentHash?: string;
 }
 
 /**
@@ -141,6 +147,9 @@ export interface SyncOptions {
 
     /** When true, skip gitignore/.git/info/exclude management (used for global mode) */
     skipIgnore?: boolean;
+
+    /** Optional per-target link mode override (defaults to 'auto') */
+    linkMode?: LinkMode;
 }
 
 /**
