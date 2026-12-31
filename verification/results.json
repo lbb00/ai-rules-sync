@@ -7,8 +7,8 @@
     "supportedTools": "f427970916a710a2"
   },
   "vitest": {
-    "files": 62,
-    "tests": 511
+    "files": 63,
+    "tests": 515
   },
   "fuzz": {
     "suites": 3,

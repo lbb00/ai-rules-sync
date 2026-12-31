@@ -105,7 +105,7 @@ pnpm run verify:all     # test:fuzz, then verify:tla, then verify:lean
 ```
 
 <!-- AUTO-GENERATED:VITEST_STATS_EN START -->
-The full unit, CLI contract, TLA+ trace conformance, Lean differential, and fuzz suite (**62 test files / 511 tests**) runs with `pnpm exec vitest run`.
+The full unit, CLI contract, TLA+ trace conformance, Lean differential, and fuzz suite (**63 test files / 515 tests**) runs with `pnpm exec vitest run`.
 <!-- AUTO-GENERATED:VITEST_STATS_EN END -->
 
 ## Drift Guards (Model ↔ Code ↔ Docs)

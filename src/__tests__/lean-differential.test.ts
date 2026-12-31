@@ -98,7 +98,7 @@ describeDiff('A4: Lean 4 <-> TypeScript Differential Testing (ais-lean-oracle)',
       const toCfg = (m: Record<string, string>): ProjectConfig =>
         Object.keys(m).length > 0 ? { cursor: { rules: m } } : {};
       const tsMerged = mergeLayeredConfigs(toCfg(u), toCfg(p), toCfg(l));
-      const tsRules = (tsMerged.cursor?.rules ?? {}) as Record<string, string>;
+      const tsRules = ((tsMerged.cursor as { rules?: Record<string, string> } | undefined)?.rules ?? {});
 
       for (const [k, leanVal] of leanOutputs[i]) {
         const tsVal = tsRules[k] ?? null;
