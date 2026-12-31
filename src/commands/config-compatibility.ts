@@ -7,7 +7,7 @@ export interface ConfigCompatibilityReport {
   messages: string[]
 }
 
-const METADATA_KEYS = new Set(['version', 'requiresAis', 'rootPath', 'sourceDir'])
+const METADATA_KEYS = new Set(['version', 'requiresAis', 'rootPath', 'sourceDir', 'plugins'])
 
 function parseVersion(version: string): [number, number, number] | undefined {
   const match = version.match(/^(\d+)\.(\d+)\.(\d+)/)

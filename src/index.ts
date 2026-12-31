@@ -167,8 +167,18 @@ async function main(): Promise<number> {
     await checkAndPromptCompletion();
   }
 
+  // Allow --allow-plugins / --no-plugins in any position (except inside `ais git` passthrough)
+  const parseArgv = rawArgs[0] === 'git'
+    ? process.argv
+    : [
+        process.argv[0],
+        process.argv[1],
+        ...rawArgs.filter(a => a === '--allow-plugins' || a === '--no-plugins'),
+        ...rawArgs.filter(a => a !== '--allow-plugins' && a !== '--no-plugins'),
+      ];
+
   try {
-    await program.parseAsync(process.argv);
+    await program.parseAsync(parseArgv);
     return ExitCode.SUCCESS;
   } catch (error: any) {
     if (error instanceof CliExitSignal) {
