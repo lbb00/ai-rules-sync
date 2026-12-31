@@ -8,7 +8,7 @@ export function collect(value: string, previous: string[]): string[] {
   return previous ? previous.concat([value]) : [value];
 }
 
-export function getAdapterEntryCount(config: ProjectConfig, adapter: SyncAdapter): number {
+function getAdapterEntryCount(config: ProjectConfig, adapter: SyncAdapter): number {
   const [topLevel, subLevel] = adapter.configPath;
 
   const topConfig = (config as any)[topLevel];

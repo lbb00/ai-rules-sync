@@ -18,9 +18,9 @@
 - [x] Step 2: Golden contract tests (`src/__tests__/golden-contract.test.ts`, 4 tests / 18 snapshots green)
 - [x] Step 3: Break cycle (0 SCC), fix 11 layering violations (0 wrong-direction edges), centralize error hierarchy (`src/errors.ts`, `src/runtime.ts`, `src/invariants.ts`, `src/action-plan.ts`, `src/cli/runner.ts`) & confine `process.exit` to 1 call in `src/index.ts`
 - [x] Step 4: Split `src/index.ts` (1,800 -> 160 LOC) into `src/cli/commands/*` and extracted `src/cli/action-helpers.ts` to deduplicate `register.ts` & `tool-group.ts`
-- [ ] Step 5: Split `src/commands/handlers.ts` by use case + clean up dead exports
+- [x] Step 5: Split `src/commands/handlers.ts` (575 -> 19 LOC barrel + 4 use-case modules) & removed/unexported dead code
 - [ ] Step 6: Add `scripts/check-architecture.mjs`, ESLint (0 errors / 0 warnings), CI wiring, edge-case tests
 - [ ] Step 7: Traceability check/update, full verification (`verify:all`, `verify:tla`, `verify:lean`, `verify:diff-lean`, `check:drift`, `docs:check`, `docs:build`, `npm pack --dry-run`, coverage)
 
 ## Next Step
-Implement Step 5: Split `src/commands/handlers.ts` (575 LOC) by use case (`handlers/{context,add,remove,import}.ts`) and clean up dead exports.
+Implement Step 6: Add `scripts/check-architecture.mjs`, ESLint flat config (0 errors / 0 warnings), CI wiring, and edge-case tests.

@@ -7,7 +7,7 @@ import { parseSourceDirParams } from './source-dir-parser.js';
 import { emitJson, runWithStderrLogs } from './output.js';
 import { exitWithCode } from './runner.js';
 
-export function collectValues(value: string, previous: string[]): string[] {
+function collectValues(value: string, previous: string[]): string[] {
   return previous ? previous.concat([value]) : [value];
 }
 
@@ -32,13 +32,13 @@ export function parseSourceDirOption(
   }
 }
 
-export function resolveAddAllExitCode(result: Pick<AddAllResult, 'errors' | 'conflicts'>): ExitCodeValue {
+function resolveAddAllExitCode(result: Pick<AddAllResult, 'errors' | 'conflicts'>): ExitCodeValue {
   if (result.errors.length > 0) return ExitCode.GENERAL_ERROR;
   if (result.conflicts.length > 0) return ExitCode.CONFLICT;
   return ExitCode.SUCCESS;
 }
 
-export function printAddAllSummary(result: AddAllResult, quiet?: boolean): void {
+function printAddAllSummary(result: AddAllResult, quiet?: boolean): void {
   if (quiet) return;
   console.log(chalk.bold('\nSummary:'));
   console.log(chalk.green(`  Installed: ${result.installed}`));

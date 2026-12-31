@@ -76,7 +76,7 @@ async function isFile(targetPath: string): Promise<boolean> {
   }
 }
 
-export interface ImportDetectionResult {
+interface ImportDetectionResult {
   adapter: SyncAdapter;
   resolvedName: string;
 }

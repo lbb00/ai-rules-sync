@@ -68,9 +68,6 @@ export function isJsonMode(): boolean {
   return state.json;
 }
 
-export function isYesMode(): boolean {
-  return state.yes;
-}
 
 /**
  * Returns true when interactive stdin prompting is disallowed:

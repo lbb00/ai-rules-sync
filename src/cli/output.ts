@@ -88,22 +88,3 @@ export function emitCommandError(
 
   return cliError.exitCode;
 }
-
-/**
- * Determine the exit code for a batch operation with errors and/or conflicts.
- */
-export function resolveBatchExitCode(options: {
-  hasConflicts?: boolean;
-  errors?: Array<{ error: string; code?: string }>;
-}): ExitCodeValue {
-  if (options.errors && options.errors.length > 0) {
-    const first = classifyError(new Error(options.errors[0].error));
-    if (first.exitCode === ExitCode.GIT_ERROR) return ExitCode.GIT_ERROR;
-    if (first.exitCode === ExitCode.CONFLICT) return ExitCode.CONFLICT;
-    return ExitCode.GENERAL_ERROR;
-  }
-  if (options.hasConflicts) {
-    return ExitCode.CONFLICT;
-  }
-  return ExitCode.SUCCESS;
-}

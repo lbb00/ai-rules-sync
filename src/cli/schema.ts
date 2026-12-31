@@ -118,7 +118,7 @@ function serializeCommand(cmd: Command, parentPath: string[], includeSubcommands
  * Resolve a dot/space-separated command path (e.g. "skills add" or "cursor.rules.add")
  * against the Commander tree.
  */
-export function findCommandByPath(program: Command, commandPath: string[]): Command | null {
+function findCommandByPath(program: Command, commandPath: string[]): Command | null {
   let current: Command = program;
   for (const segment of commandPath) {
     const next = current.commands.find(

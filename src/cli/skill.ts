@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export function getBundledSkillPath(): string {
+function getBundledSkillPath(): string {
   // Works from both src/cli/skill.ts and dist/cli/skill.js
   return path.resolve(__dirname, '..', '..', 'skills', 'ais', 'SKILL.md');
 }

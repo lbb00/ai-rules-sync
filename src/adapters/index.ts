@@ -546,21 +546,3 @@ export function getAdapter(tool: string, subtype: string): SyncAdapter {
     }
     return adapter;
 }
-
-/**
- * Get the default adapter for a tool
- */
-export function getDefaultAdapter(tool: string): SyncAdapter {
-    const adapter = adapterRegistry.getDefaultForTool(tool);
-    if (!adapter) {
-        throw new Error(`No adapters found for tool "${tool}"`);
-    }
-    return adapter;
-}
-
-/**
- * Get all adapters for a tool
- */
-export function getToolAdapters(tool: string): SyncAdapter[] {
-    return adapterRegistry.getForTool(tool);
-}

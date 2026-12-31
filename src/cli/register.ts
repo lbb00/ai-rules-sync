@@ -25,7 +25,7 @@ import { isJsonMode } from './runtime.js';
 /**
  * Options for registering commands for an adapter
  */
-export interface RegisterCommandsOptions {
+interface RegisterCommandsOptions {
   adapter: SyncAdapter;
   parentCommand: Command;
   programOpts: () => { target?: string; json?: boolean };
