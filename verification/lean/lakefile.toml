@@ -4,3 +4,7 @@ defaultTargets = ["AiRulesSync"]
 
 [[lean_lib]]
 name = "AiRulesSync"
+
+[[lean_exe]]
+name = "ais-lean-oracle"
+root = "AiRulesSync.Oracle"

@@ -1,0 +1,8034 @@
+{
+  "spec": "DotfileAnySync",
+  "seed": 20261231,
+  "depth": 20,
+  "numTraces": 12,
+  "traces": [
+    {
+      "id": 0,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 3,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 4,
+          "action": "Remove",
+          "args": [
+            "t1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 5,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 6,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 7,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 8,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 9,
+          "action": "BeginAddCopy",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 10,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 11,
+          "action": "CreateUserFile",
+          "args": [
+            "esc1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 12,
+          "action": "BeginAddCopy",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 13,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 14,
+          "action": "BeginAddCopy",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 15,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 16,
+          "action": "Remove",
+          "args": [
+            "t1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 17,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 18,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 19,
+          "action": "BeginAddCopy",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": "FALSE ================================================="
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 3,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 4,
+          "action": "CreateUserFile",
+          "args": [
+            "esc1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 5,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 6,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 7,
+          "action": "CreateUserFile",
+          "args": [
+            "t1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 8,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 9,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 10,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 11,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 12,
+          "action": "BeginImportBackup",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "ImportingCopy",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Absent"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "Orig"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 13,
+          "action": "FailImportCopyAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 14,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 15,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 16,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 17,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 18,
+          "action": "BeginImportBackup",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "ImportingCopy",
+          "sourceStore": {
+            "src1": "Absent",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "Orig",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 19,
+          "action": "FailImportCopyAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 20,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": "FALSE ================================================="
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAdd",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 3,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 4,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 5,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 6,
+          "action": "AttemptUnsafeAdd",
+          "args": [
+            "esc1",
+            "src1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 7,
+          "action": "CreateUserFile",
+          "args": [
+            "esc1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 8,
+          "action": "CreateBrokenLink",
+          "args": [
+            "t2"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 9,
+          "action": "BeginAdd",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 10,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 11,
+          "action": "AttemptUnsafeAdd",
+          "args": [
+            "esc1",
+            "src1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 12,
+          "action": "Remove",
+          "args": [
+            "t2"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 13,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 14,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 15,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 16,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 17,
+          "action": "Remove",
+          "args": [
+            "t2"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 18,
+          "action": "BeginAddCopy",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": "FALSE ================================================="
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAddCopy",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 3,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 4,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 5,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 6,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 7,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 8,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 9,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 10,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 11,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 12,
+          "action": "BeginAddCopy",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 13,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 14,
+          "action": "BeginAdd",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 15,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 16,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 17,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 18,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 19,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 20,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 21,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": "TRUE ================================================="
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginApply",
+          "args": [],
+          "phase": "Applying",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 3,
+          "action": "FinishApply",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 4,
+          "action": "CreateUserFile",
+          "args": [
+            "t1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 5,
+          "action": "CreateBrokenLink",
+          "args": [
+            "t2"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 6,
+          "action": "CreateUserFile",
+          "args": [
+            "esc1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 7,
+          "action": "BeginAddCopy",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 8,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 9,
+          "action": "Remove",
+          "args": [
+            "t2"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 10,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 11,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 12,
+          "action": "CreateBrokenLink",
+          "args": [
+            "t2"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 13,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 14,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 15,
+          "action": "BeginImportBackup",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "ImportingCopy",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Absent"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "Orig"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 16,
+          "action": "FailImportCopyAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 17,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": "FALSE ================================================="
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 2,
+          "action": "CreateBrokenLink",
+          "args": [
+            "t2"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 3,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 4,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 5,
+          "action": "BeginAddCopy",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 6,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 7,
+          "action": "CreateUserFile",
+          "args": [
+            "esc1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 8,
+          "action": "BeginApply",
+          "args": [],
+          "phase": "Applying",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 9,
+          "action": "StepApply",
+          "args": [
+            "t1"
+          ],
+          "phase": "Applying",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 10,
+          "action": "StepApply",
+          "args": [
+            "t2"
+          ],
+          "phase": "Applying",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 11,
+          "action": "FinishApply",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 12,
+          "action": "BeginAddCopy",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 13,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 14,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 15,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 16,
+          "action": "AttemptUnsafeAdd",
+          "args": [
+            "esc1",
+            "src1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 17,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 18,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 19,
+          "action": "BeginAdd",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": "FALSE ================================================="
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginApply",
+          "args": [],
+          "phase": "Applying",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 3,
+          "action": "FinishApply",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 4,
+          "action": "BeginAddCopy",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 5,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 6,
+          "action": "BeginAdd",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 7,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 8,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 9,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 10,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 11,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 12,
+          "action": "CreateUserFile",
+          "args": [
+            "esc1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 13,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 14,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 15,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 16,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 17,
+          "action": "BeginAddCopy",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 18,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 19,
+          "action": "BeginAddCopy",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 20,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "src2"
+          },
+          "rolledBack": "TRUE ================================================="
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 3,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 4,
+          "action": "BeginAdd",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 5,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 6,
+          "action": "Remove",
+          "args": [
+            "t2"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 7,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 8,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 9,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 10,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 11,
+          "action": "BeginAddCopy",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 12,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 13,
+          "action": "BeginAddCopy",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 14,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 15,
+          "action": "BeginAdd",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 16,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src1"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 17,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 18,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 19,
+          "action": "BeginAdd",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 20,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src1"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 21,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src1"
+          },
+          "rolledBack": "FALSE ================================================="
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 3,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 4,
+          "action": "AttemptUnsafeAdd",
+          "args": [
+            "esc1",
+            "src2"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 5,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 6,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 7,
+          "action": "Unstow",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 8,
+          "action": "CreateUserFile",
+          "args": [
+            "t1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 9,
+          "action": "CreateBrokenLink",
+          "args": [
+            "t2"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 10,
+          "action": "CreateUserFile",
+          "args": [
+            "esc1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 11,
+          "action": "BeginAddCopy",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 12,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 13,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 14,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 15,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 16,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 17,
+          "action": "Remove",
+          "args": [
+            "t2"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 18,
+          "action": "BeginApply",
+          "args": [],
+          "phase": "Applying",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": "FALSE ================================================="
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAdd",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 3,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 4,
+          "action": "CreateUserFile",
+          "args": [
+            "t2"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 5,
+          "action": "BeginImportBackup",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "ImportingCopy",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Absent"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "Orig"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 6,
+          "action": "FinishImportCopy",
+          "args": [],
+          "phase": "ImportingWithBackup",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Imported"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "Orig"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 7,
+          "action": "CommitImport",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Imported"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 8,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Imported"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 9,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Imported"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 10,
+          "action": "BeginAdd",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Imported"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 11,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Imported"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src1"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 12,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Imported"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 13,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Imported"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 14,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Imported"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 15,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Imported"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 16,
+          "action": "BeginAddCopy",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Imported"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 17,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Imported"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 18,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Imported"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "src2"
+          },
+          "rolledBack": "FALSE ================================================="
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginApply",
+          "args": [],
+          "phase": "Applying",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 3,
+          "action": "FinishApply",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 4,
+          "action": "BeginAdd",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 5,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 6,
+          "action": "Remove",
+          "args": [
+            "t1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 7,
+          "action": "CreateUserFile",
+          "args": [
+            "esc1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 8,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 9,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 10,
+          "action": "BeginApply",
+          "args": [],
+          "phase": "Applying",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 11,
+          "action": "StepApply",
+          "args": [
+            "t2"
+          ],
+          "phase": "Applying",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 12,
+          "action": "FinishApply",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 13,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src1"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 14,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 15,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 16,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 17,
+          "action": "BeginAddCopy",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 18,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 19,
+          "action": "AttemptUnsafeAdd",
+          "args": [
+            "esc1",
+            "src2"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 20,
+          "action": "BeginApply",
+          "args": [],
+          "phase": "Applying",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 21,
+          "action": "StepApply",
+          "args": [
+            "t2"
+          ],
+          "phase": "Applying",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Hardlink",
+              "src": "src2"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "src2"
+          },
+          "rolledBack": "FALSE ================================================="
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 2,
+          "action": "CreateUserFile",
+          "args": [
+            "t2"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 3,
+          "action": "BeginAddCopy",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 4,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 5,
+          "action": "BeginImportBackup",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "ImportingCopy",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Absent"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "Orig"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 6,
+          "action": "FailImportCopyAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 7,
+          "action": "BeginAdd",
+          "args": [
+            "t2",
+            "src1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 8,
+          "action": "BeginAdd",
+          "args": [
+            "t1",
+            "src1"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 9,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 10,
+          "action": "CreateUserFile",
+          "args": [
+            "esc1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "CleanManagedCopy",
+              "src": "src1"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src1",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 11,
+          "action": "Remove",
+          "args": [
+            "t1"
+          ],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 12,
+          "action": "BeginImportBackup",
+          "args": [
+            "t2",
+            "src2"
+          ],
+          "phase": "ImportingCopy",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Absent"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "Orig"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 13,
+          "action": "FinishImportCopy",
+          "args": [],
+          "phase": "ImportingWithBackup",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Imported"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "Orig"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 14,
+          "action": "FailImportAndRollback",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": true
+        },
+        {
+          "stateNum": 15,
+          "action": "BeginAdd",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "None",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 16,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 17,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 18,
+          "action": "CommitAdd",
+          "args": [],
+          "phase": "Idle",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "None"
+          },
+          "rolledBack": false
+        },
+        {
+          "stateNum": 19,
+          "action": "BeginAddHardlink",
+          "args": [
+            "t1",
+            "src2"
+          ],
+          "phase": "AddingLink",
+          "sourceStore": {
+            "src1": "Orig",
+            "src2": "Orig"
+          },
+          "backupStore": {
+            "src1": "None",
+            "src2": "None"
+          },
+          "fs": {
+            "esc1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "t1": {
+              "kind": "Hardlink",
+              "src": "src2"
+            },
+            "t2": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "manifest": {
+            "t1": "src2",
+            "t2": "None"
+          },
+          "rolledBack": "FALSE ================================================="
+        }
+      ]
+    }
+  ]
+}

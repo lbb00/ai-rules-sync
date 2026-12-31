@@ -663,12 +663,8 @@ export class DotfileManager {
         // Handle existing destination — back up before overwriting so rollback is exact
         const hadExistingSource = await fs.pathExists(sourcePath);
         let sourceBackupPath: string | null = null;
-        if (hadExistingSource) {
-            if (!force) {
-                throw new Error(`"${name}" already exists at ${sourcePath}. Use force: true to overwrite.`);
-            }
-            sourceBackupPath = `${sourcePath}.ais-backup-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-            await fs.copy(sourcePath, sourceBackupPath);
+        if (hadExistingSource && !force) {
+            throw new Error(`"${name}" already exists at ${sourcePath}. Use force: true to overwrite.`);
         }
 
         const targetName = alias || path.basename(targetFilePath);
@@ -678,7 +674,9 @@ export class DotfileManager {
         let copiedToSource = false;
         try {
             if (hadExistingSource) {
-                await fs.remove(sourcePath);
+                // Atomic rename preserves original inode so existing hardlinks survive rollback intact
+                sourceBackupPath = `${sourcePath}.ais-backup-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+                await fs.move(sourcePath, sourceBackupPath, { overwrite: true });
             }
 
             // Ensure destination directory exists
