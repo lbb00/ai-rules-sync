@@ -160,7 +160,7 @@ function buildConceptHintLine(groupName: string, resolvedTool: string, example?:
  * for tests to exercise the mutual-exclusion and did-you-mean paths without
  * going through Commander.
  */
-function resolveScopeAdapters(
+export function resolveScopeAdapters(
   groupName: string,
   groupMembers: SyncAdapter[],
   tools: string[] | undefined,
@@ -269,7 +269,7 @@ function isEntryConfigured(projectConfig: ProjectConfig, adapter: SyncAdapter, k
   });
 }
 
-interface AddPreviewRow {
+export interface AddPreviewRow {
   tool: string;
   cliName: string;
   origin: SourceDirOrigin;
@@ -337,7 +337,7 @@ export async function buildAddPreviewRow(
  * nothing at the resolved source dir. Split out from runAdd so the --strict
  * wiring is directly testable without going through Commander/process.exit.
  */
-function selectStrictFailures(rows: AddPreviewRow[], strict: boolean | undefined): AddPreviewRow[] {
+export function selectStrictFailures(rows: AddPreviewRow[], strict: boolean | undefined): AddPreviewRow[] {
   return strict ? rows.filter(r => r.action === 'skip: not-in-repo') : [];
 }
 

@@ -9,13 +9,13 @@ import { isNonInteractive } from './runtime.js';
 export type ShellType = 'bash' | 'zsh' | 'fish' | 'unknown';
 
 // Block markers for completion code - makes removal reliable
-const COMPLETION_START_MARKER = '# >>> ais shell completion >>>';
-const COMPLETION_END_MARKER = '# <<< ais shell completion <<<';
+export const COMPLETION_START_MARKER = '# >>> ais shell completion >>>';
+export const COMPLETION_END_MARKER = '# <<< ais shell completion <<<';
 
 /**
  * Detect the current shell type from environment variable
  */
-function detectShell(): ShellType {
+export function detectShell(): ShellType {
   const shell = process.env.SHELL || '';
   if (shell.includes('zsh')) return 'zsh';
   if (shell.includes('fish')) return 'fish';
@@ -26,7 +26,7 @@ function detectShell(): ShellType {
 /**
  * Get the shell configuration file path based on shell type and platform
  */
-function getShellConfigPath(shell: ShellType): string | null {
+export function getShellConfigPath(shell: ShellType): string | null {
   const home = os.homedir();
 
   switch (shell) {
@@ -55,7 +55,7 @@ function getShellConfigPath(shell: ShellType): string | null {
  * Generate the completion snippet to be added to shell config
  * Uses block markers for reliable removal during reinstall
  */
-function getCompletionSnippet(shell: ShellType): string {
+export function getCompletionSnippet(shell: ShellType): string {
   let content: string;
 
   if (shell === 'fish') {
@@ -232,7 +232,7 @@ async function doInstall(shell: ShellType, configPath: string): Promise<void> {
 /**
  * Remove marker-based ais completion block from content.
  */
-function removeCompletionCode(content: string): string {
+export function removeCompletionCode(content: string): string {
   // Remove block format using regex.
   // Match: optional newline, start marker, any content, end marker, optional newline
   const blockRegex = new RegExp(
