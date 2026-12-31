@@ -37,7 +37,7 @@ export function computeVerificationInputHashes() {
     tla: sha256Files(tlaFiles),
     lean: sha256Files(leanFiles),
     fuzz: sha256Files(fuzzFiles),
-    supportedTools: sha256Files(['docs/supported-tools.json']),
+    specProtocols: sha256Files(['spec/tools.json', 'spec/config.schema.json', 'spec/cli.json']),
   };
 }
 
@@ -112,9 +112,9 @@ if (isMain) {
   }
   if (sorryCount > 0) throw new Error('Found ' + sorryCount + ' sorry in Lean proofs!');
 
-  const supportedTools = JSON.parse(fs.readFileSync(path.join(repoRoot, 'docs/supported-tools.json'), 'utf8'));
-  const adapterCount = supportedTools.length;
-  const toolCount = new Set(supportedTools.map(x => x.toolEn)).size;
+  const toolsSpec = JSON.parse(fs.readFileSync(path.join(repoRoot, 'spec/tools.json'), 'utf8'));
+  const toolCount = toolsSpec.tools.length;
+  const adapterCount = toolsSpec.tools.reduce((sum, t) => sum + t.adapters.length, 0);
 
   const traceStats = {};
   for (const spec of ['SyncEngine', 'DotfileAnySync']) {

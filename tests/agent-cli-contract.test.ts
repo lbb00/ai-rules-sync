@@ -118,15 +118,18 @@ describe('AI-Agent 1.0 CLI contract', () => {
       expect(keys).toEqual([...keys].sort((a, b) => a.localeCompare(b)));
     });
 
-    it('keeps docs/supported-tools.json strictly sorted A-Z', async () => {
-      const entries = await fs.readJson(path.join(ROOT_DIR, 'docs', 'supported-tools.json'));
-      const strip = (s: string) => s.replace(/\*\*/g, '').trim();
-      const sorted = [...entries].sort(
-        (a: any, b: any) =>
-          strip(a.toolEn).localeCompare(strip(b.toolEn), 'en', { sensitivity: 'base' }) ||
-          strip(a.typeEn).localeCompare(strip(b.typeEn), 'en', { sensitivity: 'base' })
-      );
-      expect(entries).toEqual(sorted);
+    it('keeps spec/tools.json strictly sorted A-Z', () => {
+      const specPath = path.join(ROOT_DIR, 'spec/tools.json');
+      const spec = JSON.parse(fs.readFileSync(specPath, 'utf8')) as {
+        tools: Array<{ tool: string; adapters: Array<{ subtype: string }> }>;
+      };
+      const toolIds = spec.tools.map((t) => t.tool);
+      const sortedToolIds = [...toolIds].sort((a, b) => a.localeCompare(b));
+      expect(toolIds).toEqual(sortedToolIds);
+      for (const t of spec.tools) {
+        const subs = t.adapters.map((a) => a.subtype);
+        expect(subs).toEqual([...subs].sort((a, b) => a.localeCompare(b)));
+      }
     });
   });
 

@@ -4,11 +4,11 @@
     "tla": "f7305ff68c0a19fe",
     "lean": "e02cf1109a83de6f",
     "fuzz": "77745efd12e2ed8e",
-    "supportedTools": "f427970916a710a2"
+    "specProtocols": "19cc2218ad89cdbb"
   },
   "vitest": {
-    "files": 67,
-    "tests": 541
+    "files": 68,
+    "tests": 548
   },
   "fuzz": {
     "suites": 3,

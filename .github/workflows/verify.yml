@@ -66,6 +66,9 @@ jobs:
           fi
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
+      - name: Verify single spec/ protocol (code & docs)
+        run: pnpm run spec:check
+
       - name: Typecheck
         run: pnpm exec tsc --noEmit
 
