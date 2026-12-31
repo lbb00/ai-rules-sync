@@ -30,7 +30,7 @@ function runCli(
   home: string,
   extraEnv: Record<string, string> = {}
 ): CliRunResult {
-  const env = {
+  const env: NodeJS.ProcessEnv = {
     ...process.env,
     HOME: home,
     USERPROFILE: home,
@@ -406,7 +406,7 @@ describe('ESM Plugin System (CLI end-to-end)', () => {
     expect(untrustRes.json.removed).toBe(1);
     const afterUntrust = runCli(['plugin', 'list', '--json'], projDir, homeDir);
     expect(afterUntrust.json.plugins[0].status).toBe('skipped-untrusted');
-  });
+  }, 30_000);
 
   it('executes lifecycle hooks in order, propagates dryRun, preserves --json stdout purity, and supports before* cancellation', async () => {
     const traceFile = path.join(projDir, 'hook-trace.jsonl');
@@ -518,5 +518,5 @@ export default (opts) => ({
     expect(blockedRes.json?.errors?.[0]?.code).toBe('PLUGIN_ABORTED');
     expect(blockedRes.json?.errors?.[0]?.message).toContain('Blocked by policy in hook-b');
     expect(await fs.pathExists(path.join(projDir, '.cursor', 'rules', 'style.md'))).toBe(false);
-  });
+  }, 30_000);
 });

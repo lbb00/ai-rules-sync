@@ -283,6 +283,20 @@ ais config user reset
 ```
 
 
+### `ais plugin`
+
+查看与管理 ESM 插件及持久化信任列表（`~/.ais/trusted-plugins.json`）。
+
+```bash
+ais plugin list --json
+ais plugin trust ./ais-acme-plugin.mjs
+ais plugin untrust ./ais-acme-plugin.mjs
+ais --allow-plugins install
+ais --no-plugins status --json
+```
+
+详见 [ESM 插件系统指南](/zh/guide/plugins)。
+
 ## AI Agent 与非交互使用
 
 `ais` 为 AI 编程 Agent 与 CI 流水线提供原生非交互支持：

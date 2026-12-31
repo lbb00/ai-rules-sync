@@ -158,6 +158,10 @@ ais skill
 
 ---
 
+## 轻量级 ESM 插件系统
+
+AIS 1.0 支持轻量级 ESM 插件（`import { definePlugin } from 'ai-rules-sync/plugin'`），可注册**自定义 Tool Adapter**与 **JS 生命周期钩子**（覆盖 `add`、`remove`、`install`、`update`、`import` 的 `before*/after*`）。仓库 `ai-rules-sync.json` 中声明的插件默认不会静默执行，需通过 `--allow-plugins`、`AIS_ALLOW_PLUGINS=1` 或 `ais plugin trust <specifier>` 显式授权。详见 [docs/zh/guide/plugins.md](./docs/zh/guide/plugins.md)。
+
 ## 形式化验证与高强度测试
 
 1.0 同步引擎由三层互补手段校验，并对每个适配器路径做了一手核验：
@@ -165,7 +169,7 @@ ais skill
 <!-- AUTO-GENERATED:VERIFICATION_SUMMARY_ZH START -->
 | 层次 | 位置 | 结果 |
 |---|---|---|
-| 属性测试与有状态模糊测试（`fast-check` + Vitest） | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 3 套模糊测试（18 项）；全仓 66 个 Vitest 文件 / 530 项测试 |
+| 属性测试与有状态模糊测试（`fast-check` + Vitest） | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 3 套模糊测试（18 项）；全仓 67 个 Vitest 文件 / 538 项测试 |
 | TLA+ / TLC 模型检测 | [`SyncEngine.tla`](./verification/tla/SyncEngine.tla) 与 [`DotfileAnySync.tla`](./verification/tla/DotfileAnySync.tla) | `SyncEngine`：166,718 状态（31,519 唯一），6 项不变式；`DotfileAnySync`：1,641,081 状态（243,800 唯一），10 项不变式，均 0 违例 |
 | Lean 4 机器检查证明 | [`verification/lean/`](./verification/lean) | 39 条定理，0 个 `sorry`（Lean v4.14.0） |
 | 适配器一手源码核验 | [`verification/tool-source-audit.md`](./verification/tool-source-audit.md) | 84 个工具 / 241 个适配器，对照工具源码、安装包或官方文档核验 |

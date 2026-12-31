@@ -79,3 +79,16 @@ ais cursor rules add react --link-mode copy --json
 ais install --link-mode copy --json
 ais git status --short --json
 ```
+
+### ESM plugins and trust boundaries
+```bash
+# Inspect loaded, disabled, and skipped (untrusted) plugins
+ais plugin list --json
+
+# Explicitly allow project plugins for one command or persist trust
+ais --allow-plugins install --json
+ais plugin trust ./my-plugin.mjs --json
+
+# Disable all plugins for deterministic troubleshooting
+ais --no-plugins status --json
+```

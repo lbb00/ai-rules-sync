@@ -160,6 +160,10 @@ The underlying `dotany` engine supports per-target link strategies via `--link-m
 
 ---
 
+## Lightweight ESM Plugin System
+
+AIS 1.0 supports lightweight ESM plugins (`import { definePlugin } from 'ai-rules-sync/plugin'`) for registering **custom Tool Adapters** and **JS lifecycle hooks** (`before*/after*` on `add`, `remove`, `install`, `update`, `import`). Project-level plugins in `ai-rules-sync.json` are never executed silently — pass `--allow-plugins`, set `AIS_ALLOW_PLUGINS=1`, or run `ais plugin trust <specifier>`. See [docs/guide/plugins.md](./docs/guide/plugins.md).
+
 ## Formal Verification & High-Intensity Testing
 
 The 1.0 sync engine is checked by three complementary layers, plus a first-party audit of every adapter path:
@@ -167,7 +171,7 @@ The 1.0 sync engine is checked by three complementary layers, plus a first-party
 <!-- AUTO-GENERATED:VERIFICATION_SUMMARY_EN START -->
 | Layer | Location | Result |
 |---|---|---|
-| Property-based & stateful fuzzing (`fast-check` + Vitest) | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 3 fuzz suites (18 tests); 66 Vitest files / 530 tests total |
+| Property-based & stateful fuzzing (`fast-check` + Vitest) | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 3 fuzz suites (18 tests); 67 Vitest files / 538 tests total |
 | TLA+ / TLC model checking | [`SyncEngine.tla`](./verification/tla/SyncEngine.tla) & [`DotfileAnySync.tla`](./verification/tla/DotfileAnySync.tla) | `SyncEngine`: 166,718 states (31,519 distinct), 6 invariants; `DotfileAnySync`: 1,641,081 states (243,800 distinct), 10 invariants — 0 violations |
 | Lean 4 machine-checked proofs | [`verification/lean/`](./verification/lean) | 39 theorems, 0 `sorry` (Lean v4.14.0) |
 | First-party adapter source audit | [`verification/tool-source-audit.md`](./verification/tool-source-audit.md) | 84 tools / 241 adapters checked against tool source, packages, or official docs |

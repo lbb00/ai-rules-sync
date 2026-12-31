@@ -283,6 +283,20 @@ ais config user reset
 ```
 
 
+### `ais plugin`
+
+Inspect and manage ESM plugins and persisted trust permissions (`~/.ais/trusted-plugins.json`).
+
+```bash
+ais plugin list --json
+ais plugin trust ./ais-acme-plugin.mjs
+ais plugin untrust ./ais-acme-plugin.mjs
+ais --allow-plugins install
+ais --no-plugins status --json
+```
+
+See the [ESM Plugins Guide](/guide/plugins) for custom adapter and lifecycle hook examples.
+
 ## AI-Agent & Non-Interactive Usage
 
 `ais` is designed to be invoked safely by AI coding agents and CI pipelines:
