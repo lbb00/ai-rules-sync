@@ -1,11 +1,11 @@
 # Gemini CLI
 
-| Type | Mode | Default Source Directory | File Suffixes | Documentation |
-|------|------|--------------------------|---------------|---------------|
-| Commands | file | `.gemini/commands/` | `.toml` | [Docs](https://geminicli.com/docs/cli/custom-commands/) |
-| Skills | directory | `.gemini/skills/` | - | [Docs](https://geminicli.com/docs/cli/skills/) |
-| Agents | file | `.gemini/agents/` | `.md` | [Docs](https://geminicli.com/docs/core/subagents/) |
-| GEMINI.md | file | `.gemini/` | `.md` | [Website](https://geminicli.com/) |
+| Type | Mode | Default Source Directory | File Suffixes | User-Level (`--user`) | Documentation |
+|------|------|--------------------------|---------------|-----------------------|---------------|
+| Commands | file | `.gemini/commands/` | `.toml` | `~/.gemini/commands/` | [Docs](https://geminicli.com/docs/cli/custom-commands/) |
+| Skills | directory | `.gemini/skills/` | - | `~/.gemini/skills/` | [Docs](https://geminicli.com/docs/cli/skills/) |
+| Agents | file | `.gemini/agents/` | `.md` | `~/.gemini/agents/` | [Docs](https://geminicli.com/docs/core/subagents/) |
+| GEMINI.md | file | `.gemini/` | `.md` | `~/.gemini/` | [Website](https://geminicli.com/) |
 
 ## Commands
 
@@ -36,6 +36,16 @@ ais gemini md add GEMINI
 
 # User-level
 ais gemini md add GEMINI --user    # → ~/.gemini/GEMINI.md
+```
+
+## User Mode
+
+```bash
+# --user links into ~/.gemini/ with the same layout as the project
+ais gemini commands add deploy-docs --user    # → ~/.gemini/commands/deploy-docs.toml
+ais gemini skills add code-review --user      # → ~/.gemini/skills/code-review
+ais gemini agents add code-analyzer --user    # → ~/.gemini/agents/code-analyzer.md
+ais install --global                          # restore user-level entries on a new machine
 ```
 
 ## Install All

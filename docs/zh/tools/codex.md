@@ -5,6 +5,7 @@
 | Rules | file | `.codex/rules/` | `.rules` | [文档](https://developers.openai.com/codex/rules) |
 | Skills | directory | `.agents/skills/` | - | [文档](https://developers.openai.com/codex/skills) |
 | Agents | file | `.codex/agents/` | `.toml` | [文档](https://developers.openai.com/codex) |
+| Prompts | file | `.codex/prompts/` | `.md` | [文档](https://developers.openai.com/codex) |
 | AGENTS.md | file | `.codex/` | `.md` | [文档](https://developers.openai.com/codex) |
 
 ## Rules
@@ -31,6 +32,16 @@ Codex skills 使用 `.agents/skills/`（非 `.codex/skills/`），遵循 OpenAI 
 ```bash
 ais codex agents add code-reviewer
 ais codex agents rm code-reviewer
+```
+
+## Prompts
+
+```bash
+ais codex prompts add review-pr
+ais codex prompts rm review-pr
+
+# 用户级
+ais codex prompts add review-pr --user   # → ~/.codex/prompts/review-pr.md
 ```
 
 ## AGENTS.md

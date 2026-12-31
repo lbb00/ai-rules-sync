@@ -1,0 +1,97 @@
+# 形式化验证与高强度测试
+
+1.0 同步引擎（`src/sync-engine.ts`、`src/dotany/manager.ts`、`src/project-config.ts` 和 `src/dotany/manifest/json.ts`）由三层互补手段校验。每一层针对不同类别的问题：随机测试探索真实代码路径，模型检测穷尽状态机的有限抽象，Lean 证明则对所有输入确立抽象性质。
+
+源文件概览：[`verification/README.md`](https://github.com/lbb00/ai-rules-sync/blob/master/verification/README.md)。
+
+## 三层验证
+
+| 层次 | 检查内容 | 位置 |
+|---|---|---|
+| 1. 属性测试与有状态模糊测试 | 真实的 TypeScript 实现，使用随机输入和随机操作序列 | [`src/__tests__/fuzz/`](https://github.com/lbb00/ai-rules-sync/blob/master/src/__tests__/fuzz) |
+| 2. TLA+ / TLC 模型检测 | 同步与回滚状态机有限模型的每一个可达状态 | [`verification/tla/SyncEngine.tla`](https://github.com/lbb00/ai-rules-sync/blob/master/verification/tla/SyncEngine.tla) |
+| 3. Lean 4 证明 | 关于配置合并、源目录解析和同步操作的机器检查定理 | [`verification/lean/`](https://github.com/lbb00/ai-rules-sync/tree/master/verification/lean) |
+
+### 1. 属性测试与有状态模糊测试（`fast-check` + Vitest）
+
+- `manifest-config.fuzz.test.ts`
+  - 三层配置合并优先级（`local > project > user`）、结合律、幂等性、确定性、单位元和不修改输入。
+  - 四级 `resolveSourceDir` 优先级（`override > explicit > wildcard > default`）。
+  - 原型污染与继承的 `Object.prototype` 键（`__proto__`、`constructor`、`prototype`、`toString`、`valueOf`、`hasOwnProperty`）。
+  - 损坏的 JSON、非对象 JSON 根节点（`null`、数组、原始值）、非法配置版本、异常 Unicode 键、尾部斜杠和冲突条目。
+- `sync-engine.fuzz.test.ts`
+  - 对 `DotfileManager` 做有状态的基于模型的模糊测试：随机组合已有用户文件、断链/悬空软链、`add` / `apply` / `remove` / `unstow`，以及操作中途的故障注入（`add` 写 manifest 失败、`import` 删除原文件后失败）。
+  - 直接对 `linkEntry` / `unlinkEntry` 做模糊测试：替换断链、保护用户文件、幂等性，以及拒绝路径穿越（`..`）和空字节。
+
+### 2. TLA+ / TLC 模型检测
+
+`SyncEngine.tla` 建模多步同步与回滚状态机，包括 `CreateUserFile`、`CreateBrokenLink`、`BeginAdd` / `CommitAdd` / `FailAddAndRollback`、`BeginImport` / `CommitImport` / `FailImportAndRollback`、`Remove`、`Unstow`，以及 `BeginApply` / `StepApply` / `FinishApply`。
+
+模型使用 3 个槽位和 2 个源。TLC 穷尽探索 **166,718 个状态（31,519 个唯一状态）**，搜索深度 16，**0 项不变式违例**。
+
+| 不变式 | 含义 |
+|---|---|
+| `TypeOK` | 所有变量始终处于声明的类型范围内。 |
+| `UserFilePreservation` | 预先存在的非托管用户文件绝不会被销毁或覆盖（该槽位正在 `import` 的过程除外，失败时会回滚）。 |
+| `RollbackConsistency` | 失败触发回滚后，文件系统和 manifest 与操作前的快照完全一致。 |
+| `NoOrphanManagedLinks` | 引擎空闲时，磁盘上每个托管软链接都有相同的 manifest 条目。 |
+| `CleanEmptyManifestHasNoManagedLinks` | 空闲且 manifest 为空（`unstow` 之后）时，不残留任何托管软链接。 |
+| `ApplyIdempotency` | 对已同步的空闲状态再次 apply 是纯粹的空操作。 |
+
+### 3. Lean 4 机器检查证明
+
+Lean 固定为 `v4.14.0`。`lake build` 检查 **20 条定理**，**0 个 `sorry`**。
+
+`AiRulesSync/ConfigMerge.lean` — 13 条定理，建模 `mergeCombined`、`mergeLayeredConfigs` 和 `resolveSourceDir`：
+
+| 定理 | 内容 |
+|---|---|
+| `mergeLayer_override_wins` | 覆盖层中存在的键取覆盖层的值。 |
+| `mergeLayer_fallback_base` | 覆盖层中不存在的键保留基础层的值。 |
+| `mergeThreeLayer_local_precedence` | 三层合并中，`local` 定义了该键时以 `local` 为准。 |
+| `mergeThreeLayer_project_precedence` | `local` 未定义该键时以 `project` 为准。 |
+| `mergeThreeLayer_user_fallback` | 仅当 `local` 和 `project` 都未定义该键时才使用 `user`。 |
+| `mergeLayer_assoc` | 合并满足结合律。 |
+| `mergeLayer_idem` | 一层与自身合并仍为该层。 |
+| `mergeLayer_empty_left` | 左侧合并空层是单位元。 |
+| `mergeLayer_empty_right` | 右侧合并空层是单位元。 |
+| `resolveSourceDir_override_wins` | 显式 override 优先于其他所有源目录设置。 |
+| `resolveSourceDir_explicit_wins` | 条目级源目录优先于通配符和默认值。 |
+| `resolveSourceDir_wildcard_wins` | 通配符（`*`）源目录优先于默认值。 |
+| `resolveSourceDir_default_fallback` | 其他都未设置时使用适配器默认值。 |
+
+`AiRulesSync/SyncModel.lean` — 7 条定理，建模 `apply`、`add`、`import`、`remove` 和 `unstow`：
+
+| 定理 | 内容 |
+|---|---|
+| `applyState_idempotent` | `applyState` 对任意文件系统和 manifest 都幂等。 |
+| `applyState_preserves_userFile` | `applyState` 绝不销毁或修改非托管用户文件。 |
+| `addRollback_exact_restoration` | 失败的 `add` 回滚后精确恢复到操作前状态。 |
+| `importRollback_exact_restoration` | 失败的 `import` 回滚后精确恢复到导入前状态，包括原用户文件。 |
+| `removeSlot_preserves_userFile` | `remove` 绝不删除或改动非托管用户文件。 |
+| `unstowState_preserves_userFile` | `unstow` 绝不销毁非托管用户文件。 |
+| `unstowState_no_managed_links` | 在一致状态上执行 `unstow` 后，不残留任何托管软链接。 |
+
+## 工具路径一手核验
+
+每个适配器路径都对照一手证据核验：工具自身源码或安装包、能在 Linux 运行的工具的真实 CLI 安装，或闭源工具的厂商官方文档。台账见 [`verification/tool-source-audit.md`](https://github.com/lbb00/ai-rules-sync/blob/master/verification/tool-source-audit.md)。
+
+| 核验方式 | 工具数 |
+|---|---:|
+| 一手源码 / 安装包 | 41 |
+| 闭源，官方文档 | 42 |
+| 开放标准（`agents-md`） | 1 |
+| **支持总数** | **84 个工具 / 241 个适配器** |
+
+核验从 86 个工具 / 243 个适配器开始，移除了没有一手依据或与其他工具重复的条目：`codemaker`、`rovo`（与 `rovodev` 重复）以及 `aider-skills` 适配器。同时修正了若干路径，例如 Antigravity CLI 的 `agents`、Autohand Code CLI 的 skills（`.autohand/skills`）和 ForgeCode 的全局 skills 目录（`~/forge/skills`）。最终工具列表严格按 A-Z 排序，见 [支持的工具](/zh/reference/supported-tools)。
+
+## 运行检查
+
+```bash
+pnpm run test:fuzz      # fast-check 属性与模糊测试
+pnpm run verify:tla     # TLC（需要 Java 和 tla2tools.jar；可用 TLA2TOOLS_JAR 指定路径）
+pnpm run verify:lean    # Lean 4 / lake build
+pnpm run verify:all     # 依次运行 test:fuzz、verify:tla、verify:lean
+```
+
+完整的单元与契约测试（含模糊测试）用 `pnpm exec vitest run` 运行。

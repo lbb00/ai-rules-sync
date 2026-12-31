@@ -1,11 +1,11 @@
 # Gemini CLI
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 文档 |
-|------|------|------------|----------|------|
-| Commands | file | `.gemini/commands/` | `.toml` | [文档](https://geminicli.com/docs/cli/custom-commands/) |
-| Skills | directory | `.gemini/skills/` | - | [文档](https://geminicli.com/docs/cli/skills/) |
-| Agents | file | `.gemini/agents/` | `.md` | [文档](https://geminicli.com/docs/core/subagents/) |
-| GEMINI.md | file | `.gemini/` | `.md` | [网站](https://geminicli.com/) |
+| 类型 | 模式 | 默认源目录 | 文件后缀 | 用户级（`--user`） | 文档 |
+|------|------|------------|----------|--------------------|------|
+| Commands | file | `.gemini/commands/` | `.toml` | `~/.gemini/commands/` | [文档](https://geminicli.com/docs/cli/custom-commands/) |
+| Skills | directory | `.gemini/skills/` | - | `~/.gemini/skills/` | [文档](https://geminicli.com/docs/cli/skills/) |
+| Agents | file | `.gemini/agents/` | `.md` | `~/.gemini/agents/` | [文档](https://geminicli.com/docs/core/subagents/) |
+| GEMINI.md | file | `.gemini/` | `.md` | `~/.gemini/` | [网站](https://geminicli.com/) |
 
 ## Commands
 
@@ -36,6 +36,16 @@ ais gemini md add GEMINI
 
 # 用户级
 ais gemini md add GEMINI --user    # → ~/.gemini/GEMINI.md
+```
+
+## 用户模式
+
+```bash
+# --user 链接到 ~/.gemini/，目录结构与项目级一致
+ais gemini commands add deploy-docs --user    # → ~/.gemini/commands/deploy-docs.toml
+ais gemini skills add code-review --user      # → ~/.gemini/skills/code-review
+ais gemini agents add code-analyzer --user    # → ~/.gemini/agents/code-analyzer.md
+ais install --global                          # 在新机器上恢复用户级条目
 ```
 
 ## 安装全部

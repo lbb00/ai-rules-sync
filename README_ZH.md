@@ -117,6 +117,56 @@ ais user install    # 新机器
 
 ---
 
+## AI Agent 友好的 CLI
+
+`ais` 不仅面向终端前的人，也面向 AI 编程 Agent 和 CI 调用。
+
+- **`--json`** — 在 `stdout` 输出结构化结果（出错时也是 JSON），附带日志走 `stderr`。隐含 `--no-input`。
+- **`--dry-run`** — 所有写操作命令（`add`、`remove`、`install`、`add-all`、`import`、`init`、`use`、`update`、`config repo remove/prune`）都可预览而不落盘；配合 `--json` 时以 `actions` 返回执行计划。
+- **`--no-input` / `--non-interactive`** — 绝不阻塞等待输入。仅交互可用的参数会立即失败并返回退出码 `2`。当 `CI=true` 或 stdin/stdout 不是 TTY 时自动进入非交互模式，并为 Git 子进程注入 `GIT_TERMINAL_PROMPT=0`（以及 `GCM_INTERACTIVE=never`），避免卡在凭据提示。
+- **幂等** — 已处于目标状态时重复执行 `add`、`init`、`install` 是空操作（`changed: false`，退出码 `0`）。
+- **自描述** — `ais schema [command...]`（别名 `ais --help --json`）输出实时命令树、工具列表（A-Z）和配置 JSON Schema。
+- **内置 skill** — `ais skill` 输出随包发布的 [`skills/ais/SKILL.md`](./skills/ais/SKILL.md)；`ais skill --install <dir>` 可安装给 Agent 使用。
+
+| 退出码 | 含义 |
+|---:|---|
+| `0` | 成功，包括幂等空操作或成功的 `--dry-run` |
+| `1` | 一般运行错误，或 `ais doctor` 发现 missing/stale 条目 |
+| `2` | 用法错误、未知工具/profile、配置损坏，或非交互模式下需要输入 |
+| `3` | 冲突 — 软链接位置已存在真实文件或目录（绝不覆盖） |
+| `4` | Git clone/pull/fetch/push 或认证失败 |
+
+```bash
+ais cursor rules add react --dry-run --json
+ais install --json
+ais schema
+ais skill
+```
+
+---
+
+## 形式化验证与高强度测试
+
+1.0 同步引擎由三层互补手段校验，并对每个适配器路径做了一手核验：
+
+| 层次 | 位置 | 结果 |
+|---|---|---|
+| 属性测试与有状态模糊测试（`fast-check` + Vitest） | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 覆盖配置合并、源目录解析、manifest 解析、软链接/回滚序列与故障注入 |
+| TLA+ / TLC 模型检测 | [`verification/tla/SyncEngine.tla`](./verification/tla/SyncEngine.tla) | 生成 166,718 个状态（31,519 个唯一状态），6 项不变式，0 违例 |
+| Lean 4 机器检查证明 | [`verification/lean/`](./verification/lean) | 20 条定理，0 个 `sorry`（Lean v4.14.0） |
+| 适配器一手源码核验 | [`verification/tool-source-audit.md`](./verification/tool-source-audit.md) | 84 个工具 / 241 个适配器，对照工具源码、安装包或官方文档核验 |
+
+```bash
+pnpm run test:fuzz      # fast-check 属性与模糊测试
+pnpm run verify:tla     # TLC 模型检测（需要 Java + tla2tools.jar）
+pnpm run verify:lean    # Lean 4 lake build
+pnpm run verify:all     # 三者全部运行
+```
+
+详见：[形式化验证](https://lbb00.github.io/ai-rules-sync/zh/reference/verification) · [`verification/README.md`](./verification/README.md)。
+
+---
+
 ## 支持的工具
 
 _此表由 `docs/supported-tools.json` 通过 `npm run docs:sync-tools` 自动生成。_
@@ -219,6 +269,7 @@ _此表由 `docs/supported-tools.json` 通过 `npm run docs:sync-tools` 自动�
 - [快速开始](https://lbb00.github.io/ai-rules-sync/zh/guide/getting-started)
 - [核心概念](https://lbb00.github.io/ai-rules-sync/zh/guide/core-concepts)
 - [多仓库](https://lbb00.github.io/ai-rules-sync/zh/guide/multiple-repos)
+- [形式化验证](https://lbb00.github.io/ai-rules-sync/zh/reference/verification)
 - [CLI 参考](https://lbb00.github.io/ai-rules-sync/zh/reference/cli)
 - [配置](https://lbb00.github.io/ai-rules-sync/zh/reference/configuration)
 - [Issues](https://github.com/lbb00/ai-rules-sync/issues) · [npm](https://www.npmjs.com/package/ai-rules-sync)

@@ -2,15 +2,21 @@
 
 | Type | Mode | Default Source Directory | File Suffixes | Documentation |
 |------|------|--------------------------|---------------|---------------|
-| Rules | file | `.` (root) | `.md` | [Docs](https://docs.warp.dev/agent-platform/capabilities/rules) |
+| WARP.md | file | `.` (root) | `.md` | [Docs](https://docs.warp.dev/agent-platform/capabilities/rules) |
 | Skills | directory | `.agents/skills/` | - | [Docs](https://docs.warp.dev/agent-platform/capabilities/skills) |
 
-## Rules
-
-Warp Rules use the [AGENTS.md standard](https://agents.md/). Use the `agents-md` commands:
+## WARP.md
 
 ```bash
-# Add AGENTS.md from repo root (applies globally in Warp)
+# Project-level: links ./WARP.md
+ais warp md add WARP
+ais warp md rm WARP
+```
+
+Warp also reads the [AGENTS.md standard](https://agents.md/). To share one `AGENTS.md` instead, use the `agents-md` commands:
+
+```bash
+# Add AGENTS.md from repo root
 ais agents-md file add .
 
 # Add directory-specific rules
@@ -26,6 +32,12 @@ ais agents-md file rm .
 ais warp skills add my-skill
 ais warp skills rm my-skill
 ais warp skills install
+```
+
+## Install All
+
+```bash
+ais warp install
 ```
 
 ## Reference

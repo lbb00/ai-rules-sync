@@ -120,6 +120,56 @@ Full command list, config schema, and per-tool guides: **[Documentation](https:/
 
 ---
 
+## AI Agent-Friendly CLI
+
+`ais` is built to be driven by AI coding agents and CI, not only by humans at a terminal.
+
+- **`--json`** — structured result on `stdout` (including errors); incidental logs go to `stderr`. Implies `--no-input`.
+- **`--dry-run`** — preview every mutating command (`add`, `remove`, `install`, `add-all`, `import`, `init`, `use`, `update`, `config repo remove/prune`) without writing; with `--json` the plan is returned as `actions`.
+- **`--no-input` / `--non-interactive`** — never block on prompts. Interactive-only flags fail fast with exit code `2`. Non-interactive mode is also automatic when `CI=true` or stdin/stdout is not a TTY, and Git subprocesses get `GIT_TERMINAL_PROMPT=0` (plus `GCM_INTERACTIVE=never`) so they never wait for credentials.
+- **Idempotent** — re-running `add`, `init`, or `install` when already in the desired state is a no-op (`changed: false`, exit `0`).
+- **Self-describing** — `ais schema [command...]` (alias `ais --help --json`) prints the live command tree, tools (A-Z), and config JSON Schema.
+- **Built-in skill** — `ais skill` prints the bundled [`skills/ais/SKILL.md`](./skills/ais/SKILL.md); `ais skill --install <dir>` installs it for an agent.
+
+| Exit code | Meaning |
+|---:|---|
+| `0` | Success, including an idempotent no-op or a successful `--dry-run` |
+| `1` | General runtime error, or `ais doctor` found missing/stale entries |
+| `2` | Invalid usage, unknown tool/profile, bad config, or input required in non-interactive mode |
+| `3` | Conflict — a real file or directory sits where a symlink belongs (never overwritten) |
+| `4` | Git clone/pull/fetch/push or authentication failure |
+
+```bash
+ais cursor rules add react --dry-run --json
+ais install --json
+ais schema
+ais skill
+```
+
+---
+
+## Formal Verification & High-Intensity Testing
+
+The 1.0 sync engine is checked by three complementary layers, plus a first-party audit of every adapter path:
+
+| Layer | Location | Result |
+|---|---|---|
+| Property-based & stateful fuzzing (`fast-check` + Vitest) | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | Config merge, source-dir resolution, manifest parsing, symlink/rollback sequences, fault injection |
+| TLA+ / TLC model checking | [`verification/tla/SyncEngine.tla`](./verification/tla/SyncEngine.tla) | 166,718 states generated (31,519 distinct), 6 invariants, 0 violations |
+| Lean 4 machine-checked proofs | [`verification/lean/`](./verification/lean) | 20 theorems, 0 `sorry` (Lean v4.14.0) |
+| First-party adapter source audit | [`verification/tool-source-audit.md`](./verification/tool-source-audit.md) | 84 tools / 241 adapters checked against tool source, packages, or official docs |
+
+```bash
+pnpm run test:fuzz      # fast-check property & fuzz tests
+pnpm run verify:tla     # TLC model checking (Java + tla2tools.jar)
+pnpm run verify:lean    # Lean 4 lake build
+pnpm run verify:all     # all three
+```
+
+Details: [Formal Verification](https://lbb00.github.io/ai-rules-sync/reference/verification) · [`verification/README.md`](./verification/README.md).
+
+---
+
 ## Supported Tools
 
 _This table is generated from `docs/supported-tools.json` via `npm run docs:sync-tools`._
@@ -222,6 +272,7 @@ _This table is generated from `docs/supported-tools.json` via `npm run docs:sync
 - [Getting Started](https://lbb00.github.io/ai-rules-sync/guide/getting-started)
 - [Core Concepts](https://lbb00.github.io/ai-rules-sync/guide/core-concepts)
 - [Multiple Repositories](https://lbb00.github.io/ai-rules-sync/guide/multiple-repos)
+- [Formal Verification](https://lbb00.github.io/ai-rules-sync/reference/verification)
 - [CLI Reference](https://lbb00.github.io/ai-rules-sync/reference/cli)
 - [Configuration](https://lbb00.github.io/ai-rules-sync/reference/configuration)
 - [Issues](https://github.com/lbb00/ai-rules-sync/issues) · [npm](https://www.npmjs.com/package/ai-rules-sync)

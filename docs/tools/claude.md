@@ -4,7 +4,9 @@
 |------|------|--------------------------|---------------|---------------|
 | Rules | file | `.claude/rules/` | `.md` | [Docs](https://code.claude.com/docs/en/memory) |
 | Skills | directory | `.claude/skills/` | - | [Docs](https://code.claude.com/docs/en/skills) |
-| Subagents | directory | `.claude/agents/` | - | [Docs](https://code.claude.com/docs/en/sub-agents) |
+| Subagents | file | `.claude/agents/` | `.md` | [Docs](https://code.claude.com/docs/en/sub-agents) |
+| Commands | file | `.claude/commands/` | `.md` | [Docs](https://code.claude.com/docs) |
+| Workflows | file | `.claude/workflows/` | `.md` | [Docs](https://code.claude.com/docs) |
 | CLAUDE.md | file | `.claude/` | `.md` | [Docs](https://docs.anthropic.com/en/docs/claude-code/memory) |
 
 ## Rules
@@ -26,6 +28,26 @@ ais claude skills rm code-review
 ```bash
 ais claude agents add debugger
 ais claude agents rm debugger
+```
+
+## Commands
+
+```bash
+ais claude commands add deploy-docs
+ais claude commands rm deploy-docs
+
+# User-level
+ais claude commands add deploy-docs --user   # → ~/.claude/commands/deploy-docs.md
+```
+
+## Workflows
+
+```bash
+ais claude workflows add release
+ais claude workflows rm release
+
+# User-level
+ais claude workflows add release --user      # → ~/.claude/workflows/release.md
 ```
 
 ## CLAUDE.md

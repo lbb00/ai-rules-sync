@@ -4,7 +4,9 @@
 |------|------|------------|----------|------|
 | Rules | file | `.claude/rules/` | `.md` | [文档](https://code.claude.com/docs/en/memory) |
 | Skills | directory | `.claude/skills/` | - | [文档](https://code.claude.com/docs/en/skills) |
-| Subagents | directory | `.claude/agents/` | - | [文档](https://code.claude.com/docs/en/sub-agents) |
+| Subagents | file | `.claude/agents/` | `.md` | [文档](https://code.claude.com/docs/en/sub-agents) |
+| Commands | file | `.claude/commands/` | `.md` | [文档](https://code.claude.com/docs) |
+| Workflows | file | `.claude/workflows/` | `.md` | [文档](https://code.claude.com/docs) |
 | CLAUDE.md | file | `.claude/` | `.md` | [文档](https://docs.anthropic.com/en/docs/claude-code/memory) |
 
 ## Rules
@@ -26,6 +28,26 @@ ais claude skills rm code-review
 ```bash
 ais claude agents add debugger
 ais claude agents rm debugger
+```
+
+## Commands
+
+```bash
+ais claude commands add deploy-docs
+ais claude commands rm deploy-docs
+
+# 用户级
+ais claude commands add deploy-docs --user   # → ~/.claude/commands/deploy-docs.md
+```
+
+## Workflows
+
+```bash
+ais claude workflows add release
+ais claude workflows rm release
+
+# 用户级
+ais claude workflows add release --user      # → ~/.claude/workflows/release.md
 ```
 
 ## CLAUDE.md

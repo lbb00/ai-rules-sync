@@ -5,6 +5,7 @@
 | Rules | file | `.codex/rules/` | `.rules` | [Docs](https://developers.openai.com/codex/rules) |
 | Skills | directory | `.agents/skills/` | - | [Docs](https://developers.openai.com/codex/skills) |
 | Agents | file | `.codex/agents/` | `.toml` | [Docs](https://developers.openai.com/codex) |
+| Prompts | file | `.codex/prompts/` | `.md` | [Docs](https://developers.openai.com/codex) |
 | AGENTS.md | file | `.codex/` | `.md` | [Docs](https://developers.openai.com/codex) |
 
 ## Rules
@@ -31,6 +32,16 @@ Codex skills use `.agents/skills/` (not `.codex/skills/`) per OpenAI documentati
 ```bash
 ais codex agents add code-reviewer
 ais codex agents rm code-reviewer
+```
+
+## Prompts
+
+```bash
+ais codex prompts add review-pr
+ais codex prompts rm review-pr
+
+# User-level
+ais codex prompts add review-pr --user   # → ~/.codex/prompts/review-pr.md
 ```
 
 ## AGENTS.md
