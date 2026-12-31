@@ -420,7 +420,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/project-config.ts",
+          "file": "src/project-config/merge.ts",
           "symbol": "mergeCombined",
           "bodyHash": "aaa33c919d853783"
         }
@@ -438,7 +438,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/project-config.ts",
+          "file": "src/project-config/merge.ts",
           "symbol": "mergeCombined",
           "bodyHash": "aaa33c919d853783"
         }
@@ -456,7 +456,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/project-config.ts",
+          "file": "src/project-config/merge.ts",
           "symbol": "mergeCombined",
           "bodyHash": "aaa33c919d853783"
         }
@@ -473,7 +473,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/project-config.ts",
+          "file": "src/project-config/merge.ts",
           "symbol": "mergeCombined",
           "bodyHash": "aaa33c919d853783"
         }
@@ -490,7 +490,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/project-config.ts",
+          "file": "src/project-config/merge.ts",
           "symbol": "mergeCombined",
           "bodyHash": "aaa33c919d853783"
         }
@@ -507,7 +507,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/project-config.ts",
+          "file": "src/project-config/merge.ts",
           "symbol": "mergeCombined",
           "bodyHash": "aaa33c919d853783"
         }
@@ -524,7 +524,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/project-config.ts",
+          "file": "src/project-config/merge.ts",
           "symbol": "mergeLayeredConfigs",
           "bodyHash": "2eef5f329738284c"
         }
@@ -541,7 +541,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/project-config.ts",
+          "file": "src/project-config/merge.ts",
           "symbol": "mergeLayeredConfigs",
           "bodyHash": "2eef5f329738284c"
         }
@@ -558,7 +558,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/project-config.ts",
+          "file": "src/project-config/merge.ts",
           "symbol": "mergeLayeredConfigs",
           "bodyHash": "2eef5f329738284c"
         }
@@ -575,7 +575,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/project-config.ts",
+          "file": "src/project-config/resolve.ts",
           "symbol": "resolveSourceDir",
           "bodyHash": "48cdbd585fd21be3"
         }
@@ -592,7 +592,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/project-config.ts",
+          "file": "src/project-config/resolve.ts",
           "symbol": "resolveSourceDir",
           "bodyHash": "48cdbd585fd21be3"
         }
@@ -609,7 +609,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/project-config.ts",
+          "file": "src/project-config/resolve.ts",
           "symbol": "resolveSourceDir",
           "bodyHash": "48cdbd585fd21be3"
         }
@@ -626,7 +626,7 @@
       ],
       "tsSymbols": [
         {
-          "file": "src/project-config.ts",
+          "file": "src/project-config/resolve.ts",
           "symbol": "resolveSourceDir",
           "bodyHash": "48cdbd585fd21be3"
         }
