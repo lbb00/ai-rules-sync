@@ -24,6 +24,28 @@ export default tseslint.config(
     },
   },
   {
+    files: [
+      'src/dotany/**/*.ts',
+      'src/adapters/**/*.ts',
+      'src/plugin/**/*.ts',
+      'src/sync-engine.ts',
+      'src/project-config.ts',
+      'src/project-config/**/*.ts',
+      'src/config.ts',
+      'src/config-schema.ts',
+      'src/errors.ts',
+      'src/git.ts',
+      'src/invariants.ts',
+      'src/logger.ts',
+      'src/runtime.ts',
+      'src/utils.ts',
+      'src/verification-contract.ts',
+    ],
+    rules: {
+      'no-console': 'error',
+    },
+  },
+  {
     files: ['src/__tests__/**/*.ts'],
     rules: {
       '@typescript-eslint/no-unused-vars': 'off',

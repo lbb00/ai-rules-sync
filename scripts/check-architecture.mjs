@@ -32,7 +32,10 @@ const INFRA_FILES = new Set([
   'src/utils.ts',
   'src/git.ts',
   'src/config-schema.ts',
+  'src/logger.ts',
 ]);
+
+const NO_CONSOLE_LAYERS = new Set(['infra', 'adapters', 'dotany', 'plugin', 'core']);
 
 function walkTs(dir) {
   const out = [];
@@ -77,6 +80,7 @@ const files = walkTs(srcDir);
 const graph = new Map();
 const processExitViolations = [];
 const layerViolations = [];
+const consoleViolations = [];
 
 for (const file of files) {
   const fromRel = rel(file);
@@ -102,6 +106,16 @@ for (const file of files) {
       ts.isStringLiteral(node.arguments[0])
     ) {
       addTarget(node.arguments[0].text);
+    }
+
+    if (
+      NO_CONSOLE_LAYERS.has(layerOf(fromRel)) &&
+      ts.isPropertyAccessExpression(node) &&
+      ts.isIdentifier(node.expression) &&
+      node.expression.text === 'console'
+    ) {
+      const line = sf.getLineAndCharacterOfPosition(node.getStart()).line + 1;
+      consoleViolations.push(`${fromRel}:${line} (console.${node.name.text} forbidden in ${layerOf(fromRel)} layer; use src/logger.ts)`);
     }
 
     if (
@@ -199,6 +213,9 @@ if (cycles.length > 0) {
 if (layerViolations.length > 0) {
   failures.push(`Forbidden layer imports (${layerViolations.length}):\n  ` + layerViolations.sort().join('\n  '));
 }
+if (consoleViolations.length > 0) {
+  failures.push(`Raw console.* in core/infra/adapters/dotany/plugin (${consoleViolations.length}):\n  ` + consoleViolations.sort().join('\n  '));
+}
 if (processExitViolations.length > 0) {
   failures.push(`process.exit outside src/index.ts (${processExitViolations.length}):\n  ` + processExitViolations.sort().join('\n  '));
 }
@@ -208,4 +225,4 @@ if (failures.length > 0) {
   process.exit(1);
 }
 
-console.log(`Architecture check OK (${files.length} files, 0 cycles, 0 layer violations, single exit boundary in src/index.ts).`);
+console.log(`Architecture check OK (${files.length} files, 0 cycles, 0 layer violations, 0 core console.* calls, single exit boundary in src/index.ts).`);

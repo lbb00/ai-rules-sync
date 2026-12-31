@@ -4,6 +4,14 @@
  */
 
 /** Requested link strategy for materializing a target */
+/** Minimal structural logger interface (matches src/logger.ts Logger without creating an import cycle) */
+export interface DotfileLogger {
+    log(message: string): void;
+    info(message: string): void;
+    warn(message: string): void;
+    error(message: string): void;
+}
+
 export type LinkMode = 'auto' | 'symlink' | 'junction' | 'hardlink' | 'copy';
 
 /** Concrete link strategy that actually materialized the target */
@@ -168,4 +176,6 @@ export interface DotfileCreateOptions {
     linkPrimitives?: LinkPrimitives;
     /** Optional custom path for persisting non-symlink ('copy'/'hardlink') managed fingerprints */
     stateFile?: string;
+    /** Optional injectable logger (defaults to active core logger) */
+    logger?: DotfileLogger;
 }

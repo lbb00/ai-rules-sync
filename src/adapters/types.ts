@@ -1,6 +1,7 @@
 import { RepoConfig } from '../config.js';
 import type { DotfileManager } from '../dotany/manager.js';
 import type { RepoResolverFn, LinkMode, EffectiveLinkMode } from '../dotany/types.js';
+import type { Logger } from '../logger.js';
 
 /**
  * SyncAdapter defines how a specific type of AI tool configuration
@@ -151,6 +152,9 @@ export interface SyncOptions {
 
     /** Optional per-target link mode override (defaults to 'auto') */
     linkMode?: LinkMode;
+
+    /** Optional injectable logger (defaults to active core logger) */
+    logger?: Logger;
 }
 
 /**

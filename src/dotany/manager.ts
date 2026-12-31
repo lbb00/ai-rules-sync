@@ -28,6 +28,7 @@ import {
     ManagedLinkStateStore,
 } from './link-strategy.js';
 import { assertInvariant } from '../invariants.js';
+import { getLogger } from '../logger.js';
 
 /**
  * Core dotfile manager: handles cross-platform link creation (symlink / junction / hardlink / copy),
@@ -95,6 +96,10 @@ interface DoLinkOutcome {
 
 export class DotfileManager {
     private readonly stateStore: ManagedLinkStateStore;
+
+    private get log() {
+        return getLogger(this.opts.logger);
+    }
 
     constructor(private opts: DotfileCreateOptions) {
         const resolvedRoot = path.resolve(opts.targetRoot ?? process.cwd());
@@ -228,10 +233,10 @@ export class DotfileManager {
             force,
         });
         if (linkOutcome.outcome === 'conflict') {
-            console.log(chalk.yellow(`Warning: "${targetPath}" exists and is not a clean managed target. Skipping to avoid data loss.`));
+            this.log.warn(chalk.yellow(`Warning: "${targetPath}" exists and is not a clean managed target. Skipping to avoid data loss.`));
             return { sourceName: resolved.name, targetName, linked: false, targetPath };
         }
-        console.log(chalk.green(`Linked "${resolved.name}" to project as "${targetName}".`));
+        this.log.log(chalk.green(`Linked "${resolved.name}" to project as "${targetName}".`));
 
         // Write to manifest if one is provided; roll back filesystem + state changes if manifest write fails
         if (this.opts.manifest) {
@@ -316,13 +321,13 @@ export class DotfileManager {
             manifestEntry,
         });
         if (unlinkRes.removed) {
-            console.log(chalk.green(`Removed "${alias}" from project.`));
+            this.log.log(chalk.green(`Removed "${alias}" from project.`));
         } else if (unlinkRes.conflict) {
-            console.log(chalk.yellow(`Warning: "${targetPath}" has local user modifications and was preserved. Pass force: true to delete a modified managed copy.`));
+            this.log.warn(chalk.yellow(`Warning: "${targetPath}" has local user modifications and was preserved. Pass force: true to delete a modified managed copy.`));
             // Release management metadata so it becomes an unmanaged user file cleanly
             await this.stateStore.delete(this.getStateKey(targetPath));
         } else {
-            console.log(chalk.yellow(`Entry "${alias}" not found in project.`));
+            this.log.warn(chalk.yellow(`Entry "${alias}" not found in project.`));
         }
 
         // Remove from manifest
@@ -381,7 +386,7 @@ export class DotfileManager {
                     if (applyLinkOutcome.rollback) {
                         await applyLinkOutcome.rollback.commit();
                     }
-                    console.log(chalk.green(`Linked "${resolved.name}" to project as "${targetName}".`));
+                    this.log.log(chalk.green(`Linked "${resolved.name}" to project as "${targetName}".`));
                     result = {
                         sourceName: resolved.name,
                         targetName,
@@ -401,7 +406,7 @@ export class DotfileManager {
                 }
                 linked.push(result);
             } catch (e) {
-                console.log(chalk.yellow(`Skipped "${alias}": ${(e as Error).message}`));
+                this.log.warn(chalk.yellow(`Skipped "${alias}": ${(e as Error).message}`));
                 skipped.push(alias);
             }
         }
@@ -685,12 +690,12 @@ export class DotfileManager {
             // Copy to source location
             await fs.copy(targetFilePath, sourcePath);
             copiedToSource = true;
-            console.log(chalk.green(`Copied "${name}" to source.`));
+            this.log.log(chalk.green(`Copied "${name}" to source.`));
 
             // Remove original and replace with link — roll back both targetFilePath and sourcePath on failure
             await fs.remove(targetFilePath);
             linkOutcome = await this.doLink(sourcePath, targetFilePath, { linkMode: requestedMode });
-            console.log(chalk.green(`Linked "${name}" back to "${targetFilePath}".`));
+            this.log.log(chalk.green(`Linked "${name}" back to "${targetFilePath}".`));
 
             // Write to manifest if one is provided
             if (this.opts.manifest) {

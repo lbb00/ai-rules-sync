@@ -4,6 +4,7 @@ import fs from 'fs-extra';
 import { RepoConfig } from './config.js';
 import { getGitEnv, isJsonMode } from './runtime.js';
 import { CliError, ExitCode } from './errors.js';
+import { getLogger, type Logger } from './logger.js';
 
 /**
  * Check if a repo config refers to a local path (not a remote URL).
@@ -77,7 +78,8 @@ export async function runGitStreaming(args: string[], cwd: string): Promise<void
   }
 }
 
-export async function cloneOrUpdateRepo(repo: RepoConfig) {
+export async function cloneOrUpdateRepo(repo: RepoConfig, logger?: Logger) {
+  const log = getLogger(logger);
   const repoDir = repo.path;
   const repoUrl = repo.url;
   const env = getGitEnv();
@@ -91,7 +93,7 @@ export async function cloneOrUpdateRepo(repo: RepoConfig) {
     if (isGit) {
       try {
         await execa('git', ['rev-parse', '--abbrev-ref', '@{u}'], { cwd: repoDir, env });
-        if (!isJsonMode()) console.log(`Updating rules repository (${repo.name})...`);
+        log.info(`Updating rules repository (${repo.name})...`);
         await runGitStreaming(['pull'], repoDir);
       } catch {
         // No upstream configured, skip pull
@@ -105,22 +107,22 @@ export async function cloneOrUpdateRepo(repo: RepoConfig) {
     if (isGit) {
       try {
         await execa('git', ['rev-parse', '--abbrev-ref', '@{u}'], { cwd: repoDir, env });
-        if (!isJsonMode()) console.log(`Updating cursor rules repository (${repo.name})...`);
+        log.info(`Updating cursor rules repository (${repo.name})...`);
         await runGitStreaming(['pull'], repoDir);
       } catch {
         // No upstream or pull failed (e.g. local symlink to unpublished repo)
       }
     } else {
       await fs.remove(repoDir);
-      await clone(repoUrl, repoDir);
+      await clone(repoUrl, repoDir, log);
     }
   } else {
-    await clone(repoUrl, repoDir);
+    await clone(repoUrl, repoDir, log);
   }
 }
 
-async function clone(url: string, dir: string) {
-  if (!isJsonMode()) console.log(`Cloning ${url}...`);
+async function clone(url: string, dir: string, logger?: Logger) {
+  getLogger(logger).info(`Cloning ${url}...`);
   await fs.ensureDir(dir);
   await runGitStreaming(['clone', url, '.'], dir);
 }
