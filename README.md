@@ -131,13 +131,15 @@ Full command list, config schema, and per-tool guides: **[Documentation](https:/
 - **Self-describing** — `ais schema [command...]` (alias `ais --help --json`) prints the live command tree, tools (A-Z), and config JSON Schema.
 - **Built-in skill** — `ais skill` prints the bundled [`skills/ais/SKILL.md`](./skills/ais/SKILL.md); `ais skill --install <dir>` installs it for an agent.
 
-| Exit code | Meaning |
-|---:|---|
-| `0` | Success, including an idempotent no-op or a successful `--dry-run` |
-| `1` | General runtime error, or `ais doctor` found missing/stale entries |
-| `2` | Invalid usage, unknown tool/profile, bad config, or input required in non-interactive mode |
-| `3` | Conflict — a real file or directory sits where a symlink belongs (never overwritten) |
-| `4` | Git clone/pull/fetch/push or authentication failure |
+<!-- AUTO-GENERATED:EXIT_CODES_EN START -->
+| Exit Code | Name | Meaning |
+|---:|---|---|
+| `0` | `SUCCESS` | Command succeeded (including idempotent no-op and successful --dry-run). |
+| `1` | `GENERAL_ERROR` | General runtime error or non-conflict doctor issue (missing/stale). |
+| `2` | `INVALID_USAGE` | Invalid CLI arguments/options, unknown tool/profile, malformed/unsupported config, or interactive prompt required in non-interactive mode. |
+| `3` | `CONFLICT` | Target conflict (real file/directory at symlink path, existing file without --force, or doctor conflict). |
+| `4` | `GIT_ERROR` | Git operation, authentication, or remote network failure. |
+<!-- AUTO-GENERATED:EXIT_CODES_EN END -->
 
 ```bash
 ais cursor rules add react --dry-run --json
@@ -162,12 +164,14 @@ The underlying `dotany` engine supports per-target link strategies via `--link-m
 
 The 1.0 sync engine is checked by three complementary layers, plus a first-party audit of every adapter path:
 
+<!-- AUTO-GENERATED:VERIFICATION_SUMMARY_EN START -->
 | Layer | Location | Result |
 |---|---|---|
-| Property-based & stateful fuzzing (`fast-check` + Vitest) | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 3 fuzz suites (config merge, sync engine, `dotfile`/`any` & fallback modes); 60 Vitest files / 505 tests total |
+| Property-based & stateful fuzzing (`fast-check` + Vitest) | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 3 fuzz suites (18 tests); 62 Vitest files / 511 tests total |
 | TLA+ / TLC model checking | [`SyncEngine.tla`](./verification/tla/SyncEngine.tla) & [`DotfileAnySync.tla`](./verification/tla/DotfileAnySync.tla) | `SyncEngine`: 166,718 states (31,519 distinct), 6 invariants; `DotfileAnySync`: 1,641,081 states (243,800 distinct), 10 invariants — 0 violations |
 | Lean 4 machine-checked proofs | [`verification/lean/`](./verification/lean) | 39 theorems, 0 `sorry` (Lean v4.14.0) |
 | First-party adapter source audit | [`verification/tool-source-audit.md`](./verification/tool-source-audit.md) | 84 tools / 241 adapters checked against tool source, packages, or official docs |
+<!-- AUTO-GENERATED:VERIFICATION_SUMMARY_EN END -->
 
 ```bash
 pnpm run test:fuzz      # fast-check property & fuzz tests

@@ -319,13 +319,15 @@ ais skill --install .agents/skills/ais --dry-run --json
 
 ### 退出码契约
 
+<!-- AUTO-GENERATED:EXIT_CODES_ZH START -->
 | 退出码 | 名称 | 含义 |
 |---:|---|---|
-| `0` | `SUCCESS` | 成功（含幂等无变更与 `--dry-run` 成功）。 |
-| `1` | `GENERAL_ERROR` | 一般运行错误，或 `ais doctor` 发现 `missing`/`stale` 条目。 |
-| `2` | `INVALID_USAGE` | 参数/选项错误、未知工具/profile、配置损坏或版本不支持、非交互下触发 `NEEDS_INPUT`。 |
-| `3` | `CONFLICT` | 目标冲突（目标路径存在真实文件/目录、`init` 未加 `--force` 冲突、`ais doctor` 冲突）。 |
-| `4` | `GIT_ERROR` | Git 克隆/拉取/推送或认证失败。 |
+| `0` | `SUCCESS` | 命令成功（包含幂等 no-op 和成功的 `--dry-run`）。 |
+| `1` | `GENERAL_ERROR` | 一般运行时错误，或 `ais doctor` 发现 `missing`/`stale` 条目。 |
+| `2` | `INVALID_USAGE` | 参数/选项非法、未知工具或 profile、配置格式/版本不支持，或非交互模式下需要交互输入（`NEEDS_INPUT`）。 |
+| `3` | `CONFLICT` | 目标冲突（目标路径存在真实文件/目录、`init` 冲突未加 `--force` 或 `doctor` 冲突）。绝不静默覆盖真实文件。 |
+| `4` | `GIT_ERROR` | Git 操作、认证或远端网络失败（非交互模式下自动设置 `GIT_TERMINAL_PROMPT=0`）。 |
+<!-- AUTO-GENERATED:EXIT_CODES_ZH END -->
 
 ## 从 1.0 之前版本迁移
 
@@ -339,6 +341,7 @@ ais skill --install .agents/skills/ais --dry-run --json
 
 适用于 `add`、`add-all`、`install` 与 `import`（工具级、子类型级、广播级与顶层命令）：
 
+<!-- AUTO-GENERATED:LINK_MODES_ZH START -->
 | 取值 | 行为 |
 |---|---|
 | `auto` *（默认）* | `symlink` → `junction`（Windows 目录）→ `copy`（文件与目录） |
@@ -346,5 +349,6 @@ ais skill --install .agents/skills/ais --dry-run --json
 | `junction` | 仅使用 Windows 目录联接（仅目录） |
 | `hardlink` | 显式启用硬链接（仅文件；按 inode `(dev, ino)` 追踪，上游更新源文件不会误报冲突） |
 | `copy` | 独立副本，规范化 SHA-256 指纹存储在项目外的 `~/.ais/state/<project-hash>.json`（保护用户本地修改） |
+<!-- AUTO-GENERATED:LINK_MODES_ZH END -->
 
 传入非法 `--link-mode` 时以退出码 `2`（`INVALID_USAGE`）快速失败。`ais git <args> --json` 在成功与失败时均输出结构化 JSON `{ ok, command: "git", exitCode, stdout, stderr, errors }`。

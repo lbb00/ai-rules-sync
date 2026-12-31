@@ -30,10 +30,12 @@ Source overview: [`verification/README.md`](https://github.com/lbb00/ai-rules-sy
 
 `SyncEngine.tla` models the multi-step sync and rollback state machine, including `CreateUserFile`, `CreateBrokenLink`, `BeginAdd` / `CommitAdd` / `FailAddAndRollback`, `BeginImport` / `CommitImport` / `FailImportAndRollback`, `Remove`, `Unstow`, and `BeginApply` / `StepApply` / `FinishApply`.
 
+<!-- AUTO-GENERATED:TLA_STATS_EN START -->
 Two specifications are exhaustively checked by TLC with **0 invariant violations**:
 
 - **`SyncEngine.tla`** (3 slots, 2 sources): **166,718 states (31,519 distinct)**, 6 invariants.
 - **`DotfileAnySync.tla`** (2 inside targets, 1 outside escape target, 2 sources): **1,641,081 states (243,800 distinct)**, 10 invariants — covering root-boundary safety, `copy` SHA-256 drift protection (`UserModifiedCopyPreservation`), explicit `hardlink` inode live-link semantics (`HardlinkNeverFalseConflict`), and `import(force: true)` rollback across both copy-failure and link-failure windows (`BackupAndRollbackConsistency`, `NoLeakedBackupsWhenIdle`).
+<!-- AUTO-GENERATED:TLA_STATS_EN END -->
 
 | Invariant | Meaning |
 |---|---|
@@ -46,7 +48,9 @@ Two specifications are exhaustively checked by TLC with **0 invariant violations
 
 ### 3. Lean 4 machine-checked proofs
 
-Lean is pinned to `v4.14.0`. `lake build` checks **39 theorems**, with **0 `sorry`** (`ConfigMerge.lean`: 13, `SyncModel.lean`: 7, `DotfileAny.lean`: 19 — covering lexical + realpath boundary safety, `copy` SHA-256 drift protection, explicit `hardlink` inode-identity invariance under upstream source edits, and `import(force: true)` copy-failure rollback).
+<!-- AUTO-GENERATED:LEAN_STATS_EN START -->
+Lean is pinned to `v4.14.0`. `lake build` checks **39 theorems**, with **0 `sorry`** (`ConfigMerge.lean`: 13, `SyncModel.lean`: 7, `DotfileAny.lean`: 19).
+<!-- AUTO-GENERATED:LEAN_STATS_EN END -->
 
 `AiRulesSync/ConfigMerge.lean` — 13 theorems modeling `mergeCombined`, `mergeLayeredConfigs`, and `resolveSourceDir`:
 
@@ -100,4 +104,6 @@ pnpm run verify:lean    # Portable scripts/verify-lean.mjs (Lean 4 / lake on PAT
 pnpm run verify:all     # test:fuzz, then verify:tla, then verify:lean
 ```
 
-The full unit, CLI contract, and fuzz suite (**60 test files / 505 tests**) runs with `pnpm exec vitest run`.
+<!-- AUTO-GENERATED:VITEST_STATS_EN START -->
+The full unit, CLI contract, TLA+ trace conformance, Lean differential, and fuzz suite (**62 test files / 511 tests**) runs with `pnpm exec vitest run`.
+<!-- AUTO-GENERATED:VITEST_STATS_EN END -->

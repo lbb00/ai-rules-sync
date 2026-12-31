@@ -27,10 +27,12 @@
 
 `SyncEngine.tla` 建模多步同步与回滚状态机，包括 `CreateUserFile`、`CreateBrokenLink`、`BeginAdd` / `CommitAdd` / `FailAddAndRollback`、`BeginImport` / `CommitImport` / `FailImportAndRollback`、`Remove`、`Unstow`，以及 `BeginApply` / `StepApply` / `FinishApply`。
 
+<!-- AUTO-GENERATED:TLA_STATS_ZH START -->
 TLC 穷尽检验两套规范，均 **0 项不变式违例**：
 
 - **`SyncEngine.tla`**（3 槽位、2 源）：**166,718 个状态（31,519 个唯一状态）**，6 项不变式。
 - **`DotfileAnySync.tla`**（2 个根内目标、1 个根外越界目标、2 源）：**1,641,081 个状态（243,800 个唯一状态）**，10 项不变式——覆盖根边界安全、`copy` 模式 SHA-256 漂移保护（`UserModifiedCopyPreservation`）、显式 `hardlink` 的 inode 实时链接语义（`HardlinkNeverFalseConflict`）以及 `import(force: true)` 在复制失败与链接失败两个窗口下的精确回滚（`BackupAndRollbackConsistency`、`NoLeakedBackupsWhenIdle`）。
+<!-- AUTO-GENERATED:TLA_STATS_ZH END -->
 
 | 不变式 | 含义 |
 |---|---|
@@ -43,7 +45,9 @@ TLC 穷尽检验两套规范，均 **0 项不变式违例**：
 
 ### 3. Lean 4 机器检查证明
 
-Lean 固定为 `v4.14.0`。`lake build` 检查 **39 条定理**，**0 个 `sorry`**（`ConfigMerge.lean` 13 条、`SyncModel.lean` 7 条、`DotfileAny.lean` 19 条——覆盖词法与 `realpath` 边界安全、`copy` SHA-256 漂移保护、显式 `hardlink` 在上游源码修改下的 inode 不变性，以及 `import(force: true)` 复制失败窗口的精确回滚）。
+<!-- AUTO-GENERATED:LEAN_STATS_ZH START -->
+Lean 固定为 `v4.14.0`。`lake build` 检查 **39 条定理**，**0 个 `sorry`**（`ConfigMerge.lean` 13 条、`SyncModel.lean` 7 条、`DotfileAny.lean` 19 条）。
+<!-- AUTO-GENERATED:LEAN_STATS_ZH END -->
 
 `AiRulesSync/ConfigMerge.lean` — 13 条定理，建模 `mergeCombined`、`mergeLayeredConfigs` 和 `resolveSourceDir`：
 
@@ -97,4 +101,6 @@ pnpm run verify:lean    # Lean 4 / lake build
 pnpm run verify:all     # 依次运行 test:fuzz、verify:tla、verify:lean
 ```
 
-完整的单元与契约测试（含模糊测试）用 `pnpm exec vitest run` 运行。
+<!-- AUTO-GENERATED:VITEST_STATS_ZH START -->
+包含模糊测试、TLA+ 轨迹回放与 Lean 差分测试在内的完整套件（**62 个测试文件 / 511 项测试**）可通过 `pnpm exec vitest run` 运行。
+<!-- AUTO-GENERATED:VITEST_STATS_ZH END -->

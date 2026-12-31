@@ -84,12 +84,13 @@ ais cursor rules import my-rule --push
 ais install    # 读取 ai-rules-sync.json
 ```
 
-**个人配置（`--user`）**
+**个人配置（`--global`，别名 `--user`）**
 
 ```bash
-ais claude md add CLAUDE --user
-ais gemini md add GEMINI --user
-ais user install    # 新机器
+ais config profile set personal --tools claude,pi,codex
+ais skills add code-review --profile personal --global
+ais install --global    # 新机器恢复
+ais doctor --user --remote
 ```
 
 ---
@@ -128,13 +129,15 @@ ais user install    # 新机器
 - **自描述** — `ais schema [command...]`（别名 `ais --help --json`）输出实时命令树、工具列表（A-Z）和配置 JSON Schema。
 - **内置 skill** — `ais skill` 输出随包发布的 [`skills/ais/SKILL.md`](./skills/ais/SKILL.md)；`ais skill --install <dir>` 可安装给 Agent 使用。
 
-| 退出码 | 含义 |
-|---:|---|
-| `0` | 成功，包括幂等空操作或成功的 `--dry-run` |
-| `1` | 一般运行错误，或 `ais doctor` 发现 missing/stale 条目 |
-| `2` | 用法错误、未知工具/profile、配置损坏，或非交互模式下需要输入 |
-| `3` | 冲突 — 软链接位置已存在真实文件或目录（绝不覆盖） |
-| `4` | Git clone/pull/fetch/push 或认证失败 |
+<!-- AUTO-GENERATED:EXIT_CODES_ZH START -->
+| 退出码 | 名称 | 含义 |
+|---:|---|---|
+| `0` | `SUCCESS` | 命令成功（包含幂等 no-op 和成功的 `--dry-run`）。 |
+| `1` | `GENERAL_ERROR` | 一般运行时错误，或 `ais doctor` 发现 `missing`/`stale` 条目。 |
+| `2` | `INVALID_USAGE` | 参数/选项非法、未知工具或 profile、配置格式/版本不支持，或非交互模式下需要交互输入（`NEEDS_INPUT`）。 |
+| `3` | `CONFLICT` | 目标冲突（目标路径存在真实文件/目录、`init` 冲突未加 `--force` 或 `doctor` 冲突）。绝不静默覆盖真实文件。 |
+| `4` | `GIT_ERROR` | Git 操作、认证或远端网络失败（非交互模式下自动设置 `GIT_TERMINAL_PROMPT=0`）。 |
+<!-- AUTO-GENERATED:EXIT_CODES_ZH END -->
 
 ```bash
 ais cursor rules add react --dry-run --json
@@ -159,12 +162,14 @@ ais skill
 
 1.0 同步引擎由三层互补手段校验，并对每个适配器路径做了一手核验：
 
+<!-- AUTO-GENERATED:VERIFICATION_SUMMARY_ZH START -->
 | 层次 | 位置 | 结果 |
 |---|---|---|
-| 属性测试与有状态模糊测试（`fast-check` + Vitest） | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 3 套模糊测试（配置合并、同步引擎、`dotfile`/`any` 与降级模式）；全仓 60 个 Vitest 文件 / 505 项测试 |
+| 属性测试与有状态模糊测试（`fast-check` + Vitest） | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 3 套模糊测试（18 项）；全仓 62 个 Vitest 文件 / 511 项测试 |
 | TLA+ / TLC 模型检测 | [`SyncEngine.tla`](./verification/tla/SyncEngine.tla) 与 [`DotfileAnySync.tla`](./verification/tla/DotfileAnySync.tla) | `SyncEngine`：166,718 状态（31,519 唯一），6 项不变式；`DotfileAnySync`：1,641,081 状态（243,800 唯一），10 项不变式，均 0 违例 |
 | Lean 4 机器检查证明 | [`verification/lean/`](./verification/lean) | 39 条定理，0 个 `sorry`（Lean v4.14.0） |
 | 适配器一手源码核验 | [`verification/tool-source-audit.md`](./verification/tool-source-audit.md) | 84 个工具 / 241 个适配器，对照工具源码、安装包或官方文档核验 |
+<!-- AUTO-GENERATED:VERIFICATION_SUMMARY_ZH END -->
 
 ```bash
 pnpm run test:fuzz      # fast-check 属性与模糊测试

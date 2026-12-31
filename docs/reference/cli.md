@@ -319,13 +319,15 @@ ais skill --install .agents/skills/ais --dry-run --json
 
 ### Exit Codes
 
-| Code | Name | Meaning |
+<!-- AUTO-GENERATED:EXIT_CODES_EN START -->
+| Exit Code | Name | Meaning |
 |---:|---|---|
-| `0` | `SUCCESS` | Command succeeded (including idempotent no-op and successful `--dry-run`). |
-| `1` | `GENERAL_ERROR` | General runtime error, or `ais doctor` found `missing`/`stale` entries. |
-| `2` | `INVALID_USAGE` | Invalid arguments/options, unknown tool/profile, malformed/unsupported config, or `NEEDS_INPUT` in non-interactive mode. |
-| `3` | `CONFLICT` | Target conflict (real file/directory exists at symlink path, `init` conflict without `--force`, or `ais doctor` conflict). |
-| `4` | `GIT_ERROR` | Git clone/pull/fetch/push or authentication failure. |
+| `0` | `SUCCESS` | Command succeeded (including idempotent no-op and successful --dry-run). |
+| `1` | `GENERAL_ERROR` | General runtime error or non-conflict doctor issue (missing/stale). |
+| `2` | `INVALID_USAGE` | Invalid CLI arguments/options, unknown tool/profile, malformed/unsupported config, or interactive prompt required in non-interactive mode. |
+| `3` | `CONFLICT` | Target conflict (real file/directory at symlink path, existing file without --force, or doctor conflict). |
+| `4` | `GIT_ERROR` | Git operation, authentication, or remote network failure. |
+<!-- AUTO-GENERATED:EXIT_CODES_EN END -->
 
 ## Migrating from pre-1.0
 
@@ -339,6 +341,7 @@ ais skill --install .agents/skills/ais --dry-run --json
 
 Available on `add`, `add-all`, `install`, and `import` (tool, subtype, broadcast, and top-level):
 
+<!-- AUTO-GENERATED:LINK_MODES_EN START -->
 | Value | Behavior |
 |---|---|
 | `auto` *(default)* | `symlink` → `junction` (Windows directories) → `copy` (files & directories) |
@@ -346,5 +349,6 @@ Available on `add`, `add-all`, `install`, and `import` (tool, subtype, broadcast
 | `junction` | Windows directory junction only (directories) |
 | `hardlink` | Explicit opt-in hardlink (files only; tracked by inode `(dev, ino)`, never false-conflicted by upstream source edits) |
 | `copy` | Independent copy with canonical SHA-256 fingerprint stored in `~/.ais/state/<project-hash>.json` (protects user-modified copies) |
+<!-- AUTO-GENERATED:LINK_MODES_EN END -->
 
 Invalid `--link-mode` values exit with code `2` (`INVALID_USAGE`). Running `ais git <args> --json` returns structured JSON `{ ok, command: "git", exitCode, stdout, stderr, errors }`.

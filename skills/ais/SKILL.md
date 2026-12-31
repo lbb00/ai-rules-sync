@@ -17,13 +17,15 @@ description: Safely manage AI coding tool rules, skills, commands, agents, promp
 
 ## Semantic Exit Codes
 
+<!-- AUTO-GENERATED:EXIT_CODES_EN START -->
 | Exit Code | Name | Meaning |
 |---:|---|---|
-| `0` | `SUCCESS` | Command succeeded (including idempotent no-op and successful `--dry-run`). |
-| `1` | `GENERAL_ERROR` | General runtime failure, or `ais doctor` found `missing`/`stale` entries. |
-| `2` | `INVALID_USAGE` | Invalid arguments/options, unknown tool/profile, malformed/unsupported config, or `NEEDS_INPUT`. |
-| `3` | `CONFLICT` | Target conflict (a real file/directory exists where a symlink belongs, or `init` conflict without `--force`). Never auto-overwrites real files. |
-| `4` | `GIT_ERROR` | Git clone/pull/fetch/push or authentication failure (`GIT_TERMINAL_PROMPT=0` is set automatically in non-interactive mode). |
+| `0` | `SUCCESS` | Command succeeded (including idempotent no-op and successful --dry-run). |
+| `1` | `GENERAL_ERROR` | General runtime error or non-conflict doctor issue (missing/stale). |
+| `2` | `INVALID_USAGE` | Invalid CLI arguments/options, unknown tool/profile, malformed/unsupported config, or interactive prompt required in non-interactive mode. |
+| `3` | `CONFLICT` | Target conflict (real file/directory at symlink path, existing file without --force, or doctor conflict). |
+| `4` | `GIT_ERROR` | Git operation, authentication, or remote network failure. |
+<!-- AUTO-GENERATED:EXIT_CODES_EN END -->
 
 ## Standard Workflows
 
