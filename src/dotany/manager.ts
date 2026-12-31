@@ -295,17 +295,13 @@ export class DotfileManager {
                     }
                 } else {
                     result = await this.add(entry.sourceName, {
-                        alias,
+                        alias: alias !== entry.sourceName ? alias : undefined,
                         repoUrl: entry.meta?.repoUrl as string | undefined,
                         targetDir: entry.meta?.targetDir as string | undefined,
                         linkMode: entryLinkMode,
                     });
                 }
-                if (result.linked) {
-                    linked.push(result);
-                } else {
-                    skipped.push(alias);
-                }
+                linked.push(result);
             } catch (e) {
                 this.log.warn(chalk.yellow(`Skipped "${alias}": ${(e as Error).message}`));
                 skipped.push(alias);
