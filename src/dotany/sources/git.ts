@@ -7,6 +7,20 @@ import { SourceResolver, ResolveConfig, ResolvedSource } from '../types.js';
  * SourceResolver backed by a git repository.
  * Automatically handles clone/pull; callers only need to specify where to cache the clone.
  */
+
+function assertSafeRepoSubpath(baseDir: string, name: string): string {
+    if (name.includes('\0')) {
+        throw new Error(`Invalid source name containing null byte: "${name}"`);
+    }
+    const resolvedBase = path.resolve(baseDir);
+    const resolvedTarget = path.resolve(resolvedBase, name);
+    const rel = path.relative(resolvedBase, resolvedTarget);
+    if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
+        throw new Error(`Source path "${name}" escapes repository directory "${resolvedBase}"`);
+    }
+    return resolvedTarget;
+}
+
 export class GitSource implements SourceResolver {
     private cloned = false;
 
@@ -38,7 +52,7 @@ export class GitSource implements SourceResolver {
 
     async resolve(name: string, _config: ResolveConfig = {}): Promise<ResolvedSource> {
         await this.ensureCloned();
-        const filePath = path.join(this.cloneDir, this.sourceSubDir, name);
+        const filePath = assertSafeRepoSubpath(path.join(this.cloneDir, this.sourceSubDir), name);
         if (!await fs.pathExists(filePath)) {
             const location = this.sourceSubDir ? this.sourceSubDir : '/';
             throw new Error(`"${name}" not found in ${this.repoUrl} (${location})`);
@@ -54,6 +68,6 @@ export class GitSource implements SourceResolver {
     }
 
     async destinationPath(name: string): Promise<string> {
-        return path.join(this.cloneDir, this.sourceSubDir, name);
+        return assertSafeRepoSubpath(path.join(this.cloneDir, this.sourceSubDir), name);
     }
 }
