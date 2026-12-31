@@ -57,6 +57,14 @@ export interface SourceDirConfig {
     [tool: string]: Record<string, SourceDirValue> | undefined;
 }
 
+export type PluginEntry =
+    | string
+    | {
+        resolve: string;
+        options?: Record<string, unknown>;
+        enabled?: boolean;
+    };
+
 export type RuleMap = Record<string, RuleEntry>;
 export type SubtypeMap = Record<string, RuleMap>;
 export type ToolSections = Record<string, SubtypeMap>;
@@ -73,8 +81,10 @@ export interface ProjectConfig {
     rootPath?: string;
     // Source directory configuration (only used in rules repos)
     sourceDir?: SourceDirConfig;
+    // Optional ESM plugins (loaded per config layer with security trust boundaries)
+    plugins?: PluginEntry[];
     // Dependency records — indexed by tool name, then subtype
-    [tool: string]: number | string | SourceDirConfig | SubtypeMap | undefined;
+    [tool: string]: number | string | SourceDirConfig | PluginEntry[] | SubtypeMap | undefined;
 }
 
 /**

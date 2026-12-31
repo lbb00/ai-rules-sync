@@ -70,6 +70,8 @@ export type ErrorCode =
   | 'GIT_ERROR'
   | 'DOCTOR_FAILED'
   | 'PARTIAL_FAILURE'
+  | 'PLUGIN_ABORTED'
+  | 'PLUGIN_ERROR'
   | 'RUNTIME_ERROR';
 
 export interface StructuredError {
@@ -122,6 +124,22 @@ export class CliError extends Error {
       ...(this.path ? { path: this.path } : {}),
       ...(this.entry ? { entry: this.entry } : {}),
     };
+  }
+}
+
+
+export class PluginError extends CliError {
+  constructor(message: string, options?: Partial<CliErrorOptions>) {
+    super(message, {
+      code: options?.code ?? 'PLUGIN_ERROR',
+      exitCode: options?.exitCode ?? ExitCode.GENERAL_ERROR,
+      hint: options?.hint,
+      next: options?.next,
+      path: options?.path,
+      entry: options?.entry,
+      cause: options?.cause,
+    });
+    this.name = 'PluginError';
   }
 }
 

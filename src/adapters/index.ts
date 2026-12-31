@@ -501,10 +501,23 @@ class DefaultAdapterRegistry implements AdapterRegistry {
     register(adapter: SyncAdapter): void {
         this.adapters.set(adapter.name, adapter);
 
-        const toolAdapters = this.toolMap.get(adapter.tool) || [];
+        const toolAdapters = (this.toolMap.get(adapter.tool) || []).filter(a => a.name !== adapter.name);
         toolAdapters.push(adapter);
         toolAdapters.sort((a, b) => a.subtype.localeCompare(b.subtype));
         this.toolMap.set(adapter.tool, toolAdapters);
+    }
+
+    unregister(name: string): boolean {
+        const existing = this.adapters.get(name);
+        if (!existing) return false;
+        this.adapters.delete(name);
+        const toolAdapters = (this.toolMap.get(existing.tool) || []).filter(a => a.name !== name);
+        if (toolAdapters.length === 0) {
+            this.toolMap.delete(existing.tool);
+        } else {
+            this.toolMap.set(existing.tool, toolAdapters);
+        }
+        return true;
     }
 
     get(tool: string, subtype: string): SyncAdapter | undefined {

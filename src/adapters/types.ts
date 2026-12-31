@@ -178,4 +178,7 @@ export interface AdapterRegistry {
 
     /** Register a new adapter */
     register(adapter: SyncAdapter): void;
+
+    /** Unregister an adapter by name */
+    unregister(name: string): boolean;
 }

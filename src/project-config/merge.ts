@@ -62,7 +62,7 @@ export function mergeCombined(main: ProjectConfig, local: ProjectConfig): Projec
 
     for (const key of allKeys) {
         if (UNSAFE_KEYS.has(key)) continue;
-        if (key === 'version' || key === 'requiresAis' || key === 'rootPath' || key === 'sourceDir') {
+        if (key === 'version' || key === 'requiresAis' || key === 'rootPath' || key === 'sourceDir' || key === 'plugins') {
             result[key] = mainObj[key] ?? localObj[key];
         } else {
             // Tool section with subtypes: merge each subtype independently

@@ -35,7 +35,7 @@ const INFRA_FILES = new Set([
   'src/logger.ts',
 ]);
 
-const NO_CONSOLE_LAYERS = new Set(['infra', 'adapters', 'dotany', 'plugin', 'core']);
+const NO_CONSOLE_LAYERS = new Set(['infra', 'adapters', 'dotany', 'plugin', 'plugins', 'core']);
 
 function walkTs(dir) {
   const out = [];
@@ -71,6 +71,7 @@ function layerOf(relPath) {
   if (relPath.startsWith('src/adapters/')) return 'adapters';
   if (relPath.startsWith('src/dotany/')) return 'dotany';
   if (relPath.startsWith('src/plugin/')) return 'plugin';
+  if (relPath.startsWith('src/plugins/')) return 'plugins';
   if (relPath.startsWith('src/completion')) return 'completion';
   if (INFRA_FILES.has(relPath)) return 'infra';
   return 'core';
@@ -148,16 +149,16 @@ for (const [from, targets] of graph.entries()) {
     } else if (lf !== 'entry' && lf !== 'cli' && lt === 'cli') {
       forbidden = true;
       reason = `${lf} layer must not import cli layer`;
-    } else if (lf === 'adapters' && (lt === 'commands' || to === 'src/sync-engine.ts')) {
+    } else if (lf === 'adapters' && (lt === 'commands' || lt === 'plugins' || to === 'src/sync-engine.ts')) {
       forbidden = true;
       reason = 'adapters must remain declarative and never import sync-engine or commands';
-    } else if (lf === 'dotany' && (lt === 'adapters' || lt === 'commands')) {
+    } else if (lf === 'dotany' && (lt === 'adapters' || lt === 'commands' || lt === 'plugins')) {
       forbidden = true;
       reason = 'dotany must not depend on adapters or commands';
-    } else if ((lf === 'core' || lf === 'completion' || lf === 'plugin') && lt === 'commands') {
+    } else if ((lf === 'core' || lf === 'completion' || lf === 'plugin' || lf === 'plugins') && lt === 'commands') {
       forbidden = true;
       reason = `${lf} layer must not import commands layer`;
-    } else if (lf === 'infra' && (lt === 'adapters' || lt === 'commands' || lt === 'completion' || lt === 'plugin')) {
+    } else if (lf === 'infra' && (lt === 'adapters' || lt === 'commands' || lt === 'completion' || lt === 'plugin' || lt === 'plugins')) {
       forbidden = true;
       reason = 'infra layer must not import higher layers';
     }

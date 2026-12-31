@@ -27,7 +27,7 @@ export default tseslint.config(
     files: [
       'src/dotany/**/*.ts',
       'src/adapters/**/*.ts',
-      'src/plugin/**/*.ts',
+      'src/plugin/**/*.ts', 'src/plugins/**/*.ts',
       'src/sync-engine.ts',
       'src/project-config.ts',
       'src/project-config/**/*.ts',
