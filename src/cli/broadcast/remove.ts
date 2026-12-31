@@ -4,7 +4,7 @@ import { exitWithCode } from '../runner.js';
 import { SyncAdapter } from '../../adapters/types.js';
 import { cliNameForTool } from '../../adapters/cli-groups.js';
 import { handleRemove } from '../../commands/handlers.js';
-import { ExitCode } from '../errors.js';
+import { ExitCode, PluginError } from '../errors.js';
 import { emitCommandError, emitJson } from '../output.js';
 import { isJsonMode } from '../runtime.js';
 import {
@@ -54,6 +54,7 @@ async function removeOneName(
       }
       results.push({ tool: adapter.tool, cliName, removed: result.removedFrom.length > 0, removedFrom: result.removedFrom });
     } catch (error: any) {
+      if (error instanceof PluginError) throw error;
       errors.push({ entry: `${cliName}/${name}`, error: error.message });
       results.push({ tool: adapter.tool, cliName, removed: false, removedFrom: [], error: error.message });
       if (!options.json) {

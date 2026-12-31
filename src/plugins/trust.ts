@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import fs from 'fs-extra';
 import type { TrustedPluginEntry, TrustedPluginsStore } from './types.js';
 
@@ -13,6 +14,45 @@ function getAisRootDir(env: Record<string, string | undefined> = process.env): s
 
 export function getTrustedPluginsFilePath(env: Record<string, string | undefined> = process.env): string {
   return path.join(getAisRootDir(env), 'trusted-plugins.json');
+}
+
+function canonicalPath(p: string): string {
+  const resolved = path.resolve(p);
+  try {
+    return fs.realpathSync.native(resolved);
+  } catch {
+    return resolved;
+  }
+}
+
+function isLocalPathLike(specifier: string): boolean {
+  if (specifier.startsWith('file://')) return true;
+  if (specifier.startsWith('.') || path.isAbsolute(specifier)) return true;
+  // Scoped npm packages like @acme/ais-plugin are NOT local paths
+  if (specifier.startsWith('@')) return false;
+  if (specifier.includes('/') || specifier.includes('\\')) return true;
+  return /\.[cm]?js$/i.test(specifier);
+}
+
+function resolveSpecifierToCanonicalPath(specifier: string, baseDir?: string): string | undefined {
+  const normalized = specifier.replace(/\\/g, '/');
+  if (normalized.startsWith('file://')) {
+    try {
+      return canonicalPath(fileURLToPath(normalized));
+    } catch {
+      return undefined;
+    }
+  }
+  if (!isLocalPathLike(specifier)) {
+    return undefined;
+  }
+  if (path.isAbsolute(specifier)) {
+    return canonicalPath(specifier);
+  }
+  if (!baseDir) {
+    return undefined;
+  }
+  return canonicalPath(path.resolve(baseDir, normalized));
 }
 
 async function readTrustedStore(filePath: string): Promise<TrustedPluginsStore> {
@@ -55,7 +95,23 @@ async function writeTrustedStoreAtomic(filePath: string, store: TrustedPluginsSt
 
 function normalizeProjectPath(projectPath?: string): string | undefined {
   if (!projectPath) return undefined;
-  return path.resolve(projectPath);
+  return canonicalPath(projectPath);
+}
+
+function specifiersMatch(
+  entrySpecifier: string,
+  targetSpecifier: string,
+  baseDir?: string,
+  targetResolvedPath?: string
+): boolean {
+  if (entrySpecifier === targetSpecifier) return true;
+  const targetCanon = targetResolvedPath
+    ? canonicalPath(targetResolvedPath)
+    : resolveSpecifierToCanonicalPath(targetSpecifier, baseDir);
+  if (!targetCanon) return false;
+  if (entrySpecifier === targetCanon) return true;
+  const entryCanon = resolveSpecifierToCanonicalPath(entrySpecifier, baseDir);
+  return Boolean(entryCanon && entryCanon === targetCanon);
 }
 
 export async function listTrustedPlugins(): Promise<TrustedPluginEntry[]> {
@@ -70,9 +126,11 @@ export async function trustPlugin(
   const storePath = getTrustedPluginsFilePath();
   const store = await readTrustedStore(storePath);
   const normProject = normalizeProjectPath(projectPath);
-  const existing = store.trusted.find(
-    e => e.specifier === specifier && (e.projectPath ?? undefined) === normProject
-  );
+  const existing = store.trusted.find(e => {
+    const entryProj = e.projectPath ? canonicalPath(e.projectPath) : undefined;
+    if (entryProj !== normProject) return false;
+    return specifiersMatch(e.specifier, specifier, normProject);
+  });
   if (existing) {
     return { entry: existing, added: false, storePath };
   }
@@ -95,9 +153,13 @@ export async function untrustPlugin(
   const normProject = normalizeProjectPath(projectPath);
   const before = store.trusted.length;
   store.trusted = store.trusted.filter(e => {
-    if (e.specifier !== specifier) return true;
-    if (normProject && e.projectPath && e.projectPath !== normProject) return true;
-    return false;
+    const entryProj = e.projectPath ? canonicalPath(e.projectPath) : undefined;
+    if (normProject) {
+      // Project-scoped untrust only removes entries scoped to this project (never global entries)
+      if (entryProj !== normProject) return true;
+    }
+    const baseDir = entryProj ?? normProject;
+    return !specifiersMatch(e.specifier, specifier, baseDir);
   });
   const removed = before - store.trusted.length;
   if (removed > 0) {
@@ -112,15 +174,14 @@ export async function isPluginTrusted(
   resolvedPath?: string
 ): Promise<boolean> {
   const store = await readTrustedStore(getTrustedPluginsFilePath());
-  const normProject = path.resolve(projectPath);
+  const normProject = canonicalPath(projectPath);
+  const normResolved = resolvedPath ? canonicalPath(resolvedPath) : undefined;
   for (const entry of store.trusted) {
-    const projectMatches = !entry.projectPath || entry.projectPath === normProject;
+    const entryProj = entry.projectPath ? canonicalPath(entry.projectPath) : undefined;
+    const projectMatches = !entryProj || entryProj === normProject;
     if (!projectMatches) continue;
-    if (entry.specifier === specifier) return true;
-    if (resolvedPath && entry.specifier === resolvedPath) return true;
-    if (resolvedPath && (entry.specifier.startsWith('.') || path.isAbsolute(entry.specifier))) {
-      const entryResolved = path.resolve(entry.projectPath ?? normProject, entry.specifier);
-      if (entryResolved === resolvedPath) return true;
+    if (specifiersMatch(entry.specifier, specifier, entryProj ?? normProject, normResolved)) {
+      return true;
     }
   }
   return false;

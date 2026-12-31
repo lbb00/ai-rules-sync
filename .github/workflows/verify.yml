@@ -21,8 +21,6 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -71,6 +69,12 @@ jobs:
       - name: Typecheck
         run: pnpm exec tsc --noEmit
 
+      - name: Lint (0 warnings)
+        run: pnpm run lint
+
+      - name: Architecture boundaries check
+        run: pnpm run check:arch
+
       - name: Build package
         run: pnpm run build
 
@@ -85,9 +89,7 @@ jobs:
         run: pnpm exec vitest run src tests
 
       - name: Run TLA+ / TLC model checking
-        env:
-          TLA2TOOLS_JAR: ${{ env.HOME }}/.cache/tla2tools/tla2tools.jar
-        run: pnpm run verify:tla
+        run: TLA2TOOLS_JAR="$HOME/.cache/tla2tools/tla2tools.jar" pnpm run verify:tla
 
       - name: Run Lean <-> TS differential tests
         run: pnpm run verify:diff-lean
@@ -99,9 +101,7 @@ jobs:
         run: pnpm run verify:trace
 
       - name: Verify deterministic TLA+ trace corpus
-        env:
-          TLA2TOOLS_JAR: ${{ env.HOME }}/.cache/tla2tools/tla2tools.jar
-        run: pnpm run verify:traces:check
+        run: TLA2TOOLS_JAR="$HOME/.cache/tla2tools/tla2tools.jar" pnpm run verify:traces:check
 
       - name: Run code <-> docs drift & example checks
         run: pnpm run docs:check

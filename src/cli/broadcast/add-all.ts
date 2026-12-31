@@ -10,7 +10,9 @@ import { getUserProjectConfig } from '../../config.js';
 import { handleAdd, CommandContext, AddOptions } from '../../commands/handlers.js';
 import { getTargetRepo } from '../../commands/helpers.js';
 import { discoverEntriesForAdapter } from '../../commands/add-all.js';
-import { ExitCode, parseLinkModeOption } from '../errors.js';
+import { ExitCode, PluginError, parseLinkModeOption } from '../errors.js';
+import { getLogger } from '../../logger.js';
+import { pluginRegistry } from '../../plugins/index.js';
 import { emitCommandError, emitJson } from '../output.js';
 import { isJsonMode } from '../runtime.js';
 import {
@@ -53,6 +55,23 @@ export async function runAddAll(
     const repo = await getTargetRepo(program.opts());
     const projectPath = isGlobal ? os.homedir() : process.cwd();
     const projectConfig = isGlobal ? await getUserProjectConfig() : await getCombinedProjectConfig(process.cwd());
+
+    const useJsonEarly = Boolean(options.json || program.opts().json || isJsonMode());
+    const dryHookBase = options.dryRun
+      ? {
+          command: 'add' as const,
+          cwd: projectPath,
+          userMode: isGlobal,
+          dryRun: true,
+          jsonMode: useJsonEarly,
+          subtype: groupName,
+          args: { addAll: true, tools: targets.map(t => t.tool), local: Boolean(options.local) },
+          logger: getLogger(),
+        }
+      : null;
+    if (dryHookBase) {
+      await pluginRegistry.runBeforeHook('beforeAdd', { ...dryHookBase, phase: 'before' });
+    }
 
     if (!options.json) {
       console.log(chalk.gray(`Using repository: ${chalk.cyan(repo.name)} (${repo.url})`));
@@ -110,13 +129,18 @@ export async function runAddAll(
             rows.push({ tool: adapter.tool, cliName, entry: entry.entryName, action: 'skip: conflict', error: `real file/directory already exists at ${targetPath} — not overwritten` });
           }
         } catch (error: any) {
+          if (error instanceof PluginError) throw error;
           errors.push({ entry: `${cliName}/${entry.entryName}`, error: error.message });
           rows.push({ tool: adapter.tool, cliName, entry: entry.entryName, action: 'error', error: error.message });
         }
       }
     }
 
-    const useJson = Boolean(options.json || program.opts().json || isJsonMode());
+    if (dryHookBase) {
+      await pluginRegistry.runAfterHook('afterAdd', { ...dryHookBase, phase: 'after', results: { rows, installed, skipped } });
+    }
+
+    const useJson = useJsonEarly;
     const conflictRows = rows.filter(r => r.action === 'skip: conflict');
     const exitCode = errors.length > 0
       ? ExitCode.GENERAL_ERROR

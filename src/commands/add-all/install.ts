@@ -4,7 +4,9 @@ import readline from 'readline';
 import chalk from 'chalk';
 import type { AdapterRegistry } from '../../adapters/types.js';
 import type { RepoConfig } from '../../config.js';
-import { assertInteractive } from '../../runtime.js';
+import { getLogger } from '../../logger.js';
+import { pluginRegistry } from '../../plugins/index.js';
+import { assertInteractive, isJsonMode } from '../../runtime.js';
 import { manageEntryIgnore, manageLocalConfigIgnore } from '../handlers.js';
 import { discoverAllEntries } from './discover.js';
 import type { AddAllOptions, AddAllResult, DiscoveredEntry } from './types.js';
@@ -288,8 +290,27 @@ export async function handleAddAll(
         console.log(chalk.gray('Installing entries:\n'));
     }
 
+    const hookBase = {
+        command: 'add' as const,
+        cwd: projectPath,
+        userMode: false,
+        dryRun: Boolean(options.dryRun),
+        jsonMode: isJsonMode(),
+        args: {
+            addAll: true,
+            entryCount: entries.length,
+            local: Boolean(options.isLocal),
+            force: Boolean(options.force),
+            linkMode: options.linkMode,
+        },
+        logger: getLogger(),
+    };
+    await pluginRegistry.runBeforeHook('beforeAdd', { ...hookBase, phase: 'before' });
+
     // Install entries
     const result = await installDiscoveredEntries(projectPath, entries, repo, options);
+
+    await pluginRegistry.runAfterHook('afterAdd', { ...hookBase, phase: 'after', results: result });
 
     // Dry run footer
     if (options.dryRun && !options.quiet) {

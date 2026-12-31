@@ -90,12 +90,31 @@ async function readPluginsFromConfigFile(
   }));
 }
 
+function canonicalizeIfExists(p: string): string {
+  const resolved = path.resolve(p);
+  try {
+    return fs.realpathSync.native(resolved);
+  } catch {
+    return resolved;
+  }
+}
+
 function resolvePluginSpecifier(specifier: string, sourceFile: string): { importUrl: string; resolvedPath?: string } {
   if (specifier.startsWith('file://')) {
-    return { importUrl: specifier, resolvedPath: fileURLToPath(specifier) };
+    try {
+      const filePath = canonicalizeIfExists(fileURLToPath(specifier));
+      return { importUrl: pathToFileURL(filePath).href, resolvedPath: filePath };
+    } catch (error) {
+      const msg = error instanceof Error ? error.message : String(error);
+      throw new PluginError(`Invalid file:// plugin specifier "${specifier}": ${msg}`, {
+        code: 'PLUGIN_ERROR',
+        exitCode: ExitCode.INVALID_USAGE,
+        cause: error,
+      });
+    }
   }
   if (specifier.startsWith('.') || path.isAbsolute(specifier)) {
-    const absPath = path.resolve(path.dirname(sourceFile), specifier);
+    const absPath = canonicalizeIfExists(path.resolve(path.dirname(sourceFile), specifier));
     return { importUrl: pathToFileURL(absPath).href, resolvedPath: absPath };
   }
   try {
@@ -116,7 +135,18 @@ async function resolvePluginExport(
   const exported = mod.default ?? mod.plugin;
   let pluginObj: unknown;
   if (typeof exported === 'function') {
-    pluginObj = await (exported as PluginFactory)(options);
+    try {
+      pluginObj = await (exported as PluginFactory)(options);
+    } catch (error) {
+      if (error instanceof PluginError) throw error;
+      const msg = error instanceof Error ? error.message : String(error);
+      throw new PluginError(`Plugin "${specifier}" factory failed: ${msg}`, {
+        code: 'PLUGIN_ERROR',
+        exitCode: ExitCode.GENERAL_ERROR,
+        hint: 'Check plugin options or run with --no-plugins to bypass plugins.',
+        cause: error,
+      });
+    }
   } else {
     pluginObj = exported;
   }
@@ -234,29 +264,30 @@ export async function loadPlugins(options: LoadPluginsOptions): Promise<PluginSt
       registeredAdapters.push(adapter.name);
     };
 
-    if (Array.isArray(plugin.adapters)) {
-      for (const def of plugin.adapters) {
-        registerOneAdapter(def);
+    try {
+      if (Array.isArray(plugin.adapters)) {
+        for (const def of plugin.adapters) {
+          registerOneAdapter(def);
+        }
       }
-    }
 
-    if (typeof plugin.setup === 'function') {
-      try {
+      if (typeof plugin.setup === 'function') {
         await plugin.setup({
           cwd,
           options: item.options,
           logger,
           registerAdapter: registerOneAdapter,
         });
-      } catch (error) {
-        if (error instanceof PluginError) throw error;
-        const msg = error instanceof Error ? error.message : String(error);
-        throw new PluginError(`Plugin "${plugin.name}" setup() failed: ${msg}`, {
-          code: 'PLUGIN_ERROR',
-          exitCode: ExitCode.GENERAL_ERROR,
-          cause: error,
-        });
       }
+    } catch (error) {
+      registry.rollbackPluginAdapters(registeredAdapters);
+      if (error instanceof PluginError) throw error;
+      const msg = error instanceof Error ? error.message : String(error);
+      throw new PluginError(`Plugin "${plugin.name}" setup() failed: ${msg}`, {
+        code: 'PLUGIN_ERROR',
+        exitCode: ExitCode.GENERAL_ERROR,
+        cause: error,
+      });
     }
 
     const hooks = extractHookNames(plugin.hooks);

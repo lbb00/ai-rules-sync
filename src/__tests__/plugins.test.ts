@@ -519,4 +519,166 @@ export default (opts) => ({
     expect(blockedRes.json?.errors?.[0]?.message).toContain('Blocked by policy in hook-b');
     expect(await fs.pathExists(path.join(projDir, '.cursor', 'rules', 'style.md'))).toBe(false);
   }, 30_000);
+
+  it('normalizes relative/file:// trust paths, handles symlinked project dirs, and preserves global trust on project untrust', async () => {
+    const prevStateDir = process.env.AIS_STATE_DIR;
+    process.env.AIS_STATE_DIR = path.join(homeDir, '.ais');
+    try {
+    const pluginFile = path.join(projDir, 'plugins', 'norm.mjs');
+    await fs.ensureDir(path.dirname(pluginFile));
+    await fs.writeFile(pluginFile, `export default { name: 'norm-plugin' };
+`);
+    await fs.writeJson(path.join(projDir, 'ai-rules-sync.json'), {
+      version: 1,
+      plugins: ['./plugins/norm.mjs'],
+    });
+
+    // Trust without leading "./" should match "./plugins/norm.mjs"
+    await trustPlugin('plugins/norm.mjs', projDir);
+    let statuses = await loadPlugins({ cwd: projDir });
+    expect(statuses[0].status).toBe('loaded');
+
+    // Symlinked project dir should still match canonical projectPath
+    const linkDir = path.join(path.dirname(projDir), 'proj-symlink');
+    await fs.symlink(projDir, linkDir);
+    statuses = await loadPlugins({ cwd: linkDir });
+    expect(statuses[0].status).toBe('loaded');
+
+    // Project-scoped untrust with different path spelling removes project entry
+    const projUntrust = await untrustPlugin(pluginFile, projDir);
+    expect(projUntrust.removed).toBe(1);
+
+    // Global trust should NOT be removed by project-scoped untrust
+    await trustPlugin('./plugins/norm.mjs');
+    const noOpProjUntrust = await untrustPlugin('./plugins/norm.mjs', projDir);
+    expect(noOpProjUntrust.removed).toBe(0);
+    statuses = await loadPlugins({ cwd: projDir });
+    expect(statuses[0].status).toBe('loaded');
+
+    // Global untrust removes global entry
+    const globalUntrust = await untrustPlugin('./plugins/norm.mjs');
+    expect(globalUntrust.removed).toBe(1);
+    statuses = await loadPlugins({ cwd: projDir, quietUntrustedWarning: true });
+    expect(statuses[0].status).toBe('skipped-untrusted');
+
+    // --no-plugins always wins over --allow-plugins
+    const disabled = await loadPlugins({ cwd: projDir, allowPlugins: true, noPlugins: true });
+    expect(disabled).toEqual([]);
+    } finally {
+      if (prevStateDir === undefined) delete process.env.AIS_STATE_DIR;
+      else process.env.AIS_STATE_DIR = prevStateDir;
+    }
+  });
+
+  it('rolls back adapters if setup() fails, wraps factory/file:// errors, and allows ais plugin untrust when a plugin is broken', async () => {
+    const failingPlugin = path.join(projDir, 'failing.mjs');
+    await fs.writeFile(
+      failingPlugin,
+      `export default {
+  name: 'failing-setup',
+  adapters: [{ tool: 'ghost-ai', subtype: 'rules', targetDir: '.ghost/rules', mode: 'file', fileExtension: '.md' }],
+  setup() { throw new Error('setup exploded'); },
+};
+`
+    );
+    await fs.writeJson(path.join(projDir, 'ai-rules-sync.local.json'), {
+      version: 1,
+      plugins: ['./failing.mjs'],
+    });
+
+    await expect(loadPlugins({ cwd: projDir })).rejects.toThrow(/setup\(\) failed: setup exploded/);
+    // Adapter registered before setup() threw must be rolled back
+    expect(adapterRegistry.getByName('ghost-ai-rules')).toBeUndefined();
+
+    // Malformed file:// URL throws PluginError
+    await fs.writeJson(path.join(projDir, 'ai-rules-sync.local.json'), {
+      version: 1,
+      plugins: ['file://invalid-host/foo.mjs'],
+    });
+    await expect(loadPlugins({ cwd: projDir })).rejects.toThrow(/Invalid file:\/\/ plugin specifier/);
+
+    // Factory throwing throws PluginError
+    const badFactory = path.join(projDir, 'bad-factory.mjs');
+    await fs.writeFile(badFactory, `export default () => { throw new Error('factory boom'); };
+`);
+    await fs.writeJson(path.join(projDir, 'ai-rules-sync.local.json'), {
+      version: 1,
+      plugins: ['./bad-factory.mjs'],
+    });
+    await expect(loadPlugins({ cwd: projDir })).rejects.toThrow(/factory failed: factory boom/);
+
+    // CLI: even with a broken trusted project plugin, `ais plugin untrust` succeeds so user can recover
+    await fs.remove(path.join(projDir, 'ai-rules-sync.local.json'));
+    await fs.writeJson(path.join(projDir, 'ai-rules-sync.json'), {
+      version: 1,
+      plugins: ['./bad-factory.mjs'],
+    });
+    const trustBroken = runCli(['plugin', 'trust', './bad-factory.mjs', '--json'], projDir, homeDir);
+    expect(trustBroken.exitCode).toBe(0);
+    const untrustBroken = runCli(['plugin', 'untrust', './bad-factory.mjs', '--json'], projDir, homeDir);
+    expect(untrustBroken.exitCode).toBe(0);
+    expect(untrustBroken.json?.ok).toBe(true);
+    expect(untrustBroken.json?.removed).toBe(1);
+
+    // CLI: `--json` before `plugin list` suppresses untrusted warning on stderr
+    const leadingJsonList = runCli(['--json', 'plugin', 'list'], projDir, homeDir);
+    expect(leadingJsonList.exitCode).toBe(0);
+    expect(leadingJsonList.json?.ok).toBe(true);
+    expect(leadingJsonList.stderr).not.toContain('Skipping untrusted project plugin');
+  }, 30_000);
+
+  it('fires hooks on broadcast dry-run / add-all and propagates PLUGIN_ABORTED (exit code 3) cleanly', async () => {
+    const traceFile = path.join(projDir, 'broadcast-trace.jsonl');
+    await fs.writeFile(
+      path.join(projDir, 'bc-hook.mjs'),
+      `import fs from 'node:fs';
+export default (opts) => ({
+  name: 'bc-hook',
+  hooks: {
+    beforeAdd(ctx) {
+      fs.appendFileSync(opts.traceFile, JSON.stringify({ hook: 'beforeAdd', dryRun: ctx.dryRun, subtype: ctx.subtype }) + '\\n');
+      if (process.env.BLOCK_BC === '1') {
+        return { cancel: true, reason: 'Blocked broadcast by policy' };
+      }
+    },
+    afterAdd(ctx) {
+      fs.appendFileSync(opts.traceFile, JSON.stringify({ hook: 'afterAdd', dryRun: ctx.dryRun, subtype: ctx.subtype }) + '\\n');
+    },
+  },
+});
+`
+    );
+    await fs.writeJson(path.join(projDir, 'ai-rules-sync.local.json'), {
+      version: 1,
+      plugins: [{ resolve: './bc-hook.mjs', options: { traceFile } }],
+    });
+
+    // 1. Broadcast add --dry-run fires beforeAdd / afterAdd
+    const dryBc = runCli(['rules', 'add', 'style', '--tools', 'cursor', '--dry-run', '--json'], projDir, homeDir);
+    expect(dryBc.exitCode).toBe(0);
+    expect(dryBc.json?.ok).toBe(true);
+
+    // 2. Top-level add-all --dry-run fires beforeAdd / afterAdd
+    const dryAddAll = runCli(['add-all', '--dry-run', '--json'], projDir, homeDir);
+    expect(dryAddAll.exitCode).toBe(0);
+
+    const events = (await fs.readFile(traceFile, 'utf8')).trim().split('\n').map(l => JSON.parse(l));
+    expect(events.map((e: any) => `${e.hook}:${e.dryRun}`)).toEqual([
+      'beforeAdd:true',
+      'afterAdd:true',
+      'beforeAdd:true',
+      'afterAdd:true',
+    ]);
+
+    // 3. Broadcast add cancelled by beforeAdd returns exit code 3 (PLUGIN_ABORTED), not 1
+    const blockedBc = runCli(
+      ['rules', 'add', 'style', '--tools', 'cursor', '--json'],
+      projDir,
+      homeDir,
+      { BLOCK_BC: '1' }
+    );
+    expect(blockedBc.exitCode).toBe(3);
+    expect(blockedBc.json?.ok).toBe(false);
+    expect(blockedBc.json?.errors?.[0]?.code).toBe('PLUGIN_ABORTED');
+  }, 30_000);
 });

@@ -60,6 +60,19 @@ export class PluginRegistry {
     await executeAfterHooks(this.hookEntries, hookName, ctx);
   }
 
+  rollbackPluginAdapters(adapterNames: readonly string[]): void {
+    for (const adapterName of adapterNames) {
+      if (!this.registeredAdapterBackups.has(adapterName)) continue;
+      const previous = this.registeredAdapterBackups.get(adapterName);
+      if (previous) {
+        adapterRegistry.register(previous);
+      } else {
+        adapterRegistry.unregister(adapterName);
+      }
+      this.registeredAdapterBackups.delete(adapterName);
+    }
+  }
+
   reset(): void {
     for (const [adapterName, previous] of this.registeredAdapterBackups.entries()) {
       if (previous) {

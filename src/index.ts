@@ -119,22 +119,32 @@ async function main(): Promise<number> {
   }
 
   const rawArgs = process.argv.slice(2);
-  const allowPlugins = rawArgs.includes('--allow-plugins');
-  const noPlugins = rawArgs.includes('--no-plugins');
-  const isPluginManagementCmd = rawArgs[0] === 'plugin';
+  const positionalArgs = rawArgs.filter(arg => !arg.startsWith('-'));
+  const firstCommand = positionalArgs[0];
+  const secondCommand = positionalArgs[1];
+  const isGitPassthrough = firstCommand === 'git';
+  const isPluginManagementCmd = firstCommand === 'plugin';
+  const isPluginTrustMutation =
+    isPluginManagementCmd && (secondCommand === 'trust' || secondCommand === 'untrust');
+  const allowPlugins = !isGitPassthrough && rawArgs.includes('--allow-plugins');
+  const noPlugins = !isGitPassthrough && rawArgs.includes('--no-plugins');
 
   // Load ESM plugins before registering Commander tool groups so custom adapters
   // are available across dynamic tool commands, install, add-all, list, status, and schema.
-  try {
-    await loadPlugins({
-      cwd: process.cwd(),
-      allowPlugins,
-      noPlugins,
-      quietUntrustedWarning: isPluginManagementCmd,
-      logger: getLogger(),
-    });
-  } catch (error: unknown) {
-    return emitCommandError('plugin', error, { json: isJsonMode() });
+  // Skip loading for `ais git` passthrough and `ais plugin trust/untrust` so users can
+  // always revoke a broken plugin without being blocked by its load error.
+  if (!isGitPassthrough && !isPluginTrustMutation) {
+    try {
+      await loadPlugins({
+        cwd: process.cwd(),
+        allowPlugins,
+        noPlugins,
+        quietUntrustedWarning: isPluginManagementCmd,
+        logger: getLogger(),
+      });
+    } catch (error: unknown) {
+      return emitCommandError('plugin', error, { json: isJsonMode() });
+    }
   }
 
   const program = createProgram();
@@ -157,18 +167,18 @@ async function main(): Promise<number> {
   const skipCompletion =
     rawArgs.includes('--help') ||
     rawArgs.includes('-h') ||
-    rawArgs[0] === 'schema' ||
-    rawArgs[0] === 'skill' ||
-    rawArgs[0] === '_complete' ||
-    rawArgs[0] === 'completion' ||
-    rawArgs[0] === 'plugin';
+    firstCommand === 'schema' ||
+    firstCommand === 'skill' ||
+    firstCommand === '_complete' ||
+    firstCommand === 'completion' ||
+    firstCommand === 'plugin';
 
   if (!skipCompletion) {
     await checkAndPromptCompletion();
   }
 
   // Allow --allow-plugins / --no-plugins in any position (except inside `ais git` passthrough)
-  const parseArgv = rawArgs[0] === 'git'
+  const parseArgv = isGitPassthrough
     ? process.argv
     : [
         process.argv[0],

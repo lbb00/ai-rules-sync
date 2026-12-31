@@ -16,7 +16,9 @@ import { handleAdd, CommandContext, AddOptions } from '../../commands/handlers.j
 import { getTargetRepo } from '../../commands/helpers.js';
 import { formatGlobalInstallGuidance } from '../../commands/install-guidance.js';
 import { inspectSourceRecoverability } from '../../commands/recoverability.js';
-import { ExitCode, parseLinkModeOption } from '../errors.js';
+import { ExitCode, PluginError, parseLinkModeOption } from '../errors.js';
+import { getLogger } from '../../logger.js';
+import { pluginRegistry } from '../../plugins/index.js';
 import { emitCommandError, emitJson } from '../output.js';
 import { isJsonMode } from '../runtime.js';
 import {
@@ -128,6 +130,7 @@ async function addOneName(
         }
       }
     } catch (error: any) {
+      if (error instanceof PluginError) throw error;
       errors.push({ entry: `${cliName}/${name}`, error: error.message });
       results.push({ tool: adapter.tool, cliName, hit: true, action: 'error', error: error.message });
       if (!options.json) {
@@ -171,10 +174,22 @@ export async function runAdd(
     const effectiveOptions = { ...options, json: useJson };
 
     if (effectiveOptions.dryRun) {
+      const dryHookBase = {
+        command: 'add' as const,
+        cwd: isGlobal ? os.homedir() : process.cwd(),
+        userMode: isGlobal,
+        dryRun: true,
+        jsonMode: useJson,
+        subtype: groupName,
+        args: { names, alias, tools: targets.map(t => t.tool), local: Boolean(options.local) },
+        logger: getLogger(),
+      };
+      await pluginRegistry.runBeforeHook('beforeAdd', { ...dryHookBase, phase: 'before' });
       const rowsByName = await Promise.all(names.map(n =>
         Promise.all(targets.map(adapter => buildAddPreviewRow(adapter, repo, n, alias, isGlobal)))
       ));
       const rows = rowsByName.flat();
+      await pluginRegistry.runAfterHook('afterAdd', { ...dryHookBase, phase: 'after', results: rows });
       const strictFailures = selectStrictFailures(rows, effectiveOptions.strict);
       const dryExitCode = strictFailures.length > 0 ? ExitCode.GENERAL_ERROR : ExitCode.SUCCESS;
 
