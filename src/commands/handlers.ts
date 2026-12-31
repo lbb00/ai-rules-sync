@@ -7,6 +7,7 @@ import chalk from 'chalk';
 import fs from 'fs-extra';
 import { RepoConfig, getUserConfigPath, getUserProjectConfig } from '../config.js';
 import { SyncAdapter } from '../adapters/types.js';
+import { dotfile } from '../dotany/index.js';
 import type { LinkMode } from '../dotany/types.js';
 import { importEntry, ImportOptions } from '../sync-engine.js';
 import { addIgnoreEntry, removeIgnoreEntry } from '../utils.js';
@@ -338,9 +339,18 @@ export async function handleRemove(
   if (options?.dryRun) {
     const hits = await getConfigHitsForAlias(adapter, projectPath, alias, isUser);
     const target = await resolveRemoveTargetPath(adapter, projectPath, alias, isUser);
-    const manager = adapter.forProject(projectPath, null, false, isUser);
-    const manifestEntries = await manager.readManifest().catch(() => ({} as Record<string, any>));
-    const classified = await manager.classifyTarget(target.targetPath, manifestEntries[alias]);
+    const classifier = dotfile.create({
+      name: adapter.name,
+      source: {
+        async resolve() {
+          throw new Error('resolve() is not used during dry-run classification');
+        },
+      },
+      targetDir: isUser && adapter.userTargetDir ? adapter.userTargetDir : adapter.targetDir,
+      targetRoot: projectPath,
+      knownSuffixes: adapter.mode === 'hybrid' ? adapter.hybridFileSuffixes : adapter.fileSuffixes,
+    });
+    const classified = await classifier.classifyTarget(target.targetPath);
 
     console.log(chalk.bold(`[DRY RUN] Remove ${adapter.tool} ${adapter.subtype} "${alias}"`));
     if (hits.length > 0) {

@@ -2,7 +2,7 @@ import path from 'path';
 import { execa } from 'execa';
 import fs from 'fs-extra';
 import { RepoConfig } from './config.js';
-import { getGitEnv, isJsonMode, isNonInteractive } from './cli/runtime.js';
+import { getGitEnv, isJsonMode } from './cli/runtime.js';
 import { CliError, ExitCode } from './cli/errors.js';
 
 /**
@@ -45,12 +45,11 @@ export async function getRemoteUrl(repoPath: string): Promise<string | undefined
 
 export async function runGitStreaming(args: string[], cwd: string): Promise<void> {
   const env = getGitEnv();
-  if (isJsonMode() || isNonInteractive()) {
-    // Keep stdout 100% clean in JSON mode and never hang on stdin in non-interactive mode
+  if (isJsonMode()) {
+    // Keep stdout 100% clean for JSON output; capture output and forward stderr
     try {
       const res = await execa('git', args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
-      if (res.stderr) process.stderr.write(res.stderr + (res.stderr.endsWith('\n') ? '' : '\n'));
-      if (!isJsonMode() && res.stdout) process.stderr.write(res.stdout + (res.stdout.endsWith('\n') ? '' : '\n'));
+      if (res?.stderr) process.stderr.write(res.stderr + (res.stderr.endsWith('\n') ? '' : '\n'));
     } catch (error: any) {
       const detail = error?.stderr?.trim() || error?.shortMessage || error?.message || 'Git command failed';
       throw new CliError(`Git command failed (git ${args.join(' ')}): ${detail}`, {
