@@ -1,0 +1,119 @@
+name: Verify & Drift Guards
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build, Test, Formal Verification & Drift Guards
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup Java 21 (for TLC)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache tla2tools.jar (pinned v1.8.0)
+        id: cache-tlc
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/tla2tools
+          key: tla2tools-v1.8.0
+
+      - name: Download tla2tools.jar
+        if: steps.cache-tlc.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/.cache/tla2tools
+          curl -fsSL https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar -o ~/.cache/tla2tools/tla2tools.jar
+
+      - name: Cache elan & Lean v4.14.0
+        id: cache-lean
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            verification/lean/.lake
+          key: lean-v4.14.0-${{ hashFiles('verification/lean/lean-toolchain', 'verification/lean/lakefile.toml') }}
+
+      - name: Install elan & Lean v4.14.0
+        run: |
+          if ! command -v elan >/dev/null 2>&1 && [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -fsSL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain leanprover/lean4:v4.14.0
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Typecheck
+        run: pnpm exec tsc --noEmit
+
+      - name: Build package
+        run: pnpm run build
+
+      - name: Build Lean 4 proofs & differential oracle
+        run: |
+          pnpm run verify:lean
+          (cd verification/lean && lake build ais-lean-oracle)
+
+      - name: Run full Vitest suite (with runtime invariant hooks)
+        env:
+          AIS_VERIFY_INVARIANTS: '1'
+        run: pnpm exec vitest run src tests
+
+      - name: Run TLA+ / TLC model checking
+        env:
+          TLA2TOOLS_JAR: ${{ env.HOME }}/.cache/tla2tools/tla2tools.jar
+        run: pnpm run verify:tla
+
+      - name: Run Lean <-> TS differential tests
+        run: pnpm run verify:diff-lean
+
+      - name: Run model <-> code conformance check
+        run: pnpm run verify:conformance
+
+      - name: Run traceability manifest & AST body hash check
+        run: pnpm run verify:trace
+
+      - name: Verify deterministic TLA+ trace corpus
+        env:
+          TLA2TOOLS_JAR: ${{ env.HOME }}/.cache/tla2tools/tla2tools.jar
+        run: pnpm run verify:traces:check
+
+      - name: Run code <-> docs drift & example checks
+        run: pnpm run docs:check
+
+      - name: Build VitePress docs
+        run: pnpm run docs:build
+
+      - name: Verify npm pack excludes test files
+        run: |
+          PACK_LIST=$(npm pack --dry-run 2>&1)
+          echo "$PACK_LIST"
+          if echo "$PACK_LIST" | grep -E "dist/__tests__|\.test\.(js|ts|d\.ts)"; then
+            echo "ERROR: Test files leaked into npm tarball!"
+            exit 1
+          fi

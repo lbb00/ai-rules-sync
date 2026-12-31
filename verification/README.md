@@ -53,3 +53,26 @@ pnpm run verify:lean
 ```bash
 pnpm run verify:all
 ```
+
+## Drift Guards (Model ↔ Code ↔ Docs)
+
+Formal specs and documentation only stay trustworthy if divergence from TypeScript code fails loudly. Every guard below runs in `pnpm run check:drift` and `.github/workflows/verify.yml`:
+
+### A. Formal Models ↔ Code
+1. **Single-source contract (`src/verification-contract.ts` + `scripts/check-model-conformance.mjs`)**: compares shared enumerations and precedence orders (link modes, target classifications, TLA+ phases/slots, Lean hardlink classes, merge precedence, exit codes) across TypeScript, TLA+, and Lean.
+2. **Traceability manifest & AST body hash (`verification/traceability.json` + `scripts/verify-trace.mjs`)**: maps every TLA+ invariant/action (24 entries) and Lean theorem (39 entries) to its TypeScript symbol(s) and Vitest test file(s), storing SHA-256 hashes of comment-stripped, whitespace-normalized AST bodies. Editing a modeled TS function without updating the manifest fails CI.
+3. **Model-based TLA+ trace replay (`scripts/gen-tla-traces.mjs` + `src/__tests__/tla-trace-conformance.test.ts`)**: generates a deterministic seeded corpus (`verification/traces/*.traces.json`) from TLC simulation and replays every step against the real `DotfileManager` with fault injection, asserting the refinement mapping at every `Idle` state. `verify:traces:check` verifies the corpus matches the current TLA+ specs.
+4. **Lean 4 ↔ TS differential testing (`verification/lean/AiRulesSync/Oracle.lean` + `src/__tests__/lean-differential.test.ts`)**: compiles an executable Lean oracle (`ais-lean-oracle`) and compares randomized `fast-check` inputs against the real TS `mergeLayeredConfigs`, `resolveSourceDir`, `assertSafeTargetPath`, and `DotfileManager.classifyTarget`.
+5. **Runtime invariant hooks (`assertInvariant`)**: enabled under `AIS_VERIFY_INVARIANTS=1` in fuzz/CI runs to assert key state-machine invariants inside `DotfileManager`.
+
+### B. Code ↔ Docs
+1. **Auto-generated doc blocks (`scripts/docs-gen.mjs`)**: renders `<!-- AUTO-GENERATED:<NAME> START/END -->` blocks (exit codes, link modes, verification stats) and `SUPPORTED_TOOLS_TABLE` across READMEs, CLI/verification docs, and `skills/ais/SKILL.md`. `--check` fails on any diff.
+2. **Data-driven verification stats (`verification/results.json` + `scripts/verify-all.mjs`)**: stores live Vitest/fuzz/TLC/Lean/adapter counts plus SHA-256 hashes of spec/Lean/test inputs; `docs:check` fails if `results.json` is stale.
+3. **CLI example, JSON config & link validation (`scripts/check-docs-examples.mjs`)**: parses every `ais ...` command in fenced bash blocks against `ais schema --json`, validates JSON config snippets, and checks internal relative links and GitHub `main` links.
+
+### Legitimate Update Workflow
+When you intentionally change modeled TS code, a TLA+/Lean spec, or CLI flags:
+1. Update the corresponding TLA+/Lean model (if semantics changed) and run `pnpm run verify:tla && pnpm run verify:lean`.
+2. Refresh trace corpus & traceability hashes: `pnpm run verify:traces:gen && pnpm run verify:trace -- --update`.
+3. Rebuild & refresh verification numbers and generated docs: `pnpm run build && pnpm run verify:all && pnpm run docs:gen`.
+4. Confirm everything is green: `pnpm run check:drift`.

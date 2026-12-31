@@ -104,3 +104,26 @@ pnpm run verify:all     # 依次运行 test:fuzz、verify:tla、verify:lean
 <!-- AUTO-GENERATED:VITEST_STATS_ZH START -->
 包含模糊测试、TLA+ 轨迹回放与 Lean 差分测试在内的完整套件（**62 个测试文件 / 511 项测试**）可通过 `pnpm exec vitest run` 运行。
 <!-- AUTO-GENERATED:VITEST_STATS_ZH END -->
+
+## 防漂移机制（模型 ↔ 代码 ↔ 文档）
+
+形式化规范与文档只有在偏离代码时会**自动报错**才具备长期可信度。以下每一道护栏均接入 `pnpm run check:drift` 与 `.github/workflows/verify.yml`：
+
+### A. 形式化模型 ↔ 代码
+1. **单一事实源契约（`src/verification-contract.ts` + `scripts/check-model-conformance.mjs`）**：对比 TypeScript、TLA+ 与 Lean 中共享的枚举与优先级顺序（链接模式、目标分类、TLA+ 阶段与槽位、Lean 硬链接分类、配置合并优先级、退出码），任意一方不一致即报错。
+2. **可追溯清单与 AST 函数体哈希（`verification/traceability.json` + `scripts/verify-trace.mjs`）**：按 A-Z 顺序将全部 TLA+ 不变式/动作（24 项）与 Lean 定理（39 项）映射到对应的 TS 导出符号与 Vitest 测试文件，并记录去注释、归一化空白后的 AST 函数体 SHA-256 哈希。修改被建模的 TS 函数却未审视模型与更新清单会直接失败。
+3. **基于 TLA+ 轨迹的真实代码回放（`scripts/gen-tla-traces.mjs` + `src/__tests__/tla-trace-conformance.test.ts`）**：用固定随机种子运行 TLC 生成确定性轨迹语料（`verification/traces/*.traces.json`），逐步回放到真实 `DotfileManager`（含故障注入）并在每个 `Idle` 状态核验精化映射。`verify:traces:check` 确保语料与当前 TLA+ 规范一致。
+4. **Lean 4 ↔ TS 差分测试（`verification/lean/AiRulesSync/Oracle.lean` + `src/__tests__/lean-differential.test.ts`）**：编译可执行 Lean 预言机（`ais-lean-oracle`），使用 `fast-check` 随机输入同时驱动 Lean 与真实 TS 实现（`mergeLayeredConfigs`、`resolveSourceDir`、`assertSafeTargetPath`、`DotfileManager.classifyTarget`），断言输出完全一致。
+5. **运行时不变式断言（`assertInvariant`）**：在 `AIS_VERIFY_INVARIANTS=1`（模糊测试与 CI）下激活，于 `DotfileManager` 关键路径实时检查状态机不变式。
+
+### B. 代码 ↔ 文档
+1. **自动生成文档区块（`scripts/docs-gen.mjs`）**：统一渲染中英文 README、CLI/验证参考文档及 `skills/ais/SKILL.md` 中的 `<!-- AUTO-GENERATED:<NAME> START/END -->` 区块（退出码、链接模式、验证统计）以及 `SUPPORTED_TOOLS_TABLE`；`--check` 模式发现任何差异即失败。
+2. **数据驱动的验证统计（`verification/results.json` + `scripts/verify-all.mjs`）**：自动采集 Vitest/fuzz/TLC/Lean/适配器实测数据并记录输入文件哈希；规范或测试变更后若未刷新 `results.json`，`docs:check` 会直接报错。
+3. **文档 CLI 示例、JSON 配置与链接校验（`scripts/check-docs-examples.mjs`）**：对照 `ais schema --json` 校验文档代码块中的每条 `ais ...` 命令（命令/子类型/选项/枚举值）、JSON 配置示例，以及全部相对路径与 GitHub `main` 链接。
+
+### 合法变更更新流程
+当你有意修改被建模的 TS 实现、TLA+/Lean 规范或 CLI 参数时，按以下步骤同步更新：
+1. 若语义有变，先更新对应 TLA+/Lean 模型并运行 `pnpm run verify:tla && pnpm run verify:lean`。
+2. 刷新轨迹语料与可追溯哈希：`pnpm run verify:traces:gen && pnpm run verify:trace -- --update`。
+3. 重新构建并刷新实测数据与自动生成文档：`pnpm run build && pnpm run verify:all && pnpm run docs:gen`。
+4. 运行全量防漂移检查确认通过：`pnpm run check:drift`。
