@@ -1,7 +1,9 @@
 import fs from 'fs-extra';
 import path from 'path';
 import chalk from 'chalk';
-import { execa } from 'execa';
+import { runGitStreaming } from './git.js';
+import { dotfile } from './dotany/index.js';
+import type { LinkMode } from './dotany/types.js';
 import { RepoConfig } from './config.js';
 import { SyncAdapter, LinkResult, SyncOptions } from './adapters/types.js';
 import { addIgnoreEntry, removeIgnoreEntry } from './utils.js';
@@ -220,15 +222,24 @@ export async function unlinkEntry(
         }
     }
 
-    // Remove symlink only — never a real file/directory that happens to sit at the target path
-    // (e.g. a targetDir collision with content ais doesn't manage).
-    if (targetStats && !targetStats.isSymbolicLink()) {
-        console.log(chalk.red(`"${alias}" at ${targetPath} is a real file/directory, not a symlink — refusing to delete it. Remove it manually if intended.`));
-    } else if (targetStats) {
-        await fs.remove(targetPath);
-        console.log(chalk.green(`Removed "${alias}" from project.`));
+    // Delegate to DotfileManager so symlinks, junctions, hardlinks, and clean managed copies
+    // are all removed safely while user-modified copies and unmanaged files are preserved.
+    const manager = dotfile.create({
+        name: adapter.name,
+        source: {
+            async resolve() {
+                throw new Error('resolve() is not used during unlink');
+            },
+        },
+        targetDir: targetDirPath,
+        targetRoot: absoluteProjectPath,
+        knownSuffixes: adapter.mode === 'hybrid' ? adapter.hybridFileSuffixes : adapter.fileSuffixes,
+    });
+    const classified = await manager.classifyTarget(targetPath);
+    if (classified.kind === 'unmanaged') {
+        console.log(chalk.red(`"${alias}" at ${targetPath} is an unmanaged real file/directory — refusing to delete it. Remove it manually if intended.`));
     } else {
-        console.log(chalk.yellow(`Entry "${alias}" not found in project.`));
+        await manager.remove(alias);
     }
 
     // Remove from ignore files (try both with and without suffix)
@@ -339,19 +350,20 @@ export async function importEntry(
     const linkResult = await manager.import(targetPath, name, {
         force,
         repoUrl: repo.url,
+        linkMode: options.linkMode,
     });
     const sourceName = linkResult.sourceName;
     const targetName = linkResult.targetName;
 
     // Git add and commit (ai-rules-sync specific, stays in sync-engine)
-    await execa('git', ['add', relativePath], { cwd: repoDir });
+    await runGitStreaming(['add', relativePath], repoDir);
     const message = commitMessage || `Import ${adapter.tool} ${adapter.subtype}: ${name}`;
-    await execa('git', ['commit', '-m', message], { cwd: repoDir, stdio: 'inherit' });
+    await runGitStreaming(['commit', '-m', message], repoDir);
     console.log(chalk.green(`Committed to rules repository.`));
 
     if (push) {
         console.log(chalk.gray('Pushing to remote repository...'));
-        await execa('git', ['push'], { cwd: repoDir, stdio: 'inherit' });
+        await runGitStreaming(['push'], repoDir);
         console.log(chalk.green(`Pushed to remote repository.`));
     }
 

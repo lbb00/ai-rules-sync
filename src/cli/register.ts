@@ -16,7 +16,7 @@ import { handleAddAll } from '../commands/add-all.js';
 import { adapterRegistry } from '../adapters/index.js';
 import { parseSourceDirParams } from './source-dir-parser.js';
 import { buildAddPreviewRow } from './broadcast.js';
-import { CliError, ExitCode } from './errors.js';
+import { CliError, ExitCode, parseLinkModeOption } from './errors.js';
 import { emitCommandError, emitJson, runWithStderrLogs, ActionPlanItem } from './output.js';
 import { isJsonMode } from './runtime.js';
 
@@ -52,15 +52,17 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
     .option('-g, --global', 'Add to user config (~/.config/ai-rules-sync/user.json)')
     .option('-u, --user', 'Alias for --global')
     .option('-d, --target-dir <dir>', 'Custom target directory for this entry')
+    .option('--link-mode <mode>', 'Link strategy: auto, symlink, junction, hardlink, or copy')
     .option('--dry-run', 'Preview changes without applying')
     .option('--json', 'Output result as JSON')
     .action(async (
       name: string,
       alias: string | undefined,
-      cmdOptions: { local?: boolean; global?: boolean; user?: boolean; targetDir?: string; dryRun?: boolean; json?: boolean }
+      cmdOptions: { local?: boolean; global?: boolean; user?: boolean; targetDir?: string; linkMode?: string; dryRun?: boolean; json?: boolean }
     ) => {
       const useJson = Boolean(cmdOptions.json || programOpts().json || isJsonMode());
       try {
+        const linkMode = parseLinkModeOption(cmdOptions.linkMode);
         const repo = await getTargetRepo(programOpts());
         const isUser = Boolean(cmdOptions.global || cmdOptions.user);
         const projectPath = isUser ? os.homedir() : process.cwd();
@@ -166,7 +168,8 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
         }, name, alias, {
           local: cmdOptions.local,
           user: isUser,
-          targetDir: cmdOptions.targetDir
+          targetDir: cmdOptions.targetDir,
+          linkMode,
         });
 
         const result = useJson ? await runWithStderrLogs(run) : await run();
@@ -424,11 +427,13 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
     .option('-m, --message <message>', 'Custom git commit message')
     .option('-f, --force', 'Overwrite if entry already exists in repository')
     .option('-p, --push', 'Push to remote repository after commit')
+    .option('--link-mode <mode>', 'Link strategy: auto, symlink, junction, hardlink, or copy')
     .option('--dry-run', 'Preview changes without applying')
     .option('--json', 'Output result as JSON')
-    .action(async (name: string, cmdOptions: ImportCommandOptions & { local?: boolean; dryRun?: boolean; json?: boolean }) => {
+    .action(async (name: string, cmdOptions: Omit<ImportCommandOptions, 'linkMode'> & { local?: boolean; dryRun?: boolean; json?: boolean; linkMode?: string }) => {
       const useJson = Boolean(cmdOptions.json || programOpts().json || isJsonMode());
       try {
+        const linkMode = parseLinkModeOption(cmdOptions.linkMode);
         const repo = await getTargetRepo(programOpts());
         const ctx = {
           projectPath: process.cwd(),
@@ -437,7 +442,7 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
         };
 
         if (useJson && cmdOptions.dryRun) {
-          const preview = await previewImport(adapter, ctx, name, cmdOptions);
+          const preview = await previewImport(adapter, ctx, name, { ...cmdOptions, linkMode });
           if (!preview.sourceExists) {
             throw new CliError(`Entry "${name}" not found in project at ${preview.sourcePath}`, {
               code: 'ENTRY_NOT_FOUND',
@@ -479,7 +484,7 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
           return;
         }
 
-        const run = () => handleImport(adapter, ctx, name, cmdOptions);
+        const run = () => handleImport(adapter, ctx, name, { ...cmdOptions, linkMode });
         if (useJson) await runWithStderrLogs(run);
         else await run();
 

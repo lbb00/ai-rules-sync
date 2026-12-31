@@ -4,6 +4,7 @@ import chalk from 'chalk';
 import readline from 'readline';
 import { RepoConfig } from '../config.js';
 import { SyncAdapter, AdapterRegistry } from '../adapters/types.js';
+import type { LinkMode } from '../dotany/types.js';
 import { getRepoSourceConfig, getSourceDir, getCombinedProjectConfig, getConfigSectionWithFallback, isSourceNameConfigured, ProjectConfig } from '../project-config.js';
 import { resolveToolByCliName, cliNameForTool } from '../adapters/cli-groups.js';
 import { manageEntryIgnore, manageLocalConfigIgnore } from './handlers.js';
@@ -60,6 +61,7 @@ export interface AddAllOptions {
     skipExisting?: boolean;
     quiet?: boolean;
     sourceDirOverrides?: import('../project-config.js').SourceDirConfig;
+    linkMode?: LinkMode;
 }
 
 /**
@@ -415,7 +417,9 @@ export async function installDiscoveredEntries(
                 entry.entryName,
                 repo.url,
                 entry.entryName, // Use same name as alias
-                options.isLocal || false
+                options.isLocal || false,
+                undefined,
+                options.linkMode
             );
 
             const linkResult = await entry.adapter.link({
@@ -423,7 +427,8 @@ export async function installDiscoveredEntries(
                 name: entry.entryName,
                 repo,
                 alias: entry.entryName,
-                isLocal: options.isLocal || false
+                isLocal: options.isLocal || false,
+                linkMode: options.linkMode,
             });
 
             const relEntry = path.join(entry.adapter.targetDir, linkResult.targetName);

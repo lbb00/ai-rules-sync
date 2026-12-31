@@ -2,7 +2,7 @@ import path from 'path';
 import { execa } from 'execa';
 import fs from 'fs-extra';
 import { RepoConfig } from './config.js';
-import { getGitEnv, isJsonMode } from './cli/runtime.js';
+import { getGitEnv, isJsonMode, isNonInteractive } from './cli/runtime.js';
 import { CliError, ExitCode } from './cli/errors.js';
 
 /**
@@ -43,13 +43,14 @@ export async function getRemoteUrl(repoPath: string): Promise<string | undefined
   }
 }
 
-async function runGitStreaming(args: string[], cwd: string): Promise<void> {
+export async function runGitStreaming(args: string[], cwd: string): Promise<void> {
   const env = getGitEnv();
-  if (isJsonMode()) {
-    // Keep stdout 100% clean for JSON output; capture output and forward errors to stderr
+  if (isJsonMode() || isNonInteractive()) {
+    // Keep stdout 100% clean in JSON mode and never hang on stdin in non-interactive mode
     try {
       const res = await execa('git', args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
       if (res.stderr) process.stderr.write(res.stderr + (res.stderr.endsWith('\n') ? '' : '\n'));
+      if (!isJsonMode() && res.stdout) process.stderr.write(res.stdout + (res.stdout.endsWith('\n') ? '' : '\n'));
     } catch (error: any) {
       const detail = error?.stderr?.trim() || error?.shortMessage || error?.message || 'Git command failed';
       throw new CliError(`Git command failed (git ${args.join(' ')}): ${detail}`, {
@@ -131,4 +132,31 @@ export async function runGitCommand(args: string[], repoPath: string) {
   }
 
   await runGitStreaming(args, repoPath);
+}
+
+export interface GitCaptureResult {
+  exitCode: number;
+  stdout: string;
+  stderr: string;
+}
+
+export async function runGitCapture(args: string[], repoPath: string): Promise<GitCaptureResult> {
+  if (!await fs.pathExists(repoPath)) {
+    throw new CliError('Cursor rules repository not found at ' + repoPath, {
+      code: 'GIT_ERROR',
+      exitCode: ExitCode.GIT_ERROR,
+    });
+  }
+  const env = getGitEnv();
+  const res = await execa('git', args, {
+    cwd: repoPath,
+    env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    reject: false,
+  });
+  return {
+    exitCode: typeof res.exitCode === 'number' ? res.exitCode : 1,
+    stdout: res.stdout ?? '',
+    stderr: res.stderr ?? '',
+  };
 }

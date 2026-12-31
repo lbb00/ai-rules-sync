@@ -4,7 +4,7 @@ import chalk from 'chalk';
 import path from 'path';
 import fs from 'fs-extra';
 import { getConfig, setConfig, getConfigDir, getReposBaseDir, getUserConfigPath, getUserProjectConfig, RepoConfig } from './config.js';
-import { cloneOrUpdateRepo, getRemoteUrl, runGitCommand } from './git.js';
+import { cloneOrUpdateRepo, getRemoteUrl, runGitCommand, runGitCapture } from './git.js';
 import { isLocalPath, resolveLocalPath } from './utils.js';
 import { getCombinedProjectConfig, getConfigSource, getRepoSourceConfig, getSourceDir, ProjectConfig } from './project-config.js';
 import { checkAndPromptCompletion, forceInstallCompletion } from './completion.js';
@@ -41,7 +41,7 @@ import { buildEnvironmentInfo } from './commands/environment.js';
 import { resolveStatusRepository } from './commands/status.js';
 import { buildSupportedSections, inspectConfigCompatibility } from './commands/config-compatibility.js';
 import { groupSearchEntries } from './commands/search.js';
-import { CliError, ExitCode } from './cli/errors.js';
+import { CliError, ExitCode, parseLinkModeOption } from './cli/errors.js';
 import { configureRuntime, initRuntimeFromArgv, isJsonMode } from './cli/runtime.js';
 import { emitCommandError, emitJson, runWithStderrLogs } from './cli/output.js';
 import { buildCliSchema, buildConfigSchema, ConfigSchemaKind } from './cli/schema.js';
@@ -1014,17 +1014,19 @@ program
   .description('Install all entries from config (project scope by default)')
   .option('-g, --global', 'Install all user config entries (~/.config/ai-rules-sync/user.json)')
   .option('-u, --user', 'Alias for --global')
+  .option('--link-mode <mode>', 'Link strategy: auto, symlink, junction, hardlink, or copy')
   .option('--dry-run', 'Preview changes without applying')
   .option('--json', 'Output results as JSON')
-  .action(async (cmdOptions: { global?: boolean; user?: boolean; dryRun?: boolean; json?: boolean }) => {
+  .action(async (cmdOptions: { global?: boolean; user?: boolean; linkMode?: string; dryRun?: boolean; json?: boolean }) => {
     const useJson = Boolean(cmdOptions.json || program.opts().json || isJsonMode());
     try {
+      const linkMode = parseLinkModeOption(cmdOptions.linkMode);
       const isGlobal = Boolean(cmdOptions.global || cmdOptions.user);
 
       if (isGlobal) {
         const { report } = useJson
-          ? await runWithStderrLogs(() => installAllUserEntries(adapterRegistry.all(), { dryRun: cmdOptions.dryRun }))
-          : await installAllUserEntries(adapterRegistry.all(), { dryRun: cmdOptions.dryRun });
+          ? await runWithStderrLogs(() => installAllUserEntries(adapterRegistry.all(), { dryRun: cmdOptions.dryRun, linkMode }))
+          : await installAllUserEntries(adapterRegistry.all(), { dryRun: cmdOptions.dryRun, linkMode });
         const counts = collectToolCounts(await getUserProjectConfig());
         const exitCode = report.conflicts.length > 0 ? ExitCode.CONFLICT : ExitCode.SUCCESS;
 
@@ -1057,8 +1059,8 @@ program
 
       const projectPath = process.cwd();
       const report = useJson
-        ? await runWithStderrLogs(() => installEntriesForTool(adapterRegistry.all(), projectPath, { dryRun: cmdOptions.dryRun }))
-        : await installEntriesForTool(adapterRegistry.all(), projectPath, { dryRun: cmdOptions.dryRun });
+        ? await runWithStderrLogs(() => installEntriesForTool(adapterRegistry.all(), projectPath, { dryRun: cmdOptions.dryRun, linkMode }))
+        : await installEntriesForTool(adapterRegistry.all(), projectPath, { dryRun: cmdOptions.dryRun, linkMode });
       const counts = collectToolCounts(await getCombinedProjectConfig(projectPath));
       const exitCode = report.conflicts.length > 0 ? ExitCode.CONFLICT : ExitCode.SUCCESS;
 
@@ -1201,11 +1203,13 @@ program
   .option('-m, --message <message>', 'Custom git commit message')
   .option('-f, --force', 'Overwrite if entry already exists in repository')
   .option('-p, --push', 'Push to remote repository after commit')
+  .option('--link-mode <mode>', 'Link strategy: auto, symlink, junction, hardlink, or copy')
   .option('--dry-run', 'Preview changes without applying')
   .option('--json', 'Output result as JSON')
   .action(async (name, options) => {
     const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     try {
+      const linkMode = parseLinkModeOption(options.linkMode);
       const projectPath = process.cwd();
       const opts = program.opts();
       const currentRepo = await getTargetRepo(opts);
@@ -1268,7 +1272,7 @@ program
       if (!useJson) {
         console.log(chalk.gray(`Detected ${foundAdapter.tool} ${foundAdapter.subtype}: ${name}`));
       }
-      const run = () => handleImport(foundAdapter, ctx, name, options);
+      const run = () => handleImport(foundAdapter, ctx, name, { ...options, linkMode });
       if (useJson) await runWithStderrLogs(run);
       else await run();
 
@@ -1418,6 +1422,24 @@ program
     try {
       const opts = program.opts();
       const currentRepo = await getTargetRepo(opts);
+      if (useJson) {
+        const gitArgs = args.filter(a => a !== '--json');
+        const res = await runGitCapture(gitArgs, currentRepo.path);
+        const ok = res.exitCode === 0;
+        emitJson({
+          ok,
+          command: 'git',
+          exitCode: ok ? ExitCode.SUCCESS : res.exitCode,
+          stdout: res.stdout,
+          stderr: res.stderr,
+          errors: ok ? [] : [{
+            code: /auth|username|terminal prompts|publickey/i.test(res.stderr) ? 'GIT_AUTH_ERROR' : 'GIT_ERROR',
+            message: res.stderr.trim() || `git ${gitArgs.join(' ')} exited with code ${res.exitCode}`,
+          }],
+        });
+        if (!ok) process.exit(ExitCode.GIT_ERROR);
+        return;
+      }
       await runGitCommand(args, currentRepo.path);
     } catch (error: any) {
       const code = emitCommandError('git', error, { json: useJson });

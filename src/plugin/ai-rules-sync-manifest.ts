@@ -1,4 +1,4 @@
-import { ManifestStore, ManifestEntry } from '../dotany/types.js';
+import { ManifestStore, ManifestEntry, type LinkMode } from '../dotany/types.js';
 import { getCombinedProjectConfig, getConfigSectionWithFallback, addDependencyGeneric, removeDependencyGeneric } from '../project-config.js';
 import type { ProjectConfig, RuleEntry } from '../project-config.js';
 
@@ -52,6 +52,7 @@ export class AiRulesSyncManifest implements ManifestStore {
         const originalName = value.sourceName;
         const alias = value.meta?.alias as string | undefined;
         const targetDir = value.meta?.targetDir as string | undefined;
+        const linkMode = value.meta?.linkMode as LinkMode | undefined;
 
         await addDependencyGeneric(
             this.projectPath,
@@ -60,7 +61,8 @@ export class AiRulesSyncManifest implements ManifestStore {
             repoUrl,
             key !== originalName ? key : alias,
             this.isLocal,
-            targetDir
+            targetDir,
+            linkMode
         );
     }
 

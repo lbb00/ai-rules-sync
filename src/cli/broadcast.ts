@@ -36,7 +36,7 @@ import { discoverEntriesForAdapter } from '../commands/add-all.js';
 import { resolveProfileTools } from '../commands/profiles.js';
 import { formatGlobalInstallGuidance } from '../commands/install-guidance.js';
 import { inspectSourceRecoverability } from '../commands/recoverability.js';
-import { ExitCode } from './errors.js';
+import { ExitCode, parseLinkModeOption } from './errors.js';
 import { emitCommandError, emitJson, runWithStderrLogs } from './output.js';
 import { isJsonMode } from './runtime.js';
 
@@ -419,7 +419,8 @@ async function addOneName(
       isLocal: options.local || false,
       ...(isGlobal ? { user: true, skipIgnore: true, suppressUserGuidance: true } : {})
     };
-    const addOptions: AddOptions = { local: options.local, user: isGlobal };
+    const linkMode = parseLinkModeOption((options as any).linkMode);
+    const addOptions: AddOptions = { local: options.local, user: isGlobal, linkMode };
 
     try {
       // handleAdd is written for a single direct `ais <tool> <subtype> add`
@@ -683,7 +684,8 @@ async function runAddAll(
           isLocal: options.local || false,
           ...(isGlobal ? { user: true, skipIgnore: true, suppressUserGuidance: true } : {})
         };
-        const addOptions: AddOptions = { local: options.local, user: isGlobal };
+        const linkMode = parseLinkModeOption((options as any).linkMode);
+        const addOptions: AddOptions = { local: options.local, user: isGlobal, linkMode };
 
         try {
           const result = await runQuietly(() => handleAdd(adapter, ctx, entry.entryName, undefined, addOptions));
@@ -969,6 +971,7 @@ export function registerBroadcastGroups(program: Command): void {
       .option('-g, --global', 'Write to user config (~/.config/ai-rules-sync/user.json)')
       .option('-u, --user', 'Alias for --global')
       .option('-l, --local', 'Add to ai-rules-sync.local.json (private)')
+      .option('--link-mode <mode>', 'Link strategy: auto, symlink, junction, hardlink, or copy')
       .option('--dry-run', 'Preview without making changes')
       .option('--strict', 'Fail instead of warning when a tool has no matching repo entry')
       .option('--json', 'Structured JSON output instead of text')
@@ -985,6 +988,7 @@ export function registerBroadcastGroups(program: Command): void {
       .option('-g, --global', 'Write to user config (~/.config/ai-rules-sync/user.json)')
       .option('-u, --user', 'Alias for --global')
       .option('-l, --local', 'Add to ai-rules-sync.local.json (private)')
+      .option('--link-mode <mode>', 'Link strategy: auto, symlink, junction, hardlink, or copy')
       .option('--dry-run', 'Preview without making changes')
       .option('-f, --force', 'Re-add entries that are already configured')
       .option('--json', 'Structured JSON output instead of text')

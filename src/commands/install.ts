@@ -12,7 +12,7 @@ import { getConfig, setConfig, getReposBaseDir, getUserProjectConfig, getUserCon
 import { cloneOrUpdateRepo } from '../git.js';
 import { parseConfigEntry } from './helpers.js';
 import { isLocalPath, resolveLocalPath } from '../utils.js';
-import type { RepoResolverFn } from '../dotany/types.js';
+import type { LinkMode, RepoResolverFn } from '../dotany/types.js';
 import { ActionPlanItem } from '../cli/output.js';
 
 export interface InstallConflict {
@@ -208,7 +208,7 @@ export async function previewInstallEntriesForAdapter(
 export async function installEntriesForAdapter(
     adapter: SyncAdapter,
     projectPath: string,
-    options: { quiet?: boolean; dryRun?: boolean; report?: InstallReport } = {}
+    options: { quiet?: boolean; dryRun?: boolean; report?: InstallReport; linkMode?: LinkMode } = {}
 ): Promise<boolean> {
     if (options.dryRun) {
         const part = await previewInstallEntriesForAdapter(adapter, projectPath, { quiet: options.quiet });
@@ -222,7 +222,7 @@ export async function installEntriesForAdapter(
     const repoResolver: RepoResolverFn = (repoUrl: string, entryName: string) =>
         findOrCreateRepo(repos, repoUrl, entryName);
 
-    const manager = adapter.forProject(projectPath, repoResolver);
+    const manager = adapter.forProject(projectPath, repoResolver, false, false, options.linkMode);
     const result = await manager.apply();
 
     if (result.linked.length === 0 && result.skipped.length === 0) {
@@ -299,7 +299,7 @@ export async function installEntriesForAdapter(
 export async function installEntriesForTool(
     adapters: SyncAdapter[],
     projectPath: string,
-    options: { dryRun?: boolean } = {}
+    options: { dryRun?: boolean; linkMode?: LinkMode } = {}
 ): Promise<InstallReport> {
     const report = createEmptyInstallReport(Boolean(options.dryRun));
     let anyEntries = false;
@@ -308,6 +308,7 @@ export async function installEntriesForTool(
             quiet: true,
             dryRun: options.dryRun,
             report,
+            linkMode: options.linkMode,
         });
         anyEntries = anyEntries || hadEntries;
     }
@@ -322,7 +323,7 @@ export async function installEntriesForTool(
  */
 export async function installUserEntriesForAdapter(
     adapter: SyncAdapter,
-    options: { dryRun?: boolean; report?: InstallReport } = {}
+    options: { dryRun?: boolean; report?: InstallReport; linkMode?: LinkMode } = {}
 ): Promise<InstallReport> {
     const report = createEmptyInstallReport(Boolean(options.dryRun));
     const userConfig = await getUserProjectConfig();
@@ -345,8 +346,9 @@ export async function installUserEntriesForAdapter(
         const expectedTargetPath = path.join(projectPath, resolvedTargetDir, key);
 
         if (options.dryRun) {
-            const stat = await fs.lstat(expectedTargetPath).catch(() => null);
-            if (stat && !stat.isSymbolicLink()) {
+            const userMgr = adapter.forProject(projectPath, null, false, true);
+            const classified = await userMgr.classifyTarget(expectedTargetPath);
+            if (classified.kind === 'unmanaged' || classified.kind === 'managed-modified') {
                 const msg = `Real file/directory exists at ${expectedTargetPath} — will not overwrite`;
                 report.conflicts.push({
                     tool: adapter.tool,
@@ -365,7 +367,7 @@ export async function installUserEntriesForAdapter(
                     reason: msg,
                 });
                 console.log(chalk.red(`[DRY RUN] conflict  ${adapter.tool}/${adapter.subtype} ${key} -> ${expectedTargetPath}`));
-            } else if (stat && stat.isSymbolicLink()) {
+            } else if (classified.kind === 'symlink' || classified.kind === 'hardlink' || classified.kind === 'managed-clean') {
                 report.noop++;
                 report.actions.push({
                     op: 'link',
@@ -396,6 +398,7 @@ export async function installUserEntriesForAdapter(
 
         const repoConfig = await findOrCreateRepo(repos, repoUrl, entryName);
 
+        const entryLinkMode = typeof value === 'object' && value.linkMode ? value.linkMode : undefined;
         const linkResult = await adapter.link({
             projectPath,
             name: entryName,
@@ -403,7 +406,8 @@ export async function installUserEntriesForAdapter(
             alias,
             isLocal: false,
             targetDir,
-            skipIgnore: true
+            skipIgnore: true,
+            linkMode: options.linkMode ?? entryLinkMode,
         });
 
         const actualTargetPath = path.join(projectPath, resolvedTargetDir, linkResult.targetName);
@@ -453,7 +457,7 @@ export async function installUserEntriesForAdapter(
  */
 export async function installAllUserEntries(
     adapters: SyncAdapter[],
-    options: { dryRun?: boolean } = {}
+    options: { dryRun?: boolean; linkMode?: LinkMode } = {}
 ): Promise<{ total: number; report: InstallReport }> {
     const userConfigPath = await getUserConfigPath();
     const userConfig = await getUserProjectConfig();
@@ -465,7 +469,7 @@ export async function installAllUserEntries(
         const [topLevel, subLevel] = adapter.configPath;
         const entries = getConfigSectionWithFallback(userConfig as ProjectConfig, topLevel, subLevel);
         if (Object.keys(entries).length > 0) {
-            await installUserEntriesForAdapter(adapter, { dryRun: options.dryRun, report });
+            await installUserEntriesForAdapter(adapter, { dryRun: options.dryRun, report, linkMode: options.linkMode });
             total += Object.keys(entries).length;
         }
     }

@@ -1,3 +1,5 @@
+import { isValidLinkMode } from '../dotany/link-strategy.js';
+import type { LinkMode } from '../dotany/types.js';
 /**
  * Semantic exit codes and structured CLI error classification.
  *
@@ -272,4 +274,19 @@ export function classifyError(error: unknown): CliError {
     exitCode: ExitCode.GENERAL_ERROR,
     cause: error,
   });
+}
+
+export const LINK_MODE_VALUES: readonly LinkMode[] = ['auto', 'symlink', 'junction', 'hardlink', 'copy'] as const;
+
+export function parseLinkModeOption(value: unknown): LinkMode | undefined {
+  if (value === undefined || value === null || value === '') return undefined;
+  if (typeof value === 'string' && isValidLinkMode(value)) return value;
+  throw new CliError(
+    `Invalid --link-mode "${String(value)}". Expected one of: ${LINK_MODE_VALUES.join(', ')}.`,
+    {
+      code: 'INVALID_USAGE',
+      exitCode: ExitCode.INVALID_USAGE,
+      hint: `Pass --link-mode with one of: ${LINK_MODE_VALUES.join(', ')}.`,
+    }
+  );
 }

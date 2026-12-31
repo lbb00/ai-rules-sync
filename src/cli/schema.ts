@@ -222,6 +222,11 @@ export function buildConfigSchema(kind?: ConfigSchemaKind): Record<string, unkno
           url: { type: 'string', description: 'Git repository URL or local path.' },
           rule: { type: 'string', description: 'Source entry name in the repository when aliased.' },
           targetDir: { type: 'string', description: 'Custom target directory override.' },
+          linkMode: {
+            type: 'string',
+            enum: ['auto', 'symlink', 'junction', 'hardlink', 'copy'],
+            description: 'Per-entry cross-platform link strategy override (default: auto).',
+          },
         },
         additionalProperties: false,
       },

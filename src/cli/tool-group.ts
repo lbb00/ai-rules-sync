@@ -15,7 +15,7 @@ import { handleImport, previewImport } from '../commands/handlers.js';
 import { installEntriesForTool, installAllUserEntries } from '../commands/install.js';
 import { handleAddAll } from '../commands/add-all.js';
 import { getTargetRepo } from '../commands/helpers.js';
-import { CliError, ExitCode } from './errors.js';
+import { CliError, ExitCode, parseLinkModeOption } from './errors.js';
 import { emitCommandError, emitJson, runWithStderrLogs } from './output.js';
 import { isJsonMode } from './runtime.js';
 
@@ -334,11 +334,13 @@ export function registerToolGroup(program: Command, tool: string): void {
     .option('-m, --message <message>', 'Custom git commit message')
     .option('-f, --force', 'Overwrite if entry already exists in repository')
     .option('-p, --push', 'Push to remote repository after commit')
+    .option('--link-mode <mode>', 'Link strategy: auto, symlink, junction, hardlink, or copy')
     .option('--dry-run', 'Preview changes without applying')
     .option('--json', 'Output result as JSON')
     .action(async (name: string, options) => {
       const useJson = Boolean(options.json || program.opts().json || isJsonMode());
       try {
+        const linkMode = parseLinkModeOption(options.linkMode);
         const projectPath = process.cwd();
         const repo = await getTargetRepo(program.opts());
         const detected = await detectImportAdapter(adapters, projectPath, name);
@@ -391,7 +393,7 @@ export function registerToolGroup(program: Command, tool: string): void {
         if (!useJson) {
           console.log(chalk.gray(`Detected ${foundAdapter.subtype}: ${resolvedName}`));
         }
-        const run = () => handleImport(foundAdapter, ctx, resolvedName, options);
+        const run = () => handleImport(foundAdapter, ctx, resolvedName, { ...options, linkMode });
         if (useJson) await runWithStderrLogs(run);
         else await run();
 

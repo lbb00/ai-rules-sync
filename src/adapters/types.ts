@@ -73,7 +73,8 @@ export interface SyncAdapter {
         repoUrl: string,
         alias?: string,
         isLocal?: boolean,
-        targetDir?: string
+        targetDir?: string,
+        linkMode?: LinkMode
     ): Promise<void>;
 
     /** Remove a dependency from project config */

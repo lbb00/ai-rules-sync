@@ -65,8 +65,8 @@ export function createBaseAdapter(config: AdapterConfig): SyncAdapter {
             });
         },
 
-        async addDependency(projectPath, name, repoUrl, alias, isLocal = false, targetDir) {
-            return addDependencyGeneric(projectPath, config.configPath, name, repoUrl, alias, isLocal, targetDir);
+        async addDependency(projectPath, name, repoUrl, alias, isLocal = false, targetDir, linkMode) {
+            return addDependencyGeneric(projectPath, config.configPath, name, repoUrl, alias, isLocal, targetDir, linkMode);
         },
 
         async removeDependency(projectPath, alias) {

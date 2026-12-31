@@ -1,3 +1,4 @@
+import type { LinkMode } from './dotany/types.js';
 import fs from 'fs-extra';
 import path from 'path';
 import { getUserConfigPath, getUserProjectConfig, saveUserProjectConfig } from './config.js';
@@ -177,6 +178,7 @@ export type RuleEntry = string | {
     url: string;
     rule?: string;
     targetDir?: string;  // Entry-level custom target directory
+    linkMode?: LinkMode; // Per-entry link strategy override (default: auto)
 };
 
 /**
@@ -667,22 +669,25 @@ export async function addDependencyGeneric(
     repoUrl: string,
     alias?: string,
     isLocal: boolean = false,
-    targetDir?: string
+    targetDir?: string,
+    linkMode?: LinkMode
 ): Promise<void> {
     const config = await readNewConfigForWrite(projectPath, isLocal);
 
     const section = ensureAtPath(config as Record<string, unknown>, configPath);
 
     const targetName = alias || name;
+    const persistLinkMode = linkMode && linkMode !== 'auto' ? linkMode : undefined;
 
     // Build entry value
     let entryValue: RuleEntry;
-    if (targetDir || (alias && alias !== name)) {
-        // Use object format if targetDir is specified or if alias is different from name
+    if (targetDir || (alias && alias !== name) || persistLinkMode) {
+        // Use object format if targetDir, alias, or explicit linkMode is specified
         entryValue = {
             url: repoUrl,
             ...(alias && alias !== name ? { rule: name } : {}),
-            ...(targetDir ? { targetDir } : {})
+            ...(targetDir ? { targetDir } : {}),
+            ...(persistLinkMode ? { linkMode: persistLinkMode } : {}),
         };
     } else {
         // Use simple string format
@@ -743,20 +748,23 @@ export async function addUserDependency(
     name: string,
     repoUrl: string,
     alias?: string,
-    targetDir?: string
+    targetDir?: string,
+    linkMode?: LinkMode
 ): Promise<void> {
     const config = await getUserProjectConfig();
 
     const section = ensureAtPath(config as Record<string, unknown>, configPath);
 
     const targetName = alias || name;
+    const persistLinkMode = linkMode && linkMode !== 'auto' ? linkMode : undefined;
 
     let entryValue: RuleEntry;
-    if (targetDir || (alias && alias !== name)) {
+    if (targetDir || (alias && alias !== name) || persistLinkMode) {
         entryValue = {
             url: repoUrl,
             ...(alias && alias !== name ? { rule: name } : {}),
-            ...(targetDir ? { targetDir } : {})
+            ...(targetDir ? { targetDir } : {}),
+            ...(persistLinkMode ? { linkMode: persistLinkMode } : {}),
         };
     } else {
         entryValue = repoUrl;

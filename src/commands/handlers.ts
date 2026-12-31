@@ -7,6 +7,7 @@ import chalk from 'chalk';
 import fs from 'fs-extra';
 import { RepoConfig, getUserConfigPath, getUserProjectConfig } from '../config.js';
 import { SyncAdapter } from '../adapters/types.js';
+import type { LinkMode } from '../dotany/types.js';
 import { importEntry, ImportOptions } from '../sync-engine.js';
 import { addIgnoreEntry, removeIgnoreEntry } from '../utils.js';
 import { addUserDependency, removeUserDependency, getCombinedProjectConfig, getRepoSourceConfig, getSourceDir, getTargetDir, getEntryConfig, WILDCARD_TOOL, type ProjectConfig } from '../project-config.js';
@@ -36,6 +37,8 @@ export interface AddOptions {
   targetDir?: string;
   /** When true, uses user config (user.json) instead of project config */
   user?: boolean;
+  /** Optional link strategy override (auto | symlink | junction | hardlink | copy) */
+  linkMode?: LinkMode;
 }
 
 /**
@@ -149,7 +152,8 @@ export async function handleAdd(
       alias,
       isLocal: ctx.isLocal,
       targetDir: options?.targetDir,
-      skipIgnore: ctx.skipIgnore
+      skipIgnore: ctx.skipIgnore,
+      linkMode: options?.linkMode,
     });
     // Mirror project mode's DotfileManager.add(), which returns before writing
     // to the manifest on conflict: don't record a dependency the filesystem
@@ -168,7 +172,8 @@ export async function handleAdd(
       result.sourceName,
       ctx.repo.url,
       depAlias,
-      options?.targetDir
+      options?.targetDir,
+      options?.linkMode
     );
     console.log(chalk.green(`Updated user config dependency.`));
     if (result.linked && !ctx.suppressUserGuidance) {
@@ -190,6 +195,7 @@ export async function handleAdd(
     alias,
     targetDir: options?.targetDir,
     repoUrl: ctx.repo.url,
+    linkMode: options?.linkMode,
   });
 
   // Ignore file management (ai-rules-sync specific, not dotfile layer responsibility)
@@ -332,6 +338,10 @@ export async function handleRemove(
   if (options?.dryRun) {
     const hits = await getConfigHitsForAlias(adapter, projectPath, alias, isUser);
     const target = await resolveRemoveTargetPath(adapter, projectPath, alias, isUser);
+    const manager = adapter.forProject(projectPath, null, false, isUser);
+    const manifestEntries = await manager.readManifest().catch(() => ({} as Record<string, any>));
+    const classified = await manager.classifyTarget(target.targetPath, manifestEntries[alias]);
+
     console.log(chalk.bold(`[DRY RUN] Remove ${adapter.tool} ${adapter.subtype} "${alias}"`));
     if (hits.length > 0) {
       console.log(chalk.gray(`  Config entries: ${hits.join(', ')}`));
@@ -339,10 +349,16 @@ export async function handleRemove(
       console.log(chalk.gray('  Config entries: none'));
     }
 
-    if (target.exists && target.isSymlink) {
+    if (classified.kind === 'symlink') {
       console.log(chalk.gray(`  Filesystem: remove symlink ${target.targetPath}`));
-    } else if (target.exists) {
-      console.log(chalk.yellow(`  Filesystem: skip ${target.targetPath} (real file/directory — not a symlink, will not delete)`));
+    } else if (classified.kind === 'hardlink') {
+      console.log(chalk.gray(`  Filesystem: remove hardlink ${target.targetPath}`));
+    } else if (classified.kind === 'managed-clean') {
+      console.log(chalk.gray(`  Filesystem: remove managed ${classified.meta.effectiveMode} ${target.targetPath}`));
+    } else if (classified.kind === 'managed-modified') {
+      console.log(chalk.yellow(`  Filesystem: skip ${target.targetPath} (managed ${classified.meta.effectiveMode} modified by user — will not delete)`));
+    } else if (classified.kind === 'unmanaged') {
+      console.log(chalk.yellow(`  Filesystem: skip ${target.targetPath} (unmanaged real file/directory — will not delete)`));
     } else {
       console.log(chalk.gray(`  Filesystem: no matching path found (checked around ${target.targetPath})`));
     }
@@ -420,6 +436,7 @@ export interface ImportCommandOptions {
   force?: boolean;
   push?: boolean;
   dryRun?: boolean;
+  linkMode?: LinkMode;
 }
 
 export async function previewImport(
@@ -507,7 +524,8 @@ export async function handleImport(
     isLocal: ctx.isLocal,
     commitMessage: options.message,
     force: options.force,
-    push: options.push
+    push: options.push,
+    linkMode: options.linkMode,
   };
 
   const result = await importEntry(adapter, importOpts);
@@ -530,7 +548,7 @@ export async function handleImport(
   }
 
   // Add to config
-  await adapter.addDependency(ctx.projectPath, name, ctx.repo.url, undefined, ctx.isLocal);
+  await adapter.addDependency(ctx.projectPath, name, ctx.repo.url, undefined, ctx.isLocal, undefined, options.linkMode);
   const configFileName = ctx.isLocal ? 'ai-rules-sync.local.json' : 'ai-rules-sync.json';
   console.log(chalk.green(`Updated ${configFileName} dependency.`));
 
