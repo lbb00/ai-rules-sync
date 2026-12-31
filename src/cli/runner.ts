@@ -1,4 +1,4 @@
-import { CliExitSignal, type ExitCodeValue } from '../errors.js';
+import { CliExitSignal } from '../errors.js';
 import { emitCommandError } from './output.js';
 
 /**

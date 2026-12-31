@@ -1,6 +1,6 @@
 import { ManifestStore, ManifestEntry, type LinkMode } from '../dotany/types.js';
 import { getCombinedProjectConfig, getConfigSectionWithFallback, addDependencyGeneric, removeDependencyGeneric } from '../project-config.js';
-import type { ProjectConfig, RuleEntry } from '../project-config.js';
+import type { RuleEntry } from '../project-config.js';
 
 /** Shared by AiRulesSyncManifest and UserRulesSyncManifest — both store entries in the same tool.subtype.entry shape. */
 export function parseManifestSection(section: Record<string, RuleEntry>): Record<string, ManifestEntry> {

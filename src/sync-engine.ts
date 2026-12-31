@@ -4,8 +4,6 @@ import chalk from 'chalk';
 import { runGitStreaming } from './git.js';
 import { dotfile } from './dotany/index.js';
 import { assertSafeTargetPath } from './dotany/manager.js';
-import type { LinkMode } from './dotany/types.js';
-import { RepoConfig } from './config.js';
 import { SyncAdapter, LinkResult, SyncOptions } from './adapters/types.js';
 import { addIgnoreEntry, removeIgnoreEntry } from './utils.js';
 import { getRepoSourceConfig, getSourceDir, getSourceFileOverride, getSourceDirOverride, getTargetFileOverride, getTargetNameOverride, getCombinedProjectConfig, getTargetDir } from './project-config.js';

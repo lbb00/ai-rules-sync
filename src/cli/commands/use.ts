@@ -5,12 +5,10 @@ import fs from 'fs-extra';
 import { getConfig, setConfig, getReposBaseDir, type RepoConfig } from '../../config.js';
 import { cloneOrUpdateRepo, getRemoteUrl } from '../../git.js';
 import { isLocalPath, resolveLocalPath } from '../../utils.js';
-import { parseSourceDirParams } from '../source-dir-parser.js';
 import { CliError, ExitCode } from '../../errors.js';
 import { isJsonMode } from '../../runtime.js';
 import { emitCommandError, emitJson, runWithStderrLogs } from '../output.js';
 import { exitWithCode } from '../runner.js';
-import { collect } from './helpers.js';
 
 export function registerUseCommand(program: Command): void {
 program

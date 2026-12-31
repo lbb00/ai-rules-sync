@@ -27,7 +27,7 @@ export async function getTargetRepo(options: { target?: string }): Promise<RepoC
     if (target.includes('://') || target.includes('git@') || target.endsWith('.git')) {
       // Check if this URL is already configured under ANY name
       if (config.repos) {
-        for (const [key, repo] of Object.entries(config.repos)) {
+        for (const [_key, repo] of Object.entries(config.repos)) {
           if (repo.url === target) {
             return repo;
           }
@@ -71,7 +71,7 @@ export async function getTargetRepo(options: { target?: string }): Promise<RepoC
 
       if (isGit && remoteUrl) {
         // Git repo with remote: symlink to repos/ and use remote URL
-        let name = path.basename(resolvedPath) || 'local-repo';
+        const name = path.basename(resolvedPath) || 'local-repo';
         const symlinkPath = path.join(getReposBaseDir(), name);
 
         if (config.repos) {

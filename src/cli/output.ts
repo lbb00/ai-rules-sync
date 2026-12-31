@@ -3,7 +3,7 @@
  */
 
 import chalk from 'chalk';
-import { CliExitSignal, classifyError, CliError, ExitCode, ExitCodeValue, StructuredError } from '../errors.js';
+import { CliExitSignal, classifyError, CliError, ExitCodeValue, StructuredError } from '../errors.js';
 import { isJsonMode } from './runtime.js';
 
 import type { ActionPlanItem } from '../action-plan.js';

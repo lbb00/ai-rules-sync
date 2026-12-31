@@ -2,7 +2,7 @@
 import { Command, Help } from 'commander';
 import { checkAndPromptCompletion } from './completion.js';
 import { adapterRegistry } from './adapters/index.js';
-import { cliNameForTool, resolveToolByCliName } from './adapters/cli-groups.js';
+import { cliNameForTool } from './adapters/cli-groups.js';
 import { registerToolGroup } from './cli/tool-group.js';
 import { registerBroadcastGroups } from './cli/broadcast.js';
 import { getFormattedVersion, getVersionInfo } from './commands/version.js';

@@ -36,7 +36,7 @@ export async function getVersionInfo(): Promise<VersionInfo> {
     }
 
     return { projectVersion, linkanyVersion };
-  } catch (error) {
+  } catch (_error) {
     return { projectVersion: 'unknown', linkanyVersion: 'unknown' };
   }
 }

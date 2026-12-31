@@ -16,7 +16,6 @@ import { installEntriesForAdapter, installUserEntriesForAdapter, createEmptyInst
 import { getTargetRepo } from '../commands/helpers.js';
 import { handleAddAll } from '../commands/add-all.js';
 import { adapterRegistry } from '../adapters/index.js';
-import { parseSourceDirParams } from './source-dir-parser.js';
 import { buildAddPreviewRow } from './broadcast.js';
 import { CliError, ExitCode, parseLinkModeOption } from './errors.js';
 import { emitCommandError, emitJson, runWithStderrLogs, ActionPlanItem } from './output.js';
@@ -34,9 +33,6 @@ interface RegisterCommandsOptions {
 /**
  * Collector function for commander to accumulate multiple option values
  */
-function collect(value: string, previous: string[]): string[] {
-  return previous ? previous.concat([value]) : [value];
-}
 
 /**
  * Register add/remove/install/import commands for an adapter

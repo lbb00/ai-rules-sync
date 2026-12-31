@@ -6,8 +6,6 @@ import type { SyncAdapter } from '../../adapters/types.js';
 import { dotfile } from '../../dotany/index.js';
 import { removeIgnoreEntry } from '../../utils.js';
 import { removeUserDependency, getCombinedProjectConfig, getTargetDir, getEntryConfig, WILDCARD_TOOL, type ProjectConfig } from '../../project-config.js';
-import { inspectSourceRecoverability } from '../recoverability.js';
-import type { CommandContext } from './context.js';
 
 
 /**

@@ -6,7 +6,7 @@ import { adapterRegistry } from '../../adapters/index.js';
 import { runDoctor } from '../../commands/doctor.js';
 import { ExitCode } from '../../errors.js';
 import { isJsonMode } from '../../runtime.js';
-import { emitCommandError, emitJson, runWithStderrLogs } from '../output.js';
+import { emitCommandError, emitJson } from '../output.js';
 import { exitWithCode } from '../runner.js';
 import { formatCheckStatus } from './helpers.js';
 

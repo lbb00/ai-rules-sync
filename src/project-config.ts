@@ -99,13 +99,6 @@ function readNestedSourceDirValue(source: unknown, tool: string, subtype: string
     return undefined;
 }
 
-function readNestedTargetFileValue(source: unknown, tool: string, subtype: string): string | undefined {
-    const rawValue = readNestedSourceDirValue(source, tool, subtype);
-    if (rawValue && typeof rawValue === 'object' && rawValue.mode === 'file' && rawValue.targetFile) {
-        return rawValue.targetFile;
-    }
-    return undefined;
-}
 
 function writeNestedValue(target: RepoSourceConfig, tool: string, subtype: string, value: SourceDirValue): void {
     const mutable = target as Record<string, unknown>;
@@ -118,16 +111,6 @@ function writeNestedValue(target: RepoSourceConfig, tool: string, subtype: strin
     mutable[tool] = toolConfig;
 }
 
-function writeNestedStringValue(target: RepoSourceConfig, tool: string, subtype: string, value: string): void {
-    const mutable = target as Record<string, unknown>;
-    const existingToolConfig = mutable[tool];
-    const toolConfig =
-        existingToolConfig && typeof existingToolConfig === 'object'
-            ? existingToolConfig as Record<string, unknown>
-            : {};
-    toolConfig[subtype] = value;
-    mutable[tool] = toolConfig;
-}
 
 /**
  * Dynamically iterate over all tool/subtype pairs present in a source object,
@@ -361,7 +344,7 @@ export function normalizeConfig(raw: Record<string, unknown>): ProjectConfig {
     // Normalize sourceDir SourceDirValue objects
     if (config.sourceDir && typeof config.sourceDir === 'object') {
         const sourceDir = config.sourceDir as Record<string, Record<string, unknown>>;
-        for (const [tool, subtypes] of Object.entries(sourceDir)) {
+        for (const [_tool, subtypes] of Object.entries(sourceDir)) {
             if (!subtypes || typeof subtypes !== 'object') continue;
             for (const [subtype, value] of Object.entries(subtypes)) {
                 if (value && typeof value === 'object' && !('mode' in (value as Record<string, unknown>))) {

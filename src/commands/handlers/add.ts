@@ -1,9 +1,7 @@
 import path from 'path';
 import chalk from 'chalk';
-import fs from 'fs-extra';
-import { getUserConfigPath } from '../../config.js';
 import type { SyncAdapter } from '../../adapters/types.js';
-import { addUserDependency, getCombinedProjectConfig, getRepoSourceConfig, getSourceDir, getTargetDir } from '../../project-config.js';
+import { addUserDependency } from '../../project-config.js';
 import { formatGlobalInstallGuidance } from '../install-guidance.js';
 import { inspectSourceRecoverability } from '../recoverability.js';
 import { manageEntryIgnore, manageLocalConfigIgnore, type CommandContext, type AddOptions, type AddResult } from './context.js';

@@ -12,7 +12,6 @@ import { SyncAdapter } from '../adapters/types.js';
 import { adapterRegistry } from '../adapters/index.js';
 import { cliNameForTool, broadcastGroupForSubtype } from '../adapters/cli-groups.js';
 import { registerAdapterCommands } from './register.js';
-import { parseSourceDirParams } from './source-dir-parser.js';
 import { handleImport, previewImport } from '../commands/handlers.js';
 import { installEntriesForTool, installAllUserEntries } from '../commands/install.js';
 import { handleAddAll } from '../commands/add-all.js';
@@ -24,34 +23,7 @@ import { isJsonMode } from './runtime.js';
 /**
  * Collector for commander to accumulate multiple option values (e.g. repeated -s).
  */
-function collect(value: string, previous: string[]): string[] {
-  return previous ? previous.concat([value]) : [value];
-}
 
-function printAddAllSummary(
-  result: { installed: number; skipped: number; conflicts: Array<{ entry: string; error: string }>; errors: Array<{ entry: string; error: string }> },
-  quiet: boolean | undefined
-): void {
-  if (quiet) {
-    return;
-  }
-
-  console.log(chalk.bold('\nSummary:'));
-  console.log(chalk.green(`  Installed: ${result.installed}`));
-  if (result.skipped > 0) {
-    console.log(chalk.yellow(`  Skipped: ${result.skipped}`));
-  }
-  if (result.conflicts.length > 0) {
-    console.log(chalk.red(`  Conflicts: ${result.conflicts.length}`));
-    result.conflicts.forEach(c => console.log(chalk.red(`    - ${c.entry}: ${c.error}`)));
-  }
-  if (result.errors.length > 0) {
-    console.log(chalk.red(`  Errors: ${result.errors.length}`));
-    result.errors.forEach(e => {
-      console.log(chalk.red(`    - ${e.entry}: ${e.error}`));
-    });
-  }
-}
 
 function humanize(cliName: string): string {
   return cliName

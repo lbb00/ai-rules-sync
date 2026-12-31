@@ -3,7 +3,7 @@ import chalk from 'chalk';
 import path from 'path';
 import fs from 'fs-extra';
 import { getConfig, getConfigDir, getUserConfigPath, getUserProjectConfig } from '../../config.js';
-import { getCombinedProjectConfig, getConfigSource, getRepoSourceConfig, getSourceDir } from '../../project-config.js';
+import { getCombinedProjectConfig, getConfigSource } from '../../project-config.js';
 import { adapterRegistry } from '../../adapters/index.js';
 import { getTargetRepo } from '../../commands/helpers.js';
 import type { VersionInfo } from '../../commands/version.js';

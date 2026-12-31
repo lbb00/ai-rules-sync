@@ -5,7 +5,7 @@ import { getCombinedProjectConfig } from '../../project-config.js';
 import { adapterRegistry } from '../../adapters/index.js';
 import { handleImport, previewImport } from '../../commands/handlers.js';
 import { installEntriesForTool, installAllUserEntries } from '../../commands/install.js';
-import { discoverAllEntries, handleAddAll } from '../../commands/add-all.js';
+import { handleAddAll } from '../../commands/add-all.js';
 import { updateRepositories, initRulesRepository } from '../../commands/lifecycle.js';
 import { parseCsvOption } from '../csv-option.js';
 import { CliError, ExitCode, parseLinkModeOption } from '../../errors.js';

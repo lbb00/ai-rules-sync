@@ -2,7 +2,6 @@ import path from 'path';
 import fs from 'fs-extra';
 import chalk from 'chalk';
 import type { RepoConfig } from '../../config.js';
-import type { SyncAdapter } from '../../adapters/types.js';
 import type { LinkMode } from '../../dotany/types.js';
 import { addIgnoreEntry } from '../../utils.js';
 

@@ -3,12 +3,10 @@
  * Manage global sourceDir configuration for repositories
  */
 
-import path from 'path';
 import os from 'os';
 import chalk from 'chalk';
 import fs from 'fs-extra';
 import { getConfig, setConfig, getUserConfigPath } from '../config.js';
-import { SourceDirConfig } from '../project-config.js';
 import { planRepositoryPrune, removeRepositoryConfig } from './repository-maintenance.js';
 import { setToolProfile } from './profiles.js';
 
@@ -122,7 +120,7 @@ export async function setRepoSourceDir(
 export async function clearRepoSourceDir(
     repoName: string,
     toolSubtype?: string,
-    options: QueryOutputOptions = {}
+    _options: QueryOutputOptions = {}
 ): Promise<void> {
     const config = await getConfig();
     const repo = config.repos[repoName];

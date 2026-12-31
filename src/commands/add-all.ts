@@ -109,7 +109,7 @@ export async function discoverEntriesForAdapter(
     let projectConfig;
     try {
         projectConfig = await getCombinedProjectConfig(projectPath);
-    } catch (e) {
+    } catch (_e) {
         projectConfig = {};
     }
 
@@ -120,7 +120,7 @@ export async function discoverEntriesForAdapter(
     let items: string[];
     try {
         items = await fs.readdir(sourceDirPath);
-    } catch (e: any) {
+    } catch (_e: any) {
         // Permission error or other read issue
         return entries;
     }
@@ -134,7 +134,7 @@ export async function discoverEntriesForAdapter(
 
         try {
             stats = await fs.lstat(itemPath);
-        } catch (e) {
+        } catch (_e) {
             // Can't stat this item, skip it
             continue;
         }
@@ -143,7 +143,7 @@ export async function discoverEntriesForAdapter(
         if (stats.isSymbolicLink()) {
             try {
                 await fs.stat(itemPath); // Follow the symlink
-            } catch (e) {
+            } catch (_e) {
                 // Broken symlink, skip
                 continue;
             }

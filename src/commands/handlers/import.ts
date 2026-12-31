@@ -6,7 +6,7 @@ import type { LinkMode } from '../../dotany/types.js';
 import { addIgnoreEntry } from '../../utils.js';
 import { importEntry, type ImportOptions } from '../../sync-engine.js';
 import { getCombinedProjectConfig, getRepoSourceConfig, getSourceDir, getTargetDir } from '../../project-config.js';
-import { manageEntryIgnore, manageLocalConfigIgnore, type CommandContext } from './context.js';
+import type { CommandContext } from './context.js';
 
 
 export interface ImportPreviewResult {

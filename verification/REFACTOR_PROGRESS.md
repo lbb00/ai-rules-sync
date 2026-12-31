@@ -19,8 +19,8 @@
 - [x] Step 3: Break cycle (0 SCC), fix 11 layering violations (0 wrong-direction edges), centralize error hierarchy (`src/errors.ts`, `src/runtime.ts`, `src/invariants.ts`, `src/action-plan.ts`, `src/cli/runner.ts`) & confine `process.exit` to 1 call in `src/index.ts`
 - [x] Step 4: Split `src/index.ts` (1,800 -> 160 LOC) into `src/cli/commands/*` and extracted `src/cli/action-helpers.ts` to deduplicate `register.ts` & `tool-group.ts`
 - [x] Step 5: Split `src/commands/handlers.ts` (575 -> 19 LOC barrel + 4 use-case modules) & removed/unexported dead code
-- [ ] Step 6: Add `scripts/check-architecture.mjs`, ESLint (0 errors / 0 warnings), CI wiring, edge-case tests
+- [x] Step 6: Added `scripts/check-architecture.mjs`, ESLint flat config (0 errors / 0 warnings), CI wiring, and `src/__tests__/architecture-and-errors.test.ts`
 - [ ] Step 7: Traceability check/update, full verification (`verify:all`, `verify:tla`, `verify:lean`, `verify:diff-lean`, `check:drift`, `docs:check`, `docs:build`, `npm pack --dry-run`, coverage)
 
 ## Next Step
-Implement Step 6: Add `scripts/check-architecture.mjs`, ESLint flat config (0 errors / 0 warnings), CI wiring, and edge-case tests.
+Implement Step 7: Full verification (`verify:all`, `verify:tla`, `verify:lean`, `verify:diff-lean`, `check:drift`, `docs:gen`, `docs:check`, `docs:build`, `npm pack --dry-run`, coverage), clean caches, final commit.
