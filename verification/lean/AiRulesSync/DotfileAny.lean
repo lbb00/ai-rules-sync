@@ -431,4 +431,82 @@ theorem copyApply_idempotent {Target Content Hash Src : Type} [DecidableEq Hash]
       · simp [hD]
       · cases hm : manifest t <;> simp [hD]
 
+
+/-! ### 5. Explicit Hardlink Inode-Identity Semantics & Import Copy-Failure Rollback -/
+
+/-- Classification of a target tracked as an explicit hardlink by inode identity `(dev, ino)`. -/
+inductive HardlinkClass where
+  | liveHardlink
+  | unmanaged
+  deriving DecidableEq, Repr
+
+/-- Explicit hardlink classification checks inode equality `(targetDev, targetIno) = (srcDev, srcIno)`,
+    never comparing a snapshot content hash. -/
+def classifyHardlink {Dev Ino : Type} [DecidableEq Dev] [DecidableEq Ino]
+    (targetInode srcInode : Dev × Ino) : HardlinkClass :=
+  if targetInode = srcInode then .liveHardlink else .unmanaged
+
+/-- In-place upstream source edit updates the file content stored at an inode without changing
+    the inode identity `(dev, ino)`. -/
+structure InodeFile (Dev Ino Content : Type) where
+  inode   : Dev × Ino
+  content : Content
+
+def updateInPlace {Dev Ino Content : Type}
+    (f : InodeFile Dev Ino Content) (newContent : Content) : InodeFile Dev Ino Content :=
+  { f with content := newContent }
+
+/-- Theorem 17: An in-place upstream source content update NEVER causes a false conflict
+    for an explicit hardlink because inode identity is invariant under content updates. -/
+theorem hardlink_live_no_false_conflict_on_source_update
+    {Dev Ino Content : Type} [DecidableEq Dev] [DecidableEq Ino]
+    (src : InodeFile Dev Ino Content) (newContent : Content) :
+    classifyHardlink src.inode (updateInPlace src newContent).inode = .liveHardlink := by
+  simp [classifyHardlink, updateInPlace]
+
+/-- State for explicit hardlink unlink: target slot and source file content. -/
+structure HardlinkState (Target Content : Type) where
+  targetLinked : Target → Bool
+  sourceContent : Content
+
+def hardlinkUnlink {Target Content : Type} [DecidableEq Target]
+    (st : HardlinkState Target Content) (t : Target) : HardlinkState Target Content :=
+  { st with targetLinked := upd st.targetLinked t false }
+
+/-- Theorem 18: Unlinking an explicit hardlink removes the target entry while leaving
+    the underlying source repository content completely intact. -/
+theorem hardlink_unlink_preserves_source
+    {Target Content : Type} [DecidableEq Target]
+    (st : HardlinkState Target Content) (t : Target) :
+    (hardlinkUnlink st t).targetLinked t = false ∧
+    (hardlinkUnlink st t).sourceContent = st.sourceContent := by
+  simp [hardlinkUnlink, upd]
+
+/-- State for `import(..., { force: true })` covering the copy-failure window
+    after backing up and removing an existing source entry. -/
+structure ImportCopyWindow (Content : Type) where
+  targetFile  : Content
+  sourceEntry : Option Content
+  backupEntry : Option Content
+
+def importBeginBackupAndRemove {Content : Type}
+    (st : ImportCopyWindow Content) : ImportCopyWindow Content :=
+  { st with sourceEntry := none, backupEntry := st.sourceEntry }
+
+def importRollbackAfterCopyFailure {Content : Type}
+    (mid : ImportCopyWindow Content) : ImportCopyWindow Content :=
+  { mid with sourceEntry := mid.backupEntry, backupEntry := none }
+
+/-- Theorem 19: If `fs.copy(targetFilePath, sourcePath)` fails during `import(force: true)`
+    after the existing `sourcePath` was backed up and removed, rollback restores BOTH
+    `sourceEntry` and `targetFile` identically with zero leaked backup. -/
+theorem importCopyFailure_exact_rollback {Content : Type}
+    (st : ImportCopyWindow Content) (hNoBackup : st.backupEntry = none) :
+    importRollbackAfterCopyFailure (importBeginBackupAndRemove st) = st := by
+  cases st with
+  | mk targetFile sourceEntry backupEntry =>
+    simp only at hNoBackup
+    subst hNoBackup
+    simp [importBeginBackupAndRemove, importRollbackAfterCopyFailure]
+
 end AiRulesSync

@@ -29,9 +29,9 @@ Location: `verification/tla/`
 - `SyncEngine.tla` & `SyncEngine.cfg`:
   Models the 1.0 sync & rollback state machine (`TypeOK`, `UserFilePreservation`, `RollbackConsistency`, `NoOrphanManagedLinks`, `CleanEmptyManifestHasNoManagedLinks`, `ApplyIdempotency`).
 - `DotfileAnySync.tla` & `DotfileAnySync.cfg`:
-  Models general `dotfile` / `any` arbitrary target path resolution, cross-platform `copy` fallback mode with SHA-256 managed content-hash drift (`CleanManagedCopy` vs `UserModifiedCopy`), root-boundary safety against out-of-root targets, pre-existing unmanaged user file & user-modified copy preservation, `import` source backup & exact rollback with zero leaked backups, clean `unstow`, and `apply` idempotency (`TypeOK`, `RootBoundarySafety`, `UserFilePreservation`, `UserModifiedCopyPreservation`, `BackupAndRollbackConsistency`, `NoLeakedBackupsWhenIdle`, `NoOrphanManagedLinks`, `CleanUnstowNoManagedLinks`, `ApplyIdempotency`).
+  Models general `dotfile` / `any` arbitrary target path resolution, cross-platform `copy` fallback mode with SHA-256 managed content-hash drift (`CleanManagedCopy` vs `UserModifiedCopy`), explicit `hardlink` live-link inode semantics (`HardlinkSlot`, never false-conflicted by upstream source edits), root-boundary safety against out-of-root targets, pre-existing unmanaged user file & user-modified copy preservation, `import(force: true)` backup & exact rollback across both copy-failure and link-failure windows with zero leaked backups, clean `unstow`, and `apply` idempotency (10 invariants: `TypeOK`, `RootBoundarySafety`, `UserFilePreservation`, `UserModifiedCopyPreservation`, `BackupAndRollbackConsistency`, `NoLeakedBackupsWhenIdle`, `NoOrphanManagedLinks`, `CleanUnstowNoManagedLinks`, `HardlinkNeverFalseConflict`, `ApplyIdempotency`).
 
-Run both TLA+ specs (requires Java and `tla2tools.jar`, override path via `TLA2TOOLS_JAR`):
+Run both TLA+ specs via portable `scripts/verify-tla.mjs` (requires Java and `tla2tools.jar`; searches `$TLA2TOOLS_JAR`, `./tools/tla2tools.jar`, `~/.tla/tla2tools.jar`, `/workspace/tools/tla2tools.jar`):
 ```bash
 pnpm run verify:tla
 ```
@@ -41,9 +41,9 @@ pnpm run verify:tla
 Location: `verification/lean/`
 - `AiRulesSync/ConfigMerge.lean` (13 theorems): 3-layer merge precedence, associativity, idempotency, identity laws, and 4-tier `resolveSourceDir` precedence.
 - `AiRulesSync/SyncModel.lean` (7 theorems): `applyState` idempotency, unmanaged user file preservation across all operations, exact state restoration on `add` and `import` rollback, and zero orphan managed links after `unstow`.
-- `AiRulesSync/DotfileAny.lean` (16 theorems): `validateTargetPath` soundness (lexical + realpath symlinked-parent boundary), null-byte / absolute-escape / symlink-escape rejection, invalid-path state invariance, user-file preservation, `add` rollback exact restoration, `import` backup-and-rollback exact restoration (including zero leaked backups), `apply` idempotency, clean `unstow`, and `copy`-mode managed SHA-256 fingerprint preservation (user-modified copies never silently overwritten/deleted, clean copies removed, exact rollback restoration, and idempotent `copyApply`).
+- `AiRulesSync/DotfileAny.lean` (19 theorems): `validateTargetPath` soundness (lexical + realpath symlinked-parent boundary), null-byte / absolute-escape / symlink-escape rejection, invalid-path state invariance, user-file preservation, `add` rollback exact restoration, `import` backup-and-rollback exact restoration across both copy-failure and link-failure windows (zero leaked backups), `apply` idempotency, clean `unstow`, `copy`-mode managed SHA-256 fingerprint preservation, and explicit `hardlink` inode-identity live-link semantics (upstream source edits never cause false conflicts; unlinking leaves source untouched).
 
-Run (requires Lean 4 / `lake`, pinned to `v4.14.0`):
+Run via portable `scripts/verify-lean.mjs` (requires Lean 4 / `lake` on PATH or `~/.elan/bin`, pinned to `v4.14.0`; 39 theorems total, 0 `sorry`):
 ```bash
 pnpm run verify:lean
 ```

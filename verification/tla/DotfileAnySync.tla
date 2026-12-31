@@ -10,19 +10,20 @@ EmptySlot == [kind |-> "Empty", src |-> None]
 UserFileSlot == [kind |-> "UserFile", src |-> None]
 BrokenLinkSlot == [kind |-> "BrokenLink", src |-> None]
 LinkSlot(s) == [kind |-> "Link", src |-> s]
+HardlinkSlot(s) == [kind |-> "Hardlink", src |-> s]
 CleanManagedCopySlot(s) == [kind |-> "CleanManagedCopy", src |-> s]
 UserModifiedCopySlot(s) == [kind |-> "UserModifiedCopy", src |-> s]
 
 IsProtectedSlot(slot) == slot.kind \in {"UserFile", "UserModifiedCopy"}
-IsCleanManagedSlot(slot) == slot.kind \in {"Link", "CleanManagedCopy"}
+IsCleanManagedSlot(slot) == slot.kind \in {"Link", "Hardlink", "CleanManagedCopy"}
 
 SlotStates ==
     {EmptySlot, UserFileSlot, BrokenLinkSlot}
-    \cup [kind : {"Link", "CleanManagedCopy", "UserModifiedCopy"}, src : Sources]
+    \cup [kind : {"Link", "Hardlink", "CleanManagedCopy", "UserModifiedCopy"}, src : Sources]
 
 SourceStates == {"Absent", "Orig", "Imported"}
 BackupStates == {None, "Orig", "Imported"}
-Phases == {"Idle", "AddingLink", "ImportingWithBackup", "Applying"}
+Phases == {"Idle", "AddingLink", "ImportingCopy", "ImportingWithBackup", "Applying"}
 
 VARIABLES
     fs,                  \* [AllTargets -> SlotStates]
@@ -120,6 +121,25 @@ BeginAdd(t, src) ==
             /\ rolledBack' = FALSE
             /\ UNCHANGED <<sourceStore, backupStore, manifest, userTargets, modifiedCopyTargets, pendingApply>>
 
+\* Step 1 of DotfileManager.add(src, { alias: t, linkMode: 'hardlink' }) explicit opt-in mode:
+\* Hardlinks share inode with source and are tracked by (dev, ino) identity (never false-conflicted by source edits).
+BeginAddHardlink(t, src) ==
+    /\ phase = "Idle"
+    /\ t \in InsideTargets
+    /\ IF IsProtectedSlot(fs[t])
+       THEN /\ rolledBack' = FALSE
+            /\ UNCHANGED <<fs, sourceStore, backupStore, manifest, userTargets, modifiedCopyTargets,
+                           phase, activeTarget, activeSrc, preFs, preSourceStore, preManifest, pendingApply>>
+       ELSE /\ preFs' = fs
+            /\ preSourceStore' = sourceStore
+            /\ preManifest' = manifest
+            /\ fs' = [fs EXCEPT ![t] = HardlinkSlot(src)]
+            /\ phase' = "AddingLink"
+            /\ activeTarget' = t
+            /\ activeSrc' = src
+            /\ rolledBack' = FALSE
+            /\ UNCHANGED <<sourceStore, backupStore, manifest, userTargets, modifiedCopyTargets, pendingApply>>
+
 \* Step 1 of DotfileManager.add(src, { alias: t, linkMode: 'copy' }) fallback mode:
 BeginAddCopy(t, src) ==
     /\ phase = "Idle"
@@ -159,8 +179,9 @@ FailAddAndRollback ==
                    preFs, preSourceStore, preManifest, pendingApply>>
 
 \* Step 1 of DotfileManager.import(t, src, { force: true }):
-\* Back up existing sourceStore[src], copy user file to sourceStore[src], remove fs[t].
-BeginImportWithBackup(t, src) ==
+\* Back up existing sourceStore[src] and remove sourceStore[src] inside the try-block
+\* BEFORE copying fs[t] -> sourceStore[src]. User's fs[t] stays intact during ImportingCopy.
+BeginImportBackup(t, src) ==
     /\ phase = "Idle"
     /\ t \in InsideTargets
     /\ fs[t].kind = "UserFile"
@@ -169,13 +190,35 @@ BeginImportWithBackup(t, src) ==
     /\ preManifest' = manifest
     /\ backupStore' = [backupStore EXCEPT ![src] =
                         IF sourceStore[src] = "Absent" THEN None ELSE sourceStore[src]]
-    /\ sourceStore' = [sourceStore EXCEPT ![src] = "Imported"]
-    /\ fs' = [fs EXCEPT ![t] = EmptySlot]
-    /\ phase' = "ImportingWithBackup"
+    /\ sourceStore' = [sourceStore EXCEPT ![src] = "Absent"]
+    /\ phase' = "ImportingCopy"
     /\ activeTarget' = t
     /\ activeSrc' = src
     /\ rolledBack' = FALSE
-    /\ UNCHANGED <<manifest, userTargets, modifiedCopyTargets, pendingApply>>
+    /\ UNCHANGED <<fs, manifest, userTargets, modifiedCopyTargets, pendingApply>>
+
+\* Failure during fs.copy(targetFilePath, sourcePath) in import(force: true):
+\* Restores sourceStore from backupStore, clears backup, leaves fs[t] untouched.
+FailImportCopyAndRollback ==
+    /\ phase = "ImportingCopy"
+    /\ sourceStore' = [sourceStore EXCEPT ![activeSrc] =
+                        IF backupStore[activeSrc] = None THEN "Absent" ELSE backupStore[activeSrc]]
+    /\ backupStore' = [backupStore EXCEPT ![activeSrc] = None]
+    /\ phase' = "Idle"
+    /\ activeTarget' = None
+    /\ activeSrc' = None
+    /\ rolledBack' = TRUE
+    /\ UNCHANGED <<fs, manifest, userTargets, modifiedCopyTargets, preFs, preSourceStore, preManifest, pendingApply>>
+
+\* Step 2 of import(force: true): copy succeeds, remove fs[t], proceed to link-back.
+FinishImportCopy ==
+    /\ phase = "ImportingCopy"
+    /\ sourceStore' = [sourceStore EXCEPT ![activeSrc] = "Imported"]
+    /\ fs' = [fs EXCEPT ![activeTarget] = EmptySlot]
+    /\ phase' = "ImportingWithBackup"
+    /\ rolledBack' = FALSE
+    /\ UNCHANGED <<backupStore, manifest, userTargets, modifiedCopyTargets, activeTarget, activeSrc,
+                   preFs, preSourceStore, preManifest, pendingApply>>
 
 CommitImport ==
     /\ phase = "ImportingWithBackup"
@@ -249,6 +292,8 @@ StepApply(t) ==
               THEN fs
               ELSE IF fs[t].kind = "CleanManagedCopy"
               THEN [fs EXCEPT ![t] = CleanManagedCopySlot(manifest[t])]
+              ELSE IF fs[t].kind = "Hardlink"
+              THEN [fs EXCEPT ![t] = HardlinkSlot(manifest[t])]
               ELSE [fs EXCEPT ![t] = LinkSlot(manifest[t])]
     /\ pendingApply' = pendingApply \ {t}
     /\ rolledBack' = FALSE
@@ -269,10 +314,13 @@ Next ==
     \/ \E t \in InsideTargets : UserEditCopy(t)
     \/ \E t \in OutsideTargets, src \in Sources : AttemptUnsafeAdd(t, src)
     \/ \E t \in InsideTargets, src \in Sources : BeginAdd(t, src)
+    \/ \E t \in InsideTargets, src \in Sources : BeginAddHardlink(t, src)
     \/ \E t \in InsideTargets, src \in Sources : BeginAddCopy(t, src)
     \/ CommitAdd
     \/ FailAddAndRollback
-    \/ \E t \in InsideTargets, src \in Sources : BeginImportWithBackup(t, src)
+    \/ \E t \in InsideTargets, src \in Sources : BeginImportBackup(t, src)
+    \/ FailImportCopyAndRollback
+    \/ FinishImportCopy
     \/ CommitImport
     \/ FailImportAndRollback
     \/ \E t \in InsideTargets : Remove(t)
@@ -334,16 +382,24 @@ CleanUnstowNoManagedLinks ==
     (phase = "Idle" /\ \A t \in InsideTargets : manifest[t] = None) =>
         \A t \in AllTargets : ~IsCleanManagedSlot(fs[t])
 
-\* 8. Idempotency of repeated apply() across symlink and copy modes
+\* 8. Explicit hardlinks are live links (inode-tracked) and NEVER trigger false copy-drift conflicts
+HardlinkNeverFalseConflict ==
+    \A t \in InsideTargets : fs[t].kind = "Hardlink" => t \notin modifiedCopyTargets
+
+\* 9. Idempotency of repeated apply() across symlink, hardlink, and copy modes
 ApplyIdempotency ==
     (phase = "Idle" /\ \A t \in InsideTargets :
         (manifest[t] # None /\ ~IsProtectedSlot(fs[t])) =>
-            (fs[t] = LinkSlot(manifest[t]) \/ fs[t] = CleanManagedCopySlot(manifest[t])))
+            (fs[t] = LinkSlot(manifest[t])
+             \/ fs[t] = HardlinkSlot(manifest[t])
+             \/ fs[t] = CleanManagedCopySlot(manifest[t])))
     =>
     [t \in AllTargets |->
         IF t \in InsideTargets /\ manifest[t] # None /\ ~IsProtectedSlot(fs[t])
         THEN IF fs[t].kind = "CleanManagedCopy"
              THEN CleanManagedCopySlot(manifest[t])
+             ELSE IF fs[t].kind = "Hardlink"
+             THEN HardlinkSlot(manifest[t])
              ELSE LinkSlot(manifest[t])
         ELSE fs[t]] = fs
 
