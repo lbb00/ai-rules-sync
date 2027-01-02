@@ -553,21 +553,12 @@ describe('Fuzz: dotfile / any mode (DotfileManager, FileSystemSource, DotfileCom
                             expect(st2).toEqual(st1);
                         } else if (step.op === 'remove') {
                             await manager.remove(step.alias, { force: step.force });
-                            if (userEditedCopies.has(step.alias)) {
-                                if (step.force) {
-                                    userEditedCopies.delete(step.alias);
-                                } else {
-                                    // Preserved on disk, now unmanaged
-                                    unmanagedFiles.set(step.alias, userEditedCopies.get(step.alias)!);
-                                    userEditedCopies.delete(step.alias);
-                                }
+                            if (userEditedCopies.has(step.alias) && step.force) {
+                                userEditedCopies.delete(step.alias);
                             }
                         } else if (step.op === 'unstow') {
                             await manager.unstow();
-                            for (const [k, v] of userEditedCopies.entries()) {
-                                unmanagedFiles.set(k, v);
-                            }
-                            userEditedCopies.clear();
+                            // User-edited managed copies remain preserved on disk and tracked in stateStore
                         }
 
                         // Invariant 1: Every unmanaged user file is strictly preserved

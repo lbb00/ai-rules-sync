@@ -65,7 +65,7 @@ export interface SyncAdapter {
      * isUser reads/writes user.json (via UserRulesSyncManifest) and targets
      * userTargetDir instead of targetDir, mirroring link()'s skipIgnore branch.
      */
-    forProject(projectPath: string, repo: RepoConfig | RepoResolverFn | null, isLocal?: boolean, isUser?: boolean, linkMode?: LinkMode): DotfileManager;
+    forProject(projectPath: string, repo: RepoConfig | RepoResolverFn | null, isLocal?: boolean, isUser?: boolean, linkMode?: LinkMode, readOnly?: boolean): DotfileManager;
 
     /** Add a dependency to project config */
     addDependency(

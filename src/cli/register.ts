@@ -17,6 +17,7 @@ import { getTargetRepo } from '../commands/helpers.js';
 import { handleAddAll } from '../commands/add-all.js';
 import { adapterRegistry } from '../adapters/index.js';
 import { buildAddPreviewRow } from './broadcast.js';
+import { resolveAddPreviewSourcePath } from './broadcast/preview.js';
 import { CliError, ExitCode, parseLinkModeOption } from './errors.js';
 import { emitCommandError, emitJson, runWithStderrLogs, ActionPlanItem } from './output.js';
 import { getLogger } from '../logger.js';
@@ -91,14 +92,23 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
           const isConflict = classified.kind === 'unmanaged' || classified.kind === 'managed-modified';
           const requestedMode = linkMode ?? previewManager.linkMode;
 
+          const requestedSourcePath = preview.hit
+            ? await resolveAddPreviewSourcePath(adapter, repo, name)
+            : null;
           let isAlreadyLinked = false;
-          if (classified.kind === 'symlink') {
-            isAlreadyLinked = isEffectiveModeCompatible(requestedMode, 'symlink');
-          } else if (classified.kind === 'hardlink') {
-            isAlreadyLinked = classified.inSync && isEffectiveModeCompatible(requestedMode, 'hardlink');
-          } else if (classified.kind === 'managed-clean') {
-            isAlreadyLinked = isEffectiveModeCompatible(requestedMode, classified.meta.effectiveMode)
-              && (await computeContentHash(classified.meta.sourcePath).catch(() => null)) === classified.currentHash;
+          if (requestedSourcePath) {
+            if (classified.kind === 'symlink') {
+              isAlreadyLinked = isEffectiveModeCompatible(requestedMode, 'symlink')
+                && path.resolve(classified.resolvedTarget) === requestedSourcePath;
+            } else if (classified.kind === 'hardlink') {
+              isAlreadyLinked = classified.inSync
+                && isEffectiveModeCompatible(requestedMode, 'hardlink')
+                && path.resolve(classified.sourcePath) === requestedSourcePath;
+            } else if (classified.kind === 'managed-clean') {
+              isAlreadyLinked = isEffectiveModeCompatible(requestedMode, classified.meta.effectiveMode)
+                && path.resolve(classified.meta.sourcePath) === requestedSourcePath
+                && (await computeContentHash(requestedSourcePath).catch(() => null)) === classified.currentHash;
+            }
           }
 
           const action: ActionPlanItem = isConflict

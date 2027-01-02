@@ -3,12 +3,12 @@
   "inputHashes": {
     "tla": "f7305ff68c0a19fe",
     "lean": "e02cf1109a83de6f",
-    "fuzz": "77745efd12e2ed8e",
+    "fuzz": "7821572e70c7ff15",
     "specProtocols": "19cc2218ad89cdbb"
   },
   "vitest": {
     "files": 69,
-    "tests": 555
+    "tests": 556
   },
   "fuzz": {
     "suites": 3,

@@ -211,5 +211,88 @@ describe('Codex review round-2 regressions', () => {
     expect(drySymlink.ok).toBe(true);
     expect(drySymlink.exitCode).toBe(0);
     expect(drySymlink.actions[0]?.status).toBe('will-do');
+
+    // Switching active repository to repo B must report will-do (not noop) even when mode matches
+    const repoB = path.join(root, 'repo-b');
+    await fs.ensureDir(path.join(repoB, '.claude', 'rules'));
+    await fs.writeFile(path.join(repoB, '.claude', 'rules', 'foo.md'), '# Foo from B', 'utf8');
+    execFileSync(process.execPath, [distCli, 'use', repoB], { cwd: projectDir, env, encoding: 'utf8' });
+    const drySwitchRepoOut = execFileSync(
+      process.execPath,
+      [distCli, 'claude', 'rules', 'add', 'foo', '--link-mode', 'copy', '--dry-run', '--json'],
+      { cwd: projectDir, env, encoding: 'utf8' }
+    );
+    const drySwitchRepo = JSON.parse(drySwitchRepoOut);
+    expect(drySwitchRepo.ok).toBe(true);
+    expect(drySwitchRepo.changed).toBe(true);
+    expect(drySwitchRepo.actions[0]?.status).toBe('will-do');
+  });
+
+  it('previewInstallEntriesForAdapter does not run git pull on directory-mode repositories during --dry-run', async () => {
+    const root = await makeTempDir('ais-r4-dryrun-no-pull-');
+    const configHome = path.join(root, 'config-home');
+    const stateDir = path.join(root, 'ais-state');
+    const bareRemote = path.join(root, 'remote.git');
+    const workSeed = path.join(root, 'seed');
+    const localClone = path.join(root, 'local-clone');
+    const projectDir = path.join(root, 'project');
+    await fs.ensureDir(projectDir);
+
+    const gitEnv = {
+      ...process.env,
+      GIT_AUTHOR_NAME: 'Test',
+      GIT_AUTHOR_EMAIL: 'test@example.com',
+      GIT_COMMITTER_NAME: 'Test',
+      GIT_COMMITTER_EMAIL: 'test@example.com',
+    };
+    execFileSync('git', ['init', '--bare', bareRemote], { env: gitEnv });
+    execFileSync('git', ['clone', bareRemote, workSeed], { env: gitEnv });
+    await fs.ensureDir(path.join(workSeed, '.claude', 'skills', 'my-skill'));
+    await fs.writeFile(path.join(workSeed, '.claude', 'skills', 'my-skill', 'SKILL.md'), 'v1', 'utf8');
+    execFileSync('git', ['add', '.'], { cwd: workSeed, env: gitEnv });
+    execFileSync('git', ['commit', '-m', 'v1'], { cwd: workSeed, env: gitEnv });
+    execFileSync('git', ['push', 'origin', 'HEAD'], { cwd: workSeed, env: gitEnv });
+
+    // Clone into localClone at v1
+    execFileSync('git', ['clone', bareRemote, localClone], { env: gitEnv });
+
+    const prevConfigHome = process.env.AIS_CONFIG_HOME;
+    const prevStateDir = process.env.DOTANY_STATE_DIR;
+    process.env.AIS_CONFIG_HOME = configHome;
+    process.env.DOTANY_STATE_DIR = stateDir;
+    try {
+      const repo = { name: 'skills-repo', url: bareRemote, path: localClone };
+      await setConfig({ repos: { 'skills-repo': repo } });
+
+      const skillsAdapter = adapterRegistry.get('claude', 'skills')!;
+      const linked = await skillsAdapter.link({
+        projectPath: projectDir,
+        name: 'my-skill',
+        repo,
+      });
+      expect(linked.linked).toBe(true);
+      await skillsAdapter.addDependency(projectDir, 'my-skill', bareRemote);
+
+      // Push a v2 commit to bareRemote AFTER initial link (localClone is now behind upstream at v1)
+      const headBefore = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: localClone, encoding: 'utf8' }).trim();
+      await fs.writeFile(path.join(workSeed, '.claude', 'skills', 'my-skill', 'SKILL.md'), 'v2-upstream', 'utf8');
+      execFileSync('git', ['add', '.'], { cwd: workSeed, env: gitEnv });
+      execFileSync('git', ['commit', '-m', 'v2'], { cwd: workSeed, env: gitEnv });
+      execFileSync('git', ['push', 'origin', 'HEAD'], { cwd: workSeed, env: gitEnv });
+
+      const report = await previewInstallEntriesForAdapter(skillsAdapter, projectDir, { quiet: true });
+      expect(report.noop).toBe(1);
+      expect(report.conflicts).toEqual([]);
+
+      // localClone HEAD must NOT have been advanced by git pull during dry-run!
+      const headAfter = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: localClone, encoding: 'utf8' }).trim();
+      expect(headAfter).toBe(headBefore);
+      expect(await fs.readFile(path.join(localClone, '.claude', 'skills', 'my-skill', 'SKILL.md'), 'utf8')).toBe('v1');
+    } finally {
+      if (prevConfigHome === undefined) delete process.env.AIS_CONFIG_HOME;
+      else process.env.AIS_CONFIG_HOME = prevConfigHome;
+      if (prevStateDir === undefined) delete process.env.DOTANY_STATE_DIR;
+      else process.env.DOTANY_STATE_DIR = prevStateDir;
+    }
   });
 });

@@ -92,6 +92,28 @@ export async function buildAddPreviewRow(
 }
 
 /**
+ * Resolve the exact on-disk source path for an add preview without mutating git checkouts
+ * or changing the AddPreviewRow JSON envelope.
+ */
+export async function resolveAddPreviewSourcePath(
+  adapter: SyncAdapter,
+  repo: RepoConfig,
+  name: string
+): Promise<string | null> {
+  const repoConfig = await getRepoSourceConfig(repo.path);
+  const { dir } = resolveSourceDir(repoConfig, adapter.tool, adapter.subtype, adapter.defaultSourceDir);
+  const overrides = {
+    sourceFileOverride: getSourceFileOverride(repoConfig, adapter.tool, adapter.subtype),
+    sourceDirOverride: getSourceDirOverride(repoConfig, adapter.tool, adapter.subtype),
+  };
+  const check = await repoHasEntry(adapter, repo.path, dir, name, overrides);
+  if (!check.hit) return null;
+  if (check.resolved) return path.resolve(check.resolved.sourcePath);
+  const effectiveName = overrides.sourceDirOverride ?? name;
+  return path.resolve(repo.path, dir, effectiveName);
+}
+
+/**
  * Rows --strict turns from a warning into a dry-run failure: entries the
  * broadcast group would otherwise silently skip because the repo has
  * nothing at the resolved source dir. Split out from runAdd so the --strict

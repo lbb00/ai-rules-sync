@@ -52,10 +52,10 @@ export function createBaseAdapter(config: AdapterConfig): SyncAdapter {
         resolveSource: config.resolveSource,
         resolveTargetName: config.resolveTargetName,
 
-        forProject(projectPath: string, repoOrResolver: RepoConfig | RepoResolverFn | null, isLocal?: boolean, isUser?: boolean, linkMode?: LinkMode): DotfileManager {
+        forProject(projectPath: string, repoOrResolver: RepoConfig | RepoResolverFn | null, isLocal?: boolean, isUser?: boolean, linkMode?: LinkMode, readOnly?: boolean): DotfileManager {
             return dotfile.create({
                 name: config.name,
-                source: new GitRepoSource(repoOrResolver, config),
+                source: new GitRepoSource(repoOrResolver, config, { readOnly }),
                 targetDir: isUser && config.userTargetDir ? config.userTargetDir : config.targetDir,
                 targetRoot: projectPath,
                 manifest: isUser

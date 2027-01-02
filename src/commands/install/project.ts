@@ -25,7 +25,7 @@ export async function previewInstallEntriesForAdapter(
     const report = createEmptyInstallReport(true);
     const globalConfig = await getConfig();
     const repos = globalConfig.repos || {};
-    const manager = adapter.forProject(projectPath, readOnlyRepoResolver(repos));
+    const manager = adapter.forProject(projectPath, readOnlyRepoResolver(repos), false, false, undefined, true);
     const status = await manager.status();
 
     if (status.entries.length === 0) {

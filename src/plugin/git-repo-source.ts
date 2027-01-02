@@ -1,4 +1,6 @@
+import path from 'path';
 import { SourceResolver, ResolvedSource, ResolveConfig, ManifestEntry, RepoResolverFn } from '../dotany/types.js';
+import { FileSystemSource } from '../dotany/sources/filesystem.js';
 import { GitSource } from '../dotany/sources/git.js';
 import { getRepoSourceConfig, getSourceDir, getSourceFileOverride, getSourceDirOverride, getTargetFileOverride, getTargetNameOverride } from '../project-config.js';
 import { RepoConfig } from '../config.js';
@@ -23,10 +25,15 @@ export interface GitRepoSourceConfig {
  * Supports static RepoConfig, dynamic RepoResolverFn (multi-repo), or null (remove-only mode).
  */
 export class GitRepoSource implements SourceResolver {
+    private readonly readOnly: boolean;
+
     constructor(
         private repoOrResolver: RepoConfig | RepoResolverFn | null,
-        private config: GitRepoSourceConfig
-    ) {}
+        private config: GitRepoSourceConfig,
+        options: { readOnly?: boolean } = {}
+    ) {
+        this.readOnly = Boolean(options.readOnly);
+    }
 
     async resolve(name: string, resolveConfig: ResolveConfig = {}): Promise<ResolvedSource> {
         const repo = await this.getRepo(resolveConfig.repoUrl as string | undefined, name);
@@ -95,7 +102,9 @@ export class GitRepoSource implements SourceResolver {
         // Generic path: delegate to GitSource (directory-only adapters without resolveSource)
         // Use sourceDirOverride when set (e.g. common/shared-rules -> cursor-rules)
         const effectiveName = sourceDirOverride ?? name;
-        const result = await new GitSource(repo.url, repo.path, sourceDir).resolve(effectiveName);
+        const result = this.readOnly
+            ? await new FileSystemSource(path.join(repo.path, sourceDir)).resolve(effectiveName)
+            : await new GitSource(repo.url, repo.path, sourceDir).resolve(effectiveName);
         if (targetNameOverride) {
             result.targetName = targetNameOverride;
         }
