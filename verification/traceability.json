@@ -174,7 +174,7 @@
         {
           "file": "src/dotany/link-strategy.ts",
           "symbol": "computeContentHash",
-          "bodyHash": "057d709e40a1f085"
+          "bodyHash": "0d00b91633a20c95"
         }
       ],
       "tests": [

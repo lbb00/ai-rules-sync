@@ -250,7 +250,7 @@ program
     try {
       const projectPath = process.cwd();
       const opts = program.opts();
-      const currentRepo = await getTargetRepo(opts);
+      const currentRepo = await getTargetRepo({ ...opts, readOnly: Boolean(options.dryRun) });
 
       let sourceDirOverrides: ReturnType<typeof parseSourceDirParams> | undefined;
       if (options.sourceDir && options.sourceDir.length > 0) {
@@ -349,7 +349,7 @@ program
       const linkMode = parseLinkModeOption(options.linkMode);
       const projectPath = process.cwd();
       const opts = program.opts();
-      const currentRepo = await getTargetRepo(opts);
+      const currentRepo = await getTargetRepo({ ...opts, readOnly: Boolean(options.dryRun) });
 
       const allAdapters = adapterRegistry.all();
       let foundAdapter = null;

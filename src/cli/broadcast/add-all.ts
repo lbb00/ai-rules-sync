@@ -52,7 +52,7 @@ export async function runAddAll(
   try {
     const isGlobal = !!(options.global || options.user);
     const targets = await resolveConfiguredScopeAdapters(groupName, groupMembers, options);
-    const repo = await getTargetRepo(program.opts());
+    const repo = await getTargetRepo({ ...program.opts(), readOnly: Boolean(options.dryRun) });
     const projectPath = isGlobal ? os.homedir() : process.cwd();
     const projectConfig = isGlobal ? await getUserProjectConfig() : await getCombinedProjectConfig(process.cwd());
 

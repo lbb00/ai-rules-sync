@@ -344,5 +344,54 @@ describe('Codex review round-2 regressions', () => {
     expect(dryBroadcast.errors[0]?.code).toBe('TARGET_CONFLICT');
     // Still zero mutation of global config.json
     expect(await fs.pathExists(path.join(configHome, 'config.json'))).toBe(false);
+
+    // 3. Broadcast skills add-all --target <unregistered> --dry-run must NOT mutate global config.json
+    const dryAddAllOut = execFileSync(
+      process.execPath,
+      [distCli, '--target', repoDir, 'skills', 'add-all', '--tools', 'claude', '--dry-run', '--json'],
+      { cwd: projectDir, env, encoding: 'utf8' }
+    );
+    expect(JSON.parse(dryAddAllOut).dryRun).toBe(true);
+    expect(await fs.pathExists(path.join(configHome, 'config.json'))).toBe(false);
+  });
+
+  it('copy-mode directory containing an internal symlink has matching source and target content hashes (idempotent diff & preview)', async () => {
+    const root = await makeTempDir('ais-r6-copy-symlink-hash-');
+    const sourceDir = path.join(root, 'src');
+    const targetRoot = path.join(root, 'proj');
+    const stateDir = path.join(root, 'ais-state');
+    await fs.ensureDir(path.join(sourceDir, 'my-skill'));
+    await fs.ensureDir(targetRoot);
+    const sharedDoc = path.join(root, 'shared-notes.md');
+    await fs.writeFile(sharedDoc, 'dereferenced-content-v1', 'utf8');
+    await fs.writeFile(path.join(sourceDir, 'my-skill', 'SKILL.md'), '# Skill', 'utf8');
+    await fs.symlink(sharedDoc, path.join(sourceDir, 'my-skill', 'notes.md'));
+
+    const prevStateDir = process.env.DOTANY_STATE_DIR;
+    process.env.DOTANY_STATE_DIR = stateDir;
+    try {
+      const manifest = new JsonManifest(path.join(root, 'manifest.json'));
+      const manager = dotfile.create({
+        name: 'copy-symlink-hash',
+        source: new FileSystemSource(sourceDir),
+        targetRoot,
+        targetDir: '.claude/skills',
+        manifest,
+      });
+
+      const res = await manager.add('my-skill', { linkMode: 'copy' });
+      expect(res.effectiveMode).toBe('copy');
+      expect(await fs.readFile(path.join(res.targetPath, 'notes.md'), 'utf8')).toBe('dereferenced-content-v1');
+
+      // Source and dereferenced target must have identical hashes -> diff is empty (no perpetual updates)
+      expect(await manager.diff()).toEqual({ toCreate: [], toUpdate: [], toDelete: [] });
+
+      // Editing the symlink referent invalidates freshness -> diff detects toUpdate
+      await fs.writeFile(sharedDoc, 'dereferenced-content-v2', 'utf8');
+      expect(await manager.diff()).toEqual({ toCreate: [], toUpdate: ['my-skill'], toDelete: [] });
+    } finally {
+      if (prevStateDir === undefined) delete process.env.DOTANY_STATE_DIR;
+      else process.env.DOTANY_STATE_DIR = prevStateDir;
+    }
   });
 });

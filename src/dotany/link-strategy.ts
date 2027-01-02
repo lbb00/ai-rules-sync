@@ -97,9 +97,13 @@ function streamFileIntoHash(filePath: string, hash: crypto.Hash): Promise<number
  */
 export async function computeContentHash(targetPath: string): Promise<string> {
     const hash = crypto.createHash('sha256');
-    const st = await fs.lstat(targetPath);
+    const lst = await fs.lstat(targetPath);
+    const st = lst.isSymbolicLink()
+        ? await fs.stat(targetPath).catch(() => null)
+        : lst;
 
-    if (st.isSymbolicLink()) {
+    if (!st) {
+        // Broken symlink: hash link text directly
         hash.update('link\0');
         hash.update(await fs.readlink(targetPath));
         return hash.digest('hex');
@@ -112,8 +116,9 @@ export async function computeContentHash(targetPath: string): Promise<string> {
     }
 
     if (st.isDirectory()) {
+        const realDir = await fs.realpath(targetPath).catch(() => path.resolve(targetPath));
         hash.update('dir\0');
-        await hashDirectoryRecursive(targetPath, '', hash);
+        await hashDirectoryRecursive(targetPath, '', hash, new Set([realDir]));
         return hash.digest('hex');
     }
 
@@ -123,21 +128,36 @@ export async function computeContentHash(targetPath: string): Promise<string> {
 async function hashDirectoryRecursive(
     currentAbs: string,
     currentRelPosix: string,
-    hash: crypto.Hash
+    hash: crypto.Hash,
+    visitedDirs: Set<string>
 ): Promise<void> {
     const names = (await fs.readdir(currentAbs)).sort(compareCodeUnits);
     for (const name of names) {
         const entryAbs = path.join(currentAbs, name);
         const entryRel = currentRelPosix ? `${currentRelPosix}/${name}` : name;
-        const st = await fs.lstat(entryAbs);
+        const lst = await fs.lstat(entryAbs);
+        // Dereference symlinks to match defaultCopy({ dereference: true }) semantics;
+        // fall back to link text only for broken symlinks or symlink directory cycles.
+        const st = lst.isSymbolicLink()
+            ? await fs.stat(entryAbs).catch(() => null)
+            : lst;
         hash.update(`entry\0${entryRel}\0`);
-        if (st.isSymbolicLink()) {
+        if (!st) {
             hash.update('L\0');
             hash.update(await fs.readlink(entryAbs));
             hash.update('\0');
         } else if (st.isDirectory()) {
-            hash.update('D\0');
-            await hashDirectoryRecursive(entryAbs, entryRel, hash);
+            const realDir = await fs.realpath(entryAbs).catch(() => path.resolve(entryAbs));
+            if (visitedDirs.has(realDir)) {
+                hash.update('L\0');
+                hash.update(lst.isSymbolicLink() ? await fs.readlink(entryAbs) : realDir);
+                hash.update('\0');
+            } else {
+                const nextVisited = new Set(visitedDirs);
+                nextVisited.add(realDir);
+                hash.update('D\0');
+                await hashDirectoryRecursive(entryAbs, entryRel, hash, nextVisited);
+            }
         } else if (st.isFile()) {
             hash.update(`F\0${st.size}\0`);
             await streamFileIntoHash(entryAbs, hash);

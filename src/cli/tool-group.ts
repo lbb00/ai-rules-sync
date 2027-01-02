@@ -207,7 +207,7 @@ export function registerToolGroup(program: Command, tool: string): void {
       try {
         const projectPath = process.cwd();
         const opts = program.opts();
-        const currentRepo = await getTargetRepo(opts);
+        const currentRepo = await getTargetRepo({ ...opts, readOnly: Boolean(options.dryRun) });
 
         const sourceDirOverrides = parseSourceDirOption(options.sourceDir, tool);
 
@@ -259,7 +259,7 @@ export function registerToolGroup(program: Command, tool: string): void {
       try {
         const linkMode = parseLinkModeOption(options.linkMode);
         const projectPath = process.cwd();
-        const repo = await getTargetRepo(program.opts());
+        const repo = await getTargetRepo({ ...program.opts(), readOnly: Boolean(options.dryRun) });
         const detected = await detectImportAdapter(adapters, projectPath, name);
 
         if (!detected) {
