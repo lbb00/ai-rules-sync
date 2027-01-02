@@ -74,7 +74,7 @@ export async function runAddAll(
       await pluginRegistry.runBeforeHook('beforeAdd', { ...dryHookBase, phase: 'before' });
     }
 
-    if (!options.json) {
+    if (!useJsonEarly) {
       console.log(chalk.gray(`Using repository: ${chalk.cyan(repo.name)} (${repo.url})`));
     }
 

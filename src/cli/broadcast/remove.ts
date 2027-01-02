@@ -92,19 +92,19 @@ export async function runRemove(
     });
     const projectPath = isGlobal ? os.homedir() : process.cwd();
 
+    const useJson = Boolean(options.json || isJsonMode());
+    const effectiveOptions: RemoveCmdOptions = { ...options, json: useJson };
     const combined: RemoveOneNameResult = { results: [], errors: [], removed: 0, skipped: 0 };
     for (const name of names) {
-      if (names.length > 1 && !options.json) {
+      if (names.length > 1 && !useJson) {
         console.log(chalk.bold(`\n${name}:`));
       }
-      const one = await removeOneName(targets, name, isGlobal, projectPath, options);
+      const one = await removeOneName(targets, name, isGlobal, projectPath, effectiveOptions);
       combined.results.push(...one.results);
       combined.errors.push(...one.errors);
       combined.removed += one.removed;
       combined.skipped += one.skipped;
     }
-
-    const useJson = Boolean(options.json || isJsonMode());
     const hasGeneralErrors = combined.errors.some(e => e.code !== 'TARGET_CONFLICT');
     const exitCode = hasGeneralErrors
       ? ExitCode.GENERAL_ERROR
