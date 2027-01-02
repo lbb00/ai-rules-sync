@@ -163,20 +163,28 @@ export async function installEntriesForAdapter(
             });
         }
     }
+    const errorByAlias = new Map((result.errors ?? []).map(e => [e.alias, e.error]));
     for (const alias of result.skipped) {
+        const reason = errorByAlias.get(alias) ?? 'skipped during apply';
         part.skipped.push({
             tool: adapter.tool,
             subtype: adapter.subtype,
             alias,
-            reason: 'skipped during apply',
+            reason,
+        });
+        part.errors.push({
+            tool: adapter.tool,
+            subtype: adapter.subtype,
+            alias,
+            error: reason,
         });
         part.actions.push({
-            op: 'skip',
+            op: 'error',
             tool: adapter.tool,
             subtype: adapter.subtype,
             entry: alias,
-            status: 'skip',
-            reason: 'skipped during apply',
+            status: 'error',
+            reason,
         });
     }
 
@@ -184,8 +192,12 @@ export async function installEntriesForAdapter(
         mergeInstallReports(options.report, part);
     }
 
-    if (part.conflicts.length > 0) {
-        console.log(chalk.yellow(`${adapter.tool} ${adapter.subtype}: ${part.linked} linked, ${part.conflicts.length} conflict(s).`));
+    if (part.errors.length > 0 || part.conflicts.length > 0) {
+        const details = [
+            ...(part.conflicts.length > 0 ? [`${part.conflicts.length} conflict(s)`] : []),
+            ...(part.errors.length > 0 ? [`${part.errors.length} error(s)`] : []),
+        ].join(', ');
+        console.log(chalk.yellow(`${adapter.tool} ${adapter.subtype}: ${part.linked} linked, ${details}.`));
     } else {
         console.log(chalk.green(`All ${adapter.tool} ${adapter.subtype} installed successfully.`));
     }

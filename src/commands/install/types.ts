@@ -22,12 +22,20 @@ export interface InstallSkipped {
     reason: string;
 }
 
+export interface InstallError {
+    tool: string;
+    subtype: string;
+    alias: string;
+    error: string;
+}
+
 export interface InstallReport {
     dryRun: boolean;
     linked: number;
     noop: number;
     conflicts: InstallConflict[];
     skipped: InstallSkipped[];
+    errors: InstallError[];
     actions: ActionPlanItem[];
 }
 
@@ -38,6 +46,7 @@ export function createEmptyInstallReport(dryRun = false): InstallReport {
         noop: 0,
         conflicts: [],
         skipped: [],
+        errors: [],
         actions: [],
     };
 }
@@ -47,6 +56,7 @@ export function mergeInstallReports(target: InstallReport, part: InstallReport):
     target.noop += part.noop;
     target.conflicts.push(...part.conflicts);
     target.skipped.push(...part.skipped);
+    target.errors.push(...part.errors);
     target.actions.push(...part.actions);
 }
 

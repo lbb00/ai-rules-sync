@@ -127,6 +127,7 @@ export interface ApplyOptions {
 export interface ApplyResult {
     linked: LinkResult[];
     skipped: string[];
+    errors?: Array<{ alias: string; error: string }>;
 }
 
 /** Result of a stow operation (batch link) */

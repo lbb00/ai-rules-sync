@@ -64,7 +64,11 @@ export function finalizeInstallReport(params: {
   extra?: Record<string, unknown>;
 }): void {
   const { command, report, dryRun, scope, useJson, extra } = params;
-  const exitCode = report.conflicts.length > 0 ? ExitCode.CONFLICT : ExitCode.SUCCESS;
+  const exitCode = report.errors.length > 0
+    ? ExitCode.GENERAL_ERROR
+    : report.conflicts.length > 0
+      ? ExitCode.CONFLICT
+      : ExitCode.SUCCESS;
   if (useJson) {
     emitJson({
       ok: exitCode === ExitCode.SUCCESS,
@@ -79,12 +83,19 @@ export function finalizeInstallReport(params: {
       conflicts: report.conflicts,
       skipped: report.skipped,
       actions: report.actions,
-      errors: report.conflicts.map(c => ({
-        code: 'TARGET_CONFLICT',
-        message: c.error,
-        path: c.targetPath,
-        entry: c.alias,
-      })),
+      errors: [
+        ...report.conflicts.map(c => ({
+          code: 'TARGET_CONFLICT',
+          message: c.error,
+          path: c.targetPath,
+          entry: c.alias,
+        })),
+        ...report.errors.map(e => ({
+          code: 'INSTALL_ERROR',
+          message: e.error,
+          entry: `${e.tool}/${e.subtype}/${e.alias}`,
+        })),
+      ],
     });
   }
   if (exitCode !== ExitCode.SUCCESS) {

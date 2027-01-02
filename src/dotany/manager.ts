@@ -255,6 +255,7 @@ export class DotfileManager {
         const entries = await this.opts.manifest.readAll();
         const linked: LinkResult[] = [];
         const skipped: string[] = [];
+        const errors: Array<{ alias: string; error: string }> = [];
 
         for (const [alias, entry] of Object.entries(entries)) {
             try {
@@ -306,12 +307,14 @@ export class DotfileManager {
                 }
                 linked.push(result);
             } catch (e) {
-                this.log.warn(chalk.yellow(`Skipped "${alias}": ${(e as Error).message}`));
+                const message = (e as Error).message;
+                this.log.warn(chalk.yellow(`Skipped "${alias}": ${message}`));
                 skipped.push(alias);
+                errors.push({ alias, error: message });
             }
         }
 
-        return { linked, skipped };
+        return errors.length > 0 ? { linked, skipped, errors } : { linked, skipped };
     }
 
     /**

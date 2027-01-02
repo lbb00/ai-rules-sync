@@ -822,4 +822,80 @@ describe('Codex review round-2 regressions', () => {
     expect(modPreview.exitCode).toBe(ExitCode.CONFLICT);
     expect(modPreview.conflicts).toHaveLength(1);
   });
+  it('install --json and <tool> install --json fail with non-zero exit code and INSTALL_ERROR when apply() skips an entry after an error', async () => {
+    const root = await makeTempDir('ais-r11-install-apply-error-');
+    const homeDir = path.join(root, 'home');
+    const configHome = path.join(homeDir, '.config', 'ai-rules-sync');
+    const stateDir = path.join(homeDir, '.ais', 'state');
+    const repoDir = path.join(root, 'repo');
+    const projectDir = path.join(root, 'project');
+    await fs.ensureDir(path.join(repoDir, '.claude', 'skills', 'dir-skill'));
+    await fs.ensureDir(projectDir);
+    await fs.ensureDir(configHome);
+    await fs.writeFile(path.join(repoDir, '.claude', 'skills', 'dir-skill', 'SKILL.md'), '# Skill', 'utf8');
+    execFileSync('git', ['init'], { cwd: repoDir, stdio: 'ignore' });
+    await fs.writeJson(path.join(configHome, 'config.json'), {
+      repos: { r: { name: 'r', url: repoDir, path: repoDir } },
+      currentRepo: 'r',
+    });
+    // Configure a directory-shaped skill with hardlink mode (hardlinks cannot target directories -> apply() catches & skips)
+    await fs.writeJson(path.join(projectDir, 'ai-rules-sync.json'), {
+      version: 1,
+      claude: {
+        skills: {
+          'dir-skill': { url: repoDir, linkMode: 'hardlink' },
+        },
+      },
+    });
+
+    const distCli = path.resolve(process.cwd(), 'dist', 'index.js');
+    const env = {
+      ...process.env,
+      HOME: homeDir,
+      AIS_CONFIG_HOME: configHome,
+      XDG_CONFIG_HOME: path.join(homeDir, '.config'),
+      DOTANY_STATE_DIR: stateDir,
+    };
+
+    // 1. Top-level ais install --link-mode hardlink --json
+    let topExit = 0;
+    let topStdout = '';
+    try {
+      execFileSync(
+        process.execPath,
+        [distCli, 'install', '--link-mode', 'hardlink', '--json'],
+        { cwd: projectDir, env, encoding: 'utf8' }
+      );
+    } catch (err: any) {
+      topExit = err.status;
+      topStdout = String(err.stdout ?? '');
+    }
+    expect(topExit).toBe(ExitCode.GENERAL_ERROR);
+    const topPayload = JSON.parse(topStdout);
+    expect(topPayload.ok).toBe(false);
+    expect(topPayload.exitCode).toBe(ExitCode.GENERAL_ERROR);
+    expect(topPayload.skipped).toHaveLength(1);
+    expect(topPayload.errors).toHaveLength(1);
+    expect(topPayload.errors[0]?.code).toBe('INSTALL_ERROR');
+
+    // 2. Tool-scoped ais claude install --json (finalizeInstallReport path)
+    let toolExit = 0;
+    let toolStdout = '';
+    try {
+      execFileSync(
+        process.execPath,
+        [distCli, 'claude', 'install', '--json'],
+        { cwd: projectDir, env, encoding: 'utf8' }
+      );
+    } catch (err: any) {
+      toolExit = err.status;
+      toolStdout = String(err.stdout ?? '');
+    }
+    expect(toolExit).toBe(ExitCode.GENERAL_ERROR);
+    const toolPayload = JSON.parse(toolStdout);
+    expect(toolPayload.ok).toBe(false);
+    expect(toolPayload.exitCode).toBe(ExitCode.GENERAL_ERROR);
+    expect(toolPayload.errors).toHaveLength(1);
+    expect(toolPayload.errors[0]?.code).toBe('INSTALL_ERROR');
+  });
 });
