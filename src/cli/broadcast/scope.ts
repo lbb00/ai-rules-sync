@@ -1,6 +1,6 @@
 import path from 'path';
 import fs from 'fs-extra';
-import { SyncAdapter } from '../../adapters/types.js';
+import { ResolvedSource, SyncAdapter } from '../../adapters/types.js';
 import { CONCEPT_HINTS, resolveToolByCliName, cliNameForTool } from '../../adapters/cli-groups.js';
 import {
   getConfigSectionWithFallback,
@@ -63,6 +63,8 @@ function didYouMean(input: string, candidates: string[], maxDistance = 2): strin
  */
 export interface RepoEntryCheck {
   hit: boolean;
+  /** Resolved source metadata when adapter.resolveSource succeeded */
+  resolved?: ResolvedSource;
   /**
    * Set when resolveSource threw something other than its "not found"
    * message — e.g. copilot's suffix-ambiguity error, or agents-md's
@@ -85,8 +87,8 @@ export async function repoHasEntry(
 ): Promise<RepoEntryCheck> {
   if (adapter.resolveSource) {
     try {
-      await adapter.resolveSource(repoDir, sourceDir, name, overrides);
-      return { hit: true };
+      const resolved = await adapter.resolveSource(repoDir, sourceDir, name, overrides);
+      return { hit: true, resolved };
     } catch (error: any) {
       const message = error?.message ?? String(error);
       if (/not found/i.test(message)) {

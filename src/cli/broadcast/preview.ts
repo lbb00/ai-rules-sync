@@ -7,6 +7,8 @@ import {
   getRepoSourceConfig,
   getSourceDirOverride,
   getSourceFileOverride,
+  getTargetFileOverride,
+  getTargetNameOverride,
   resolveSourceDir,
   SourceDirOrigin,
 } from '../../project-config.js';
@@ -25,6 +27,8 @@ export interface AddPreviewRow {
   hit: boolean;
   configured: boolean;
   action: 'will-add' | 'skip: not-in-repo' | 'skip: already-configured';
+  /** Actual resolved target filename (applying suffix and targetName overrides just like DotfileManager.add) */
+  targetName: string;
   targetPath: string;
   /** The real resolveSource error, when `action` is 'skip: not-in-repo' for a reason other than plain absence (see RepoEntryCheck). */
   error?: string;
@@ -51,9 +55,16 @@ export async function buildAddPreviewRow(
     sourceFileOverride: getSourceFileOverride(repoConfig, adapter.tool, adapter.subtype),
     sourceDirOverride: getSourceDirOverride(repoConfig, adapter.tool, adapter.subtype)
   };
-  const { hit, error: resolveError } = await repoHasEntry(adapter, repo.path, dir, name, overrides);
+  const { hit, resolved, error: resolveError } = await repoHasEntry(adapter, repo.path, dir, name, overrides);
 
   const configKey = alias || name;
+  const targetFileOverride = getTargetFileOverride(repoConfig, adapter.tool, adapter.subtype);
+  const targetNameOverride = getTargetNameOverride(repoConfig, adapter.tool, adapter.subtype);
+  const targetName = targetFileOverride
+    ?? targetNameOverride
+    ?? (resolved && adapter.resolveTargetName
+      ? adapter.resolveTargetName(name, alias, resolved.suffix)
+      : configKey);
   const projectConfig = isGlobal ? await getUserProjectConfig() : await getCombinedProjectConfig(process.cwd());
   const configured = isEntryConfigured(projectConfig, adapter, configKey);
 
@@ -74,7 +85,8 @@ export async function buildAddPreviewRow(
     hit,
     configured,
     action,
-    targetPath: path.join(adapterTargetDir(adapter, isGlobal), configKey),
+    targetName,
+    targetPath: path.join(adapterTargetDir(adapter, isGlobal), targetName),
     ...(resolveError ? { error: resolveError } : {})
   };
 }

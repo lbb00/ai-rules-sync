@@ -6,6 +6,7 @@ import type { SyncAdapter } from '../../adapters/types.js';
 import { dotfile } from '../../dotany/index.js';
 import { removeIgnoreEntry } from '../../utils.js';
 import { getLogger } from '../../logger.js';
+import { ConflictError } from '../../errors.js';
 import { isJsonMode } from '../../runtime.js';
 import { pluginRegistry } from '../../plugins/index.js';
 import { removeUserDependency, getCombinedProjectConfig, getTargetDir, getEntryConfig, WILDCARD_TOOL, type ProjectConfig } from '../../project-config.js';
@@ -218,7 +219,13 @@ export async function handleRemove(
     }
   }
 
-  await adapter.forProject(projectPath, null, false).remove(alias);
+  const removeRes = await adapter.forProject(projectPath, null, false).remove(alias);
+  if (removeRes.conflict) {
+    throw new ConflictError(
+      `Managed copy "${removeRes.targetPath}" has local user modifications and was preserved — not removed.`,
+      { path: removeRes.targetPath, entry: alias }
+    );
+  }
 
   // Ignore cleanup — try both gitignore and git/info/exclude since we don't know
   // which was used when the entry was originally added

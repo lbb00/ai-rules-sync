@@ -111,6 +111,13 @@ export interface RemoveOptions {
     force?: boolean;
 }
 
+/** Outcome of remove() */
+export interface DotfileRemoveResult {
+    removed: boolean;
+    conflict: boolean;
+    targetPath: string;
+}
+
 /** Options for apply() */
 export interface ApplyOptions {
     /** Explicit install-time link mode override (takes precedence over per-entry linkMode and adapter defaults) */

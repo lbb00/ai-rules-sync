@@ -34,6 +34,9 @@ export async function previewInstallEntriesForAdapter(
         return report;
     }
 
+    const diff = await manager.diff().catch(() => null);
+    const staleAliases = new Set(diff?.toUpdate ?? []);
+
     for (const entry of status.entries) {
         if (entry.status === 'conflict') {
             const msg = `Real file/directory exists at ${entry.targetPath} — will not overwrite`;
@@ -56,7 +59,7 @@ export async function previewInstallEntriesForAdapter(
             if (!options.quiet) {
                 console.log(chalk.red(`[DRY RUN] conflict  ${adapter.tool}/${adapter.subtype} ${entry.alias} -> ${entry.targetPath}`));
             }
-        } else if (entry.status === 'linked') {
+        } else if (entry.status === 'linked' && !staleAliases.has(entry.alias)) {
             report.noop++;
             report.actions.push({
                 op: 'link',

@@ -106,7 +106,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.remove",
-          "bodyHash": "d09fa98d7445f2b1"
+          "bodyHash": "b40bb8d275e089b6"
         }
       ],
       "tests": [
@@ -222,7 +222,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.remove",
-          "bodyHash": "d09fa98d7445f2b1"
+          "bodyHash": "b40bb8d275e089b6"
         }
       ],
       "tests": [
@@ -361,7 +361,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.remove",
-          "bodyHash": "d09fa98d7445f2b1"
+          "bodyHash": "b40bb8d275e089b6"
         }
       ],
       "tests": [
@@ -1046,7 +1046,7 @@
         {
           "file": "src/dotany/manager.ts",
           "symbol": "DotfileManager.remove",
-          "bodyHash": "d09fa98d7445f2b1"
+          "bodyHash": "b40bb8d275e089b6"
         }
       ],
       "tests": [

@@ -6,6 +6,7 @@ import path from 'path';
 import chalk from 'chalk';
 import type { SyncAdapter } from '../../adapters/types.js';
 import { getConfig, getUserConfigPath, getUserProjectConfig } from '../../config.js';
+import { computeContentHash } from '../../dotany/index.js';
 import type { LinkMode } from '../../dotany/types.js';
 import {
   getConfigSectionWithFallback,
@@ -68,7 +69,14 @@ export async function installUserEntriesForAdapter(
                     reason: msg,
                 });
                 console.log(chalk.red(`[DRY RUN] conflict  ${adapter.tool}/${adapter.subtype} ${key} -> ${expectedTargetPath}`));
-            } else if (classified.kind === 'symlink' || (classified.kind === 'hardlink' && classified.inSync) || classified.kind === 'managed-clean') {
+            } else if (
+                classified.kind === 'symlink'
+                || (classified.kind === 'hardlink' && classified.inSync)
+                || (
+                    classified.kind === 'managed-clean'
+                    && (await computeContentHash(classified.meta.sourcePath).catch(() => null)) === classified.currentHash
+                )
+            ) {
                 report.noop++;
                 report.actions.push({
                     op: 'link',

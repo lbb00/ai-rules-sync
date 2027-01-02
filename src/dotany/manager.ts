@@ -6,6 +6,7 @@ import {
     LinkResult,
     AddOptions,
     RemoveOptions,
+    DotfileRemoveResult,
     ApplyOptions,
     ApplyResult,
     ManifestEntry,
@@ -199,7 +200,7 @@ export class DotfileManager {
      * Remove a linked entry and optionally delete from manifest.
      * Never deletes unmanaged user files; preserves user-modified managed copies unless force is true.
      */
-    async remove(alias: string, options: RemoveOptions = {}): Promise<void> {
+    async remove(alias: string, options: RemoveOptions = {}): Promise<DotfileRemoveResult> {
         const absoluteRoot = path.resolve(this.targetRoot);
         let targetDirPath = this.opts.targetDir;
         let manifestEntry: ManifestEntry | undefined;
@@ -233,7 +234,7 @@ export class DotfileManager {
             this.log.log(chalk.green(`Removed "${alias}" from project.`));
         } else if (res.conflict) {
             this.log.warn(chalk.yellow(`Warning: "${targetPath}" has local user modifications and was preserved. Pass force: true to delete a modified managed copy.`));
-            return;
+            return { removed: false, conflict: true, targetPath };
         } else if (!await pathExistsNoFollow(targetPath)) {
             this.log.warn(chalk.yellow(`Entry "${alias}" not found in project.`));
         }
@@ -241,6 +242,7 @@ export class DotfileManager {
         if (this.opts.manifest) {
             await this.opts.manifest.delete(alias);
         }
+        return { removed: res.removed, conflict: false, targetPath };
     }
 
     /**

@@ -105,7 +105,7 @@ pnpm run verify:all     # test:fuzz, then verify:tla, then verify:lean
 ```
 
 <!-- AUTO-GENERATED:VITEST_STATS_EN START -->
-Full suite: **68 test files / 551 tests** (including **3 fuzz suites / 18 fuzz tests**), verified with `AIS_VERIFY_INVARIANTS=1`.
+Full suite: **69 test files / 554 tests** (including **3 fuzz suites / 18 fuzz tests**), verified with `AIS_VERIFY_INVARIANTS=1`.
 <!-- AUTO-GENERATED:VITEST_STATS_EN END -->
 
 ## Drift Guards (Model ↔ Code ↔ Docs)

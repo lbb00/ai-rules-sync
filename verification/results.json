@@ -7,8 +7,8 @@
     "specProtocols": "19cc2218ad89cdbb"
   },
   "vitest": {
-    "files": 68,
-    "tests": 551
+    "files": 69,
+    "tests": 554
   },
   "fuzz": {
     "suites": 3,

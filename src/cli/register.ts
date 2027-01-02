@@ -84,7 +84,7 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
           await pluginRegistry.runBeforeHook('beforeAdd', { ...dryRunHookBase, phase: 'before' });
           const preview = await buildAddPreviewRow(adapter, repo, name, alias, isUser);
           const resolvedTargetDir = cmdOptions.targetDir || (isUser ? (adapter.userTargetDir || adapter.targetDir) : adapter.targetDir);
-          const targetRel = path.join(resolvedTargetDir, alias || name);
+          const targetRel = path.join(resolvedTargetDir, preview.targetName);
           const targetAbs = path.join(projectPath, targetRel);
           const stat = await fs.lstat(targetAbs).catch(() => null);
           const isConflict = Boolean(stat && !stat.isSymbolicLink());

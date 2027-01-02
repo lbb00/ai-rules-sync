@@ -1,4 +1,5 @@
 import fs from 'fs-extra';
+import { ConflictError } from '../errors.js';
 import path from 'path';
 import { SyncAdapter, SyncOptions, LinkResult, ResolvedSource } from './types.js';
 import { removeIgnoreEntry } from '../utils.js';
@@ -136,7 +137,13 @@ export function createBaseAdapter(config: AdapterConfig): SyncAdapter {
             });
             const classified = await manager.classifyTarget(targetPath);
             if (classified.kind !== 'unmanaged') {
-                await manager.remove(alias);
+                const removeRes = await manager.remove(alias);
+                if (removeRes.conflict) {
+                    throw new ConflictError(
+                        `Managed copy "${removeRes.targetPath}" has local user modifications and was preserved — not removed.`,
+                        { path: removeRes.targetPath, entry: alias }
+                    );
+                }
             }
             const ignoreEntries = [`${targetDirPath}/${alias}`, `${targetDirPath}/${actualFileName}`];
             const gitignorePath = path.join(absoluteProjectPath, '.gitignore');

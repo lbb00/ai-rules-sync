@@ -167,7 +167,7 @@ describe('P1 CLI & Sync Engine contracts (--link-mode, --user remove & dry-run, 
         { user: true, linkMode: 'copy' }
       );
       await fs.writeFile(targetPath, 'user-custom-edit', 'utf8');
-      await handleRemove(cursorRulesAdapter, homeDir, 'demo.mdc', true);
+      await expect(handleRemove(cursorRulesAdapter, homeDir, 'demo.mdc', true)).rejects.toThrow(/local user modifications/i);
       expect(await fs.readFile(targetPath, 'utf8')).toBe('user-custom-edit');
     } finally {
       if (prevState === undefined) delete process.env.DOTANY_STATE_DIR;
