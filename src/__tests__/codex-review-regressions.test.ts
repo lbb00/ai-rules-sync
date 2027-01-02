@@ -346,13 +346,27 @@ describe('Codex review round-2 regressions', () => {
     // Still zero mutation of global config.json
     expect(await fs.pathExists(path.join(configHome, 'config.json'))).toBe(false);
 
-    // 3. Broadcast skills add-all --target <unregistered> --dry-run must NOT mutate global config.json
-    const dryAddAllOut = execFileSync(
-      process.execPath,
-      [distCli, '--target', repoDir, 'skills', 'add-all', '--tools', 'claude', '--dry-run', '--json'],
-      { cwd: projectDir, env, encoding: 'utf8' }
-    );
-    expect(JSON.parse(dryAddAllOut).dryRun).toBe(true);
+    // 3. Broadcast skills add-all --target <unregistered> --dry-run must detect unmanaged conflicts (exit 3) AND NOT mutate global config.json
+    let addAllExitStatus = 0;
+    let addAllStdout = '';
+    try {
+      execFileSync(
+        process.execPath,
+        [distCli, '--target', repoDir, 'skills', 'add-all', '--tools', 'claude', '--dry-run', '--json'],
+        { cwd: projectDir, env, encoding: 'utf8' }
+      );
+    } catch (err: any) {
+      addAllExitStatus = err.status;
+      addAllStdout = String(err.stdout ?? '');
+    }
+    expect(addAllExitStatus).toBe(ExitCode.CONFLICT);
+    const dryAddAll = JSON.parse(addAllStdout);
+    expect(dryAddAll.dryRun).toBe(true);
+    expect(dryAddAll.ok).toBe(false);
+    expect(dryAddAll.exitCode).toBe(ExitCode.CONFLICT);
+    expect(dryAddAll.installed).toBe(0);
+    expect(dryAddAll.rows[0]?.action).toBe('skip: conflict');
+    expect(dryAddAll.errors[0]?.code).toBe('TARGET_CONFLICT');
     expect(await fs.pathExists(path.join(configHome, 'config.json'))).toBe(false);
   });
 
@@ -472,5 +486,133 @@ describe('Codex review round-2 regressions', () => {
     } finally {
       pluginRegistry.reset();
     }
+  });
+  it('install --global --dry-run --json detects source repo URL and rule changes instead of reporting noop', async () => {
+    const root = await makeTempDir('ais-r8-global-install-dryrun-');
+    const homeDir = path.join(root, 'home');
+    const configHome = path.join(homeDir, '.config', 'ai-rules-sync');
+    const stateDir = path.join(homeDir, '.ais', 'state');
+    const repoA = path.join(root, 'repo-a');
+    const repoB = path.join(root, 'repo-b');
+    await fs.ensureDir(path.join(repoA, '.claude', 'skills', 'alpha'));
+    await fs.ensureDir(path.join(repoA, '.claude', 'skills', 'beta'));
+    await fs.ensureDir(path.join(repoB, '.claude', 'skills', 'alpha'));
+    await fs.ensureDir(homeDir);
+    await fs.writeFile(path.join(repoA, '.claude', 'skills', 'alpha', 'SKILL.md'), '# Alpha v1', 'utf8');
+    await fs.writeFile(path.join(repoA, '.claude', 'skills', 'beta', 'SKILL.md'), '# Beta v1', 'utf8');
+    // Identical content in repoB so copy-mode identity mismatch is tested independently of content hash
+    await fs.writeFile(path.join(repoB, '.claude', 'skills', 'alpha', 'SKILL.md'), '# Alpha v1', 'utf8');
+    execFileSync('git', ['init'], { cwd: repoA, stdio: 'ignore' });
+    execFileSync('git', ['init'], { cwd: repoB, stdio: 'ignore' });
+
+    const distCli = path.resolve(process.cwd(), 'dist', 'index.js');
+    const env = {
+      ...process.env,
+      HOME: homeDir,
+      AIS_CONFIG_HOME: configHome,
+      XDG_CONFIG_HOME: path.join(homeDir, '.config'),
+      DOTANY_STATE_DIR: stateDir,
+    };
+
+    const runCli = (args: string[]) => {
+      try {
+        return JSON.parse(
+          execFileSync(process.execPath, [distCli, ...args], {
+            cwd: root,
+            env,
+            encoding: 'utf8',
+          })
+        );
+      } catch (err: any) {
+        throw new Error(`CLI failed (${args.join(' ')}): stdout=${err.stdout} stderr=${err.stderr}`);
+      }
+    };
+
+    // Register repoA and install alpha globally in copy mode (also exercises symlink-like identity check)
+    await fs.ensureDir(configHome);
+    await fs.writeJson(path.join(configHome, 'config.json'), {
+      repos: {
+        'repo-a': { name: 'repo-a', url: repoA, path: repoA },
+        'repo-b': { name: 'repo-b', url: repoB, path: repoB },
+      },
+      defaultRepo: 'repo-a',
+    });
+    const userConfigPath = path.join(configHome, 'user.json');
+    await fs.writeJson(userConfigPath, {
+      version: 1,
+      claude: {
+        skills: {
+          alpha: { url: repoA, rule: 'alpha', linkMode: 'copy' },
+        },
+      },
+    });
+
+    const initialInstall = runCli(['install', '--global', '--json']);
+    expect(initialInstall.ok).toBe(true);
+
+    // 1. Unchanged config -> dry-run reports noop, changed: false
+    const noopPreview = runCli(['install', '--global', '--dry-run', '--json']);
+    expect(noopPreview.ok).toBe(true);
+    expect(noopPreview.changed).toBe(false);
+    expect(noopPreview.noop).toBe(1);
+    expect(noopPreview.linked).toBe(0);
+
+    // 2. Change repository URL in user.json (even with identical content) -> must report will-do, changed: true
+    await fs.writeJson(userConfigPath, {
+      version: 1,
+      claude: {
+        skills: {
+          alpha: { url: repoB, rule: 'alpha', linkMode: 'copy' },
+        },
+      },
+    });
+    const repoChangePreview = runCli(['install', '--global', '--dry-run', '--json']);
+    expect(repoChangePreview.ok).toBe(true);
+    expect(repoChangePreview.changed).toBe(true);
+    expect(repoChangePreview.linked).toBe(1);
+    expect(repoChangePreview.noop).toBe(0);
+    expect(repoChangePreview.actions[0]?.status).toBe('will-do');
+
+    // 3. Change rule name in user.json within repoA -> must report will-do, changed: true
+    await fs.writeJson(userConfigPath, {
+      version: 1,
+      claude: {
+        skills: {
+          alpha: { url: repoA, rule: 'beta', linkMode: 'copy' },
+        },
+      },
+    });
+    const ruleChangePreview = runCli(['install', '--global', '--dry-run', '--json']);
+    expect(ruleChangePreview.ok).toBe(true);
+    expect(ruleChangePreview.changed).toBe(true);
+    expect(ruleChangePreview.linked).toBe(1);
+    expect(ruleChangePreview.noop).toBe(0);
+    expect(ruleChangePreview.actions[0]?.status).toBe('will-do');
+
+    // 4. Symlink mode: reinstall as symlink from repoA/alpha, then switch rule to beta -> must report will-do
+    await fs.writeJson(userConfigPath, {
+      version: 1,
+      claude: {
+        skills: {
+          alpha: { url: repoA, rule: 'alpha', linkMode: 'symlink' },
+        },
+      },
+    });
+    expect(runCli(['install', '--global', '--json']).ok).toBe(true);
+    expect(runCli(['install', '--global', '--dry-run', '--json']).changed).toBe(false);
+
+    await fs.writeJson(userConfigPath, {
+      version: 1,
+      claude: {
+        skills: {
+          alpha: { url: repoA, rule: 'beta', linkMode: 'symlink' },
+        },
+      },
+    });
+    const symlinkRuleChange = runCli(['install', '--global', '--dry-run', '--json']);
+    expect(symlinkRuleChange.ok).toBe(true);
+    expect(symlinkRuleChange.changed).toBe(true);
+    expect(symlinkRuleChange.linked).toBe(1);
+    expect(symlinkRuleChange.noop).toBe(0);
   });
 });

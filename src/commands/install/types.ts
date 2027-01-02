@@ -113,6 +113,16 @@ export function readOnlyRepoResolver(repos: Record<string, RepoConfig>): RepoRes
                 return repo;
             }
         }
+        if (isLocalPath(repoUrl)) {
+            const resolvedPath = await resolveLocalPath(repoUrl, process.cwd());
+            if (resolvedPath) {
+                return {
+                    name: path.basename(resolvedPath) || 'local',
+                    url: resolvedPath,
+                    path: resolvedPath,
+                };
+            }
+        }
         throw new Error(`Repository for "${entryName}" (${repoUrl}) is not configured locally.`);
     };
 }

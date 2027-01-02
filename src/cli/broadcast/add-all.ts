@@ -20,6 +20,7 @@ import {
   resolveConfiguredScopeAdapters,
   runQuietly,
 } from './scope.js';
+import { buildAddPreviewRow } from './preview.js';
 
 export interface AddAllCmdOptions {
   tools?: string[];
@@ -82,6 +83,7 @@ export async function runAddAll(
     const errors: Array<{ entry: string; error: string }> = [];
     let installed = 0;
     let skipped = 0;
+    const linkMode = parseLinkModeOption((options as any).linkMode);
 
     for (const adapter of targets) {
       const cliName = cliNameForTool(adapter.tool);
@@ -101,8 +103,20 @@ export async function runAddAll(
         }
 
         if (options.dryRun) {
-          installed++;
-          rows.push({ tool: adapter.tool, cliName, entry: entry.entryName, action: 'will-add' });
+          const preview = await buildAddPreviewRow(adapter, repo, entry.entryName, undefined, isGlobal, linkMode);
+          if (preview.action === 'skip: conflict') {
+            skipped++;
+            rows.push({
+              tool: adapter.tool,
+              cliName,
+              entry: entry.entryName,
+              action: 'skip: conflict',
+              error: preview.error,
+            });
+          } else {
+            installed++;
+            rows.push({ tool: adapter.tool, cliName, entry: entry.entryName, action: 'will-add' });
+          }
           continue;
         }
 
@@ -112,7 +126,6 @@ export async function runAddAll(
           isLocal: options.local || false,
           ...(isGlobal ? { user: true, skipIgnore: true, suppressUserGuidance: true } : {})
         };
-        const linkMode = parseLinkModeOption((options as any).linkMode);
         const addOptions: AddOptions = { local: options.local, user: isGlobal, linkMode };
 
         try {
@@ -183,7 +196,14 @@ export async function runAddAll(
     }
 
     if (options.dryRun) {
-      console.log(chalk.gray(`\nTotal: ${installed} would be installed, ${skipped} already configured`));
+      const alreadyConfiguredCount = skipped - conflictRows.length;
+      const summary = conflictRows.length > 0
+        ? `${installed} would be installed, ${alreadyConfiguredCount} already configured, ${conflictRows.length} conflict(s)`
+        : `${installed} would be installed, ${skipped} already configured`;
+      console.log(chalk.gray(`\nTotal: ${summary}`));
+      if (exitCode !== ExitCode.SUCCESS) {
+        exitWithCode(exitCode);
+      }
       return;
     }
 
