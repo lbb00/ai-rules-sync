@@ -756,4 +756,70 @@ describe('Codex review round-2 regressions', () => {
     expect(missingTarget.changed).toBe(true);
     expect(missingTarget.results[0]?.action).toBe('will-add');
   });
+  it('add-all --force --dry-run --json classifies clean managed copies as will-do (not conflict) and modified copies as conflict', async () => {
+    const root = await makeTempDir('ais-r10-add-all-managed-copy-');
+    const homeDir = path.join(root, 'home');
+    const configHome = path.join(homeDir, '.config', 'ai-rules-sync');
+    const stateDir = path.join(homeDir, '.ais', 'state');
+    const repoDir = path.join(root, 'repo');
+    const projectDir = path.join(root, 'project');
+    await fs.ensureDir(path.join(repoDir, '.claude', 'skills', 'foo'));
+    await fs.ensureDir(projectDir);
+    await fs.ensureDir(configHome);
+    await fs.writeFile(path.join(repoDir, '.claude', 'skills', 'foo', 'SKILL.md'), '# Foo v1', 'utf8');
+    execFileSync('git', ['init'], { cwd: repoDir, stdio: 'ignore' });
+    await fs.writeJson(path.join(configHome, 'config.json'), {
+      repos: { r: { name: 'r', url: repoDir, path: repoDir } },
+      currentRepo: 'r',
+    });
+
+    const distCli = path.resolve(process.cwd(), 'dist', 'index.js');
+    const env = {
+      ...process.env,
+      HOME: homeDir,
+      AIS_CONFIG_HOME: configHome,
+      XDG_CONFIG_HOME: path.join(homeDir, '.config'),
+      DOTANY_STATE_DIR: stateDir,
+    };
+
+    // Install foo in copy mode
+    execFileSync(
+      process.execPath,
+      [distCli, 'claude', 'skills', 'add', 'foo', '--link-mode', 'copy', '--json'],
+      { cwd: projectDir, env, encoding: 'utf8' }
+    );
+
+    // 1. Clean managed copy: add-all --adapters claude-skills --force --dry-run --json must succeed (exit 0, will-do)
+    const cleanPreview = JSON.parse(
+      execFileSync(
+        process.execPath,
+        [distCli, 'add-all', '--adapters', 'claude-skills', '--force', '--dry-run', '--json'],
+        { cwd: projectDir, env, encoding: 'utf8' }
+      )
+    );
+    expect(cleanPreview.ok).toBe(true);
+    expect(cleanPreview.exitCode).toBe(ExitCode.SUCCESS);
+    expect(cleanPreview.conflicts).toHaveLength(0);
+    expect(cleanPreview.installed).toBe(1);
+
+    // 2. Locally modified managed copy: add-all --adapters claude-skills --force --dry-run --json must exit 3 with conflict
+    await fs.writeFile(path.join(projectDir, '.claude', 'skills', 'foo', 'SKILL.md'), '# Local edit', 'utf8');
+    let modExit = 0;
+    let modStdout = '';
+    try {
+      execFileSync(
+        process.execPath,
+        [distCli, 'add-all', '--adapters', 'claude-skills', '--force', '--dry-run', '--json'],
+        { cwd: projectDir, env, encoding: 'utf8' }
+      );
+    } catch (err: any) {
+      modExit = err.status;
+      modStdout = String(err.stdout ?? '');
+    }
+    expect(modExit).toBe(ExitCode.CONFLICT);
+    const modPreview = JSON.parse(modStdout);
+    expect(modPreview.ok).toBe(false);
+    expect(modPreview.exitCode).toBe(ExitCode.CONFLICT);
+    expect(modPreview.conflicts).toHaveLength(1);
+  });
 });

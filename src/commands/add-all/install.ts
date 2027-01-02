@@ -1,5 +1,4 @@
 import path from 'path';
-import fs from 'fs-extra';
 import readline from 'readline';
 import chalk from 'chalk';
 import type { AdapterRegistry } from '../../adapters/types.js';
@@ -105,10 +104,14 @@ export async function installDiscoveredEntries(
             const targetName = entry.sourceName || entry.entryName;
             const targetRel = path.join(targetDir, targetName);
             const targetAbs = path.join(projectPath, targetRel);
-            const stat = await fs.lstat(targetAbs).catch(() => null);
-            const isConflict = Boolean(stat && !stat.isSymbolicLink());
+            const classified = await entry.adapter
+                .forProject(projectPath, null, Boolean(options.isLocal), false, options.linkMode, true)
+                .classifyTarget(targetAbs);
+            const isConflict = classified.kind === 'unmanaged' || classified.kind === 'managed-modified';
             if (isConflict) {
-                const msg = `Real file/directory already exists at ${targetRel} — not overwritten`;
+                const msg = classified.kind === 'managed-modified'
+                    ? `Managed ${classified.meta.effectiveMode} at ${targetRel} has local user modifications — not overwritten`
+                    : `Real file/directory already exists at ${targetRel} — not overwritten`;
                 if (!options.quiet) {
                     console.log(chalk.red(`${progress} ${entry.adapter.name}/${entry.entryName} ✗ (conflict: ${targetRel})`));
                 }
