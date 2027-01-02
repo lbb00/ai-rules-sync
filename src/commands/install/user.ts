@@ -68,7 +68,7 @@ export async function installUserEntriesForAdapter(
                     reason: msg,
                 });
                 console.log(chalk.red(`[DRY RUN] conflict  ${adapter.tool}/${adapter.subtype} ${key} -> ${expectedTargetPath}`));
-            } else if (classified.kind === 'symlink' || classified.kind === 'hardlink' || classified.kind === 'managed-clean') {
+            } else if (classified.kind === 'symlink' || (classified.kind === 'hardlink' && classified.inSync) || classified.kind === 'managed-clean') {
                 report.noop++;
                 report.actions.push({
                     op: 'link',

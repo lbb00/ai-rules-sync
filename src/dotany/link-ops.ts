@@ -15,6 +15,7 @@ import {
 import {
     classifyExistingTarget,
     getStateKey,
+    lstatIfExists,
     pathExistsNoFollow,
 } from './target-safety.js';
 
@@ -91,7 +92,7 @@ export async function doLink(
 
     if (classified.kind === 'hardlink') {
         const wantsHardlink = requestedMode === 'auto' || requestedMode === 'hardlink';
-        if (wantsHardlink && path.resolve(classified.sourcePath) === resolvedSource) {
+        if (classified.inSync && wantsHardlink && path.resolve(classified.sourcePath) === resolvedSource) {
             return { outcome: 'noop', effectiveMode: 'hardlink' };
         }
     }
@@ -180,9 +181,11 @@ export async function doLink(
                 contentHash: mat.contentHash,
             });
         } else if (mat.effectiveMode === 'hardlink') {
+            const targetStat = await lstatIfExists(target);
             await ctx.stateStore.set(stateKey, {
                 effectiveMode: 'hardlink',
                 sourcePath: resolvedSource,
+                ...(targetStat && targetStat.isFile() ? { dev: targetStat.dev, ino: targetStat.ino } : {}),
             });
         } else if (prevStateMeta) {
             await ctx.stateStore.delete(stateKey);

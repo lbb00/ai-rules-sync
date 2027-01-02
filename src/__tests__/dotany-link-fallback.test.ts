@@ -604,4 +604,156 @@ describe('dotany cross-platform link fallback (symlink / junction / hardlink / c
     await expect(computeContentHash(path.join(root, 'does-not-exist.txt'))).rejects.toThrow();
   });
 
+  it('apply({ linkMode }) overrides persisted per-entry linkMode in both resolveFromManifest and add branches', async () => {
+    const root = await makeTempDir('ais-dotany-apply-override-');
+    const sourceDir = path.join(root, 'src');
+    const targetRoot = path.join(root, 'proj');
+    await fs.ensureDir(sourceDir);
+    await fs.ensureDir(targetRoot);
+    await fs.writeFile(path.join(sourceDir, 'rule.md'), 'content-v1', 'utf8');
+
+    const manifest = new JsonManifest(path.join(root, 'manifest.json'));
+    await manifest.write('rule.md', {
+      sourceName: 'rule.md',
+      meta: { linkMode: 'symlink' },
+    });
+
+    const symlinkAttempts: string[] = [];
+    const noSymlinkPrimitives = {
+      async symlink(_src: string, dst: string) {
+        symlinkAttempts.push(dst);
+        throw Object.assign(new Error('EPERM: operation not permitted'), { code: 'EPERM' });
+      },
+    };
+
+    // 1. Standard FileSystemSource (uses add() branch in apply())
+    const mgrAddBranch = dotfile.create({
+      name: 'apply-override-add',
+      source: new FileSystemSource(sourceDir),
+      targetRoot,
+      targetDir: '.rules',
+      manifest,
+      linkMode: 'symlink',
+      linkPrimitives: noSymlinkPrimitives,
+    });
+
+    const res1 = await mgrAddBranch.apply({ linkMode: 'copy' });
+    expect(res1.skipped).toEqual([]);
+    expect(res1.linked).toHaveLength(1);
+    expect(res1.linked[0]?.linked).toBe(true);
+    expect(res1.linked[0]?.effectiveMode).toBe('copy');
+    expect(symlinkAttempts).toEqual([]);
+    expect((await fs.lstat(res1.linked[0]!.targetPath)).isSymbolicLink()).toBe(false);
+
+    // 2. Source with resolveFromManifest (mirrors GitRepoSource used by installEntriesForAdapter)
+    const targetRoot2 = path.join(root, 'proj2');
+    await fs.ensureDir(targetRoot2);
+    const fsSource = new FileSystemSource(sourceDir);
+    const mgrManifestBranch = dotfile.create({
+      name: 'apply-override-manifest',
+      source: {
+        resolve: (name, cfg) => fsSource.resolve(name, cfg),
+        resolveFromManifest: (entry) => fsSource.resolve(entry.sourceName, {}),
+      },
+      targetRoot: targetRoot2,
+      targetDir: '.rules',
+      manifest,
+      linkMode: 'symlink',
+      linkPrimitives: noSymlinkPrimitives,
+    });
+
+    const res2 = await mgrManifestBranch.apply({ linkMode: 'copy' });
+    expect(res2.skipped).toEqual([]);
+    expect(res2.linked).toHaveLength(1);
+    expect(res2.linked[0]?.linked).toBe(true);
+    expect(res2.linked[0]?.effectiveMode).toBe('copy');
+    expect(symlinkAttempts).toEqual([]);
+
+    // 3. Without an explicit apply() override, persisted per-entry linkMode still wins over manager default
+    const targetRoot3 = path.join(root, 'proj3');
+    await fs.ensureDir(targetRoot3);
+    const manifestCopy = new JsonManifest(path.join(root, 'manifest-copy.json'));
+    await manifestCopy.write('rule.md', {
+      sourceName: 'rule.md',
+      meta: { linkMode: 'copy' },
+    });
+    const mgrDefault = dotfile.create({
+      name: 'apply-entry-default',
+      source: new FileSystemSource(sourceDir),
+      targetRoot: targetRoot3,
+      targetDir: '.rules',
+      manifest: manifestCopy,
+      linkMode: 'symlink',
+    });
+    const res3 = await mgrDefault.apply();
+    expect(res3.linked[0]?.effectiveMode).toBe('copy');
+  });
+
+  it('retains hardlink ownership after atomic source replacement so install refreshes and remove unlinks cleanly', async () => {
+    const root = await makeTempDir('ais-dotany-hl-atomic-');
+    const sourceDir = path.join(root, 'src');
+    const targetRoot = path.join(root, 'proj');
+    await fs.ensureDir(sourceDir);
+    await fs.ensureDir(targetRoot);
+    const srcFile = path.join(sourceDir, 'shared.md');
+    await fs.writeFile(srcFile, 'version-1', 'utf8');
+
+    const manifest = new JsonManifest(path.join(root, 'manifest.json'));
+    const manager = dotfile.create({
+      name: 'hl-atomic-replace',
+      source: new FileSystemSource(sourceDir),
+      targetRoot,
+      targetDir: '.rules',
+      manifest,
+    });
+
+    const initial = await manager.add('shared.md', { linkMode: 'hardlink' });
+    expect(initial.effectiveMode).toBe('hardlink');
+
+    // Atomically replace source file (new inode; target remains on original inode)
+    const tmpSrc1 = path.join(sourceDir, 'shared.md.tmp1');
+    await fs.writeFile(tmpSrc1, 'version-2-atomic', 'utf8');
+    await fs.rename(tmpSrc1, srcFile);
+
+    // Target is still recognized as managed hardlink (not unmanaged), marked out-of-sync
+    const clsAfterReplace = await manager.classifyTarget(initial.targetPath);
+    expect(clsAfterReplace.kind).toBe('hardlink');
+    if (clsAfterReplace.kind === 'hardlink') {
+      expect(clsAfterReplace.inSync).toBe(false);
+    }
+    expect(await manager.diff()).toEqual({ toCreate: [], toUpdate: ['shared.md'], toDelete: [] });
+
+    // Re-applying refreshes the target to the new source inode and content
+    const refreshed = await manager.apply({ linkMode: 'hardlink' });
+    expect(refreshed.skipped).toEqual([]);
+    expect(refreshed.linked[0]?.linked).toBe(true);
+    expect(refreshed.linked[0]?.effectiveMode).toBe('hardlink');
+    expect(await fs.readFile(initial.targetPath, 'utf8')).toBe('version-2-atomic');
+    const [tStat, sStat] = await Promise.all([fs.lstat(initial.targetPath), fs.lstat(srcFile)]);
+    expect(tStat.ino).toBe(sStat.ino);
+    expect(await manager.diff()).toEqual({ toCreate: [], toUpdate: [], toDelete: [] });
+
+    // Atomically replace source again, then remove(): detached managed hardlink must unlink cleanly
+    const tmpSrc2 = path.join(sourceDir, 'shared.md.tmp2');
+    await fs.writeFile(tmpSrc2, 'version-3-atomic', 'utf8');
+    await fs.rename(tmpSrc2, srcFile);
+
+    await manager.remove('shared.md');
+    expect(await fs.pathExists(initial.targetPath)).toBe(false);
+    expect(await fs.readFile(srcFile, 'utf8')).toBe('version-3-atomic');
+
+    // User replacing the target with a brand-new file (different inode) is STILL protected as unmanaged
+    const reLinked = await manager.add('shared.md', { linkMode: 'hardlink' });
+    const tmpTarget = path.join(targetRoot, '.rules', 'shared.md.user-tmp');
+    await fs.writeFile(tmpTarget, 'user-custom-content', 'utf8');
+    await fs.rename(tmpTarget, reLinked.targetPath);
+
+    const clsUserReplaced = await manager.classifyTarget(reLinked.targetPath);
+    expect(clsUserReplaced.kind).toBe('unmanaged');
+    const conflictAdd = await manager.add('shared.md', { linkMode: 'hardlink' });
+    expect(conflictAdd.linked).toBe(false);
+    await manager.remove('shared.md');
+    expect(await fs.readFile(reLinked.targetPath, 'utf8')).toBe('user-custom-content');
+  });
+
 });

@@ -36,6 +36,10 @@ export interface ManagedLinkMeta {
     contentHash?: string;
     /** Resolved absolute source path at materialization time */
     sourcePath: string;
+    /** Target file device ID at materialization time (recorded for 'hardlink' targets) */
+    dev?: number;
+    /** Target file inode number at materialization time (recorded for 'hardlink' targets) */
+    ino?: number;
 }
 
 /** Config passed to SourceResolver.resolve() */
@@ -105,6 +109,12 @@ export interface AddOptions {
 export interface RemoveOptions {
     /** When true, allows deleting a user-modified managed copy/hardlink */
     force?: boolean;
+}
+
+/** Options for apply() */
+export interface ApplyOptions {
+    /** Explicit install-time link mode override (takes precedence over per-entry linkMode and adapter defaults) */
+    linkMode?: LinkMode;
 }
 
 export interface ApplyResult {

@@ -43,7 +43,7 @@ export async function assertSafeTargetPath(absoluteRoot: string, targetPath: str
 export type TargetClassification =
     | { kind: 'missing' }
     | { kind: 'symlink'; rawTarget: string; resolvedTarget: string }
-    | { kind: 'hardlink'; meta: ManagedLinkMeta; sourcePath: string }
+    | { kind: 'hardlink'; meta: ManagedLinkMeta; sourcePath: string; inSync: boolean }
     | { kind: 'managed-clean'; meta: ManagedLinkMeta; currentHash: string }
     | { kind: 'managed-modified'; meta: ManagedLinkMeta; currentHash: string }
     | { kind: 'unmanaged' };
@@ -62,6 +62,8 @@ export function extractManifestManagedMeta(entry?: ManifestEntry): ManagedLinkMe
             effectiveMode: meta.effectiveMode,
             sourcePath: meta.sourcePath,
             ...(typeof meta.contentHash === 'string' ? { contentHash: meta.contentHash } : {}),
+            ...(typeof meta.dev === 'number' && Number.isFinite(meta.dev) ? { dev: meta.dev } : {}),
+            ...(typeof meta.ino === 'number' && Number.isFinite(meta.ino) ? { ino: meta.ino } : {}),
         };
     }
     return null;
@@ -127,9 +129,17 @@ export async function classifyExistingTarget(
     }
 
     if (meta.effectiveMode === 'hardlink') {
+        if (!st.isFile()) {
+            return { kind: 'unmanaged' };
+        }
         const srcStat = await lstatIfExists(meta.sourcePath);
-        if (srcStat && srcStat.isFile() && st.isFile() && st.dev === srcStat.dev && st.ino === srcStat.ino) {
-            return { kind: 'hardlink', meta, sourcePath: path.resolve(meta.sourcePath) };
+        if (srcStat && srcStat.isFile() && st.dev === srcStat.dev && st.ino === srcStat.ino) {
+            return { kind: 'hardlink', meta, sourcePath: path.resolve(meta.sourcePath), inSync: true };
+        }
+        // Source may have been atomically replaced (new inode) while target still retains
+        // the original managed inode recorded at materialization time.
+        if (typeof meta.dev === 'number' && typeof meta.ino === 'number' && st.dev === meta.dev && st.ino === meta.ino) {
+            return { kind: 'hardlink', meta, sourcePath: path.resolve(meta.sourcePath), inSync: false };
         }
         return { kind: 'unmanaged' };
     }

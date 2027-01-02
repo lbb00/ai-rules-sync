@@ -111,7 +111,7 @@ export async function installEntriesForAdapter(
         findOrCreateRepo(repos, repoUrl, entryName);
 
     const manager = adapter.forProject(projectPath, repoResolver, false, false, options.linkMode);
-    const result = await manager.apply();
+    const result = await manager.apply({ linkMode: options.linkMode });
 
     if (result.linked.length === 0 && result.skipped.length === 0) {
         if (!options.quiet) {

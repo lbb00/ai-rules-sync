@@ -15,6 +15,7 @@ import {
   parseLinkModeOption,
 } from '../errors.js';
 import { exitWithCode, failCommand, runCliAction } from '../cli/runner.js';
+import { emitCommandError } from '../cli/output.js';
 
 const REPO_ROOT = path.resolve(__dirname, '../..');
 
@@ -103,6 +104,24 @@ describe('Centralized typed error hierarchy & CLI runner', () => {
 
     expect(exitSpy).not.toHaveBeenCalled();
     expect(stdoutSpy).toHaveBeenCalled();
+  });
+
+  it('emitCommandError rethrows CliExitSignal in both human-readable and JSON output modes', () => {
+    const stderrSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const stdoutSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    for (const json of [false, true]) {
+      try {
+        emitCommandError('install', new CliExitSignal(ExitCode.CONFLICT), { json });
+        expect.unreachable('should have rethrown CliExitSignal');
+      } catch (err) {
+        expect(err).toBeInstanceOf(CliExitSignal);
+        expect((err as CliExitSignal).exitCode).toBe(ExitCode.CONFLICT);
+      }
+    }
+
+    expect(stderrSpy).not.toHaveBeenCalled();
+    expect(stdoutSpy).not.toHaveBeenCalled();
   });
 
   it('scripts/check-architecture.mjs passes with 0 cycles, 0 layer violations, and single exit boundary', () => {

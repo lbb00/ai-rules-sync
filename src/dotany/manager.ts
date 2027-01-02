@@ -6,6 +6,7 @@ import {
     LinkResult,
     AddOptions,
     RemoveOptions,
+    ApplyOptions,
     ApplyResult,
     ManifestEntry,
     StowResult,
@@ -246,7 +247,7 @@ export class DotfileManager {
      * Reconcile all entries in manifest to filesystem.
      * Equivalent to `chezmoi apply`.
      */
-    async apply(): Promise<ApplyResult> {
+    async apply(options: ApplyOptions = {}): Promise<ApplyResult> {
         if (!this.opts.manifest) {
             throw new Error('apply() requires a manifest store');
         }
@@ -257,6 +258,7 @@ export class DotfileManager {
         for (const [alias, entry] of Object.entries(entries)) {
             try {
                 const entryLinkMode = isValidLinkMode(entry.meta?.linkMode) ? entry.meta.linkMode : undefined;
+                const effectiveLinkMode = options.linkMode ?? entryLinkMode;
                 let result: LinkResult;
                 if (this.opts.source.resolveFromManifest) {
                     const resolved = await this.opts.source.resolveFromManifest(entry);
@@ -272,7 +274,7 @@ export class DotfileManager {
                     await assertSafeTargetPath(absoluteRoot, targetPath);
                     await fs.ensureDir(targetDirAbsolute);
 
-                    const requestedMode = this.resolveLinkMode(targetName, alias, entryLinkMode);
+                    const requestedMode = this.resolveLinkMode(targetName, alias, effectiveLinkMode);
                     const outcome = await doLink(this.linkCtx, resolved.path, targetPath, {
                         linkMode: requestedMode,
                         manifestEntry: entry,
@@ -298,7 +300,7 @@ export class DotfileManager {
                         alias: alias !== entry.sourceName ? alias : undefined,
                         repoUrl: entry.meta?.repoUrl as string | undefined,
                         targetDir: entry.meta?.targetDir as string | undefined,
-                        linkMode: entryLinkMode,
+                        linkMode: effectiveLinkMode,
                     });
                 }
                 linked.push(result);

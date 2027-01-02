@@ -317,6 +317,8 @@ export class ManagedLinkStateStore {
                     effectiveMode: v.effectiveMode,
                     sourcePath: v.sourcePath,
                     ...(typeof v.contentHash === 'string' ? { contentHash: v.contentHash } : {}),
+                    ...(typeof v.dev === 'number' && Number.isFinite(v.dev) ? { dev: v.dev } : {}),
+                    ...(typeof v.ino === 'number' && Number.isFinite(v.ino) ? { ino: v.ino } : {}),
                 };
             }
         }

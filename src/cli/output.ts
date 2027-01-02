@@ -61,14 +61,15 @@ export function emitCommandError(
   error: unknown,
   options: { json?: boolean; extra?: Record<string, unknown> } = {}
 ): ExitCodeValue {
+  if (error instanceof CliExitSignal) {
+    throw error;
+  }
+
   const cliError: CliError = classifyError(error);
   const structured: StructuredError = cliError.toStructured();
   const useJson = Boolean(options.json || isJsonMode());
 
   if (useJson) {
-  if (error instanceof CliExitSignal) {
-    throw error;
-  }
     emitJson({
       ok: false,
       command,
