@@ -15,7 +15,7 @@
 | `user.json` | `~/.config/ai-rules-sync/user.json` | 用户级配置（适用于所有项目） |
 
 ::: tip
-大多数用户无需直接编辑这些文件 — CLI（`ais add`、`ais rm` 等）会自动管理。仅在高级场景下手动编辑：别名、自定义 `targetDir` 或规则仓库中的自定义 `sourceDir`。
+大多数用户无需直接编辑这些文件 — CLI（`ais <tool> <subtype> add`、`ais <tool> <subtype> remove` 等）会自动管理。仅在高级场景下手动编辑：别名、自定义 `targetDir` 或规则仓库中的自定义 `sourceDir`。
 :::
 
 ## Schema 版本
@@ -224,7 +224,7 @@ AIS 在读取时会自动迁移不含 `version` 的旧格式配置。
 }
 ```
 
-所有工具（`copilot`、`trae`、`opencode`、`codex`、`gemini`、`warp`、`windsurf`、`cline`）遵循相同的 `工具 → 子类型 → 条目` 结构。
+所有适配器遵循相同的 `工具 → 子类型 → 条目` 结构。见[支持的工具](/zh/reference/supported-tools)。
 
 ### 条目格式
 
@@ -269,7 +269,7 @@ AIS 在读取时会自动迁移不含 `version` 的旧格式配置。
 使用 `ai-rules-sync.local.json` 管理不想提交的规则：
 
 ```bash
-ais cursor add company-secrets --local
+ais cursor rules add company-secrets --local
 ```
 
 - 结构与 `ai-rules-sync.json` 相同
@@ -277,6 +277,25 @@ ais cursor add company-secrets --local
 - 与主配置合并（冲突时本地优先）
 
 ---
+
+## 全局配置路径与兼容性
+
+AIS 在每次命令执行时按下面的优先级解析全局状态目录：
+
+1. `AIS_CONFIG_HOME`：直接使用该目录。
+2. `XDG_CONFIG_HOME`：使用 `<XDG_CONFIG_HOME>/ai-rules-sync`。
+3. 默认：`~/.config/ai-rules-sync`。
+
+测试和隔离环境因此不必访问真实用户配置。配置文件的 schema `version` 高于当前 AIS 支持版本时会直接报错，不会静默误读。依赖配置还可以声明最低 CLI 版本：
+
+```json
+{
+  "version": 1,
+  "requiresAis": ">=1.0.0"
+}
+```
+
+`ais status --user` 会报告不支持的工具、子类型和版本要求，同时保留未知条目。
 
 ## 用户级配置（user.json）
 
@@ -313,3 +332,88 @@ ais config user reset
 1. **`ai-rules-sync.local.json`** — 私有，项目级
 2. **`ai-rules-sync.json`** — 共享，项目级
 3. **`user.json`** — 全局，用户级
+
+#### 对象格式：指定 `linkMode`
+
+```json
+{
+  "version": 1,
+  "cursor": {
+    "rules": {
+      "react": {
+        "url": "https://github.com/user/repo.git",
+        "linkMode": "copy"
+      }
+    }
+  }
+}
+```
+
+可选 `linkMode` 取值：`auto`（默认）、`symlink`、`junction`、`hardlink`、`copy`。详见[跨平台与链接模式](/zh/guide/link-modes)。
+
+---
+
+## ESM 插件配置（`plugins`）
+
+可在 `ai-rules-sync.json`、`ai-rules-sync.local.json` 或 `user.json` 中声明轻量级 ESM 插件：
+
+```json
+{
+  "version": 1,
+  "plugins": [
+    "./scripts/ais-audit-plugin.mjs",
+    { "resolve": "@acme/ais-plugin", "options": { "strict": true }, "enabled": true }
+  ]
+}
+```
+
+- `user.json` 与 `ai-rules-sync.local.json` 中的插件默认受信任。
+- 项目 `ai-rules-sync.json` 中的插件**默认跳过**，需显式传入 `--allow-plugins`、`AIS_ALLOW_PLUGINS=1` 或运行 `ais plugin trust <specifier>`。详见[ESM 插件系统](/zh/guide/plugins)。
+
+---
+
+## 命名 Profile
+
+Profile 保存在全局配置（`~/.config/ai-rules-sync/config.json`）中，通过 CLI 管理：
+
+```bash
+ais config profile set personal --tools claude,codex,cursor
+ais config profile list
+ais skills add code-review --profile personal --global
+```
+
+## 字段协议参考（由 `spec/config.schema.json` 自动生成）
+
+在配置文件中添加 `"$schema": "./node_modules/ai-rules-sync/spec/config.schema.json"` 即可获得编辑器自动补全与校验，或运行 `ais schema config --json` 获取内嵌 JSON Schema。
+
+<!-- AUTO-GENERATED:CONFIG_REFERENCE_ZH START -->
+#### 顶层字段（`ai-rules-sync.json` / `ai-rules-sync.local.json` / `user.json`）
+
+| 字段 | 类型 | 默认值 | 说明 |
+|---|---|---|---|
+| `$schema` | `string` | — | 可选的 JSON Schema URI，用于编辑器自动补全与校验。 |
+| `version` | `integer (const: 1)` | `1` | 配置协议版本号（当前为 1）。 |
+| `requiresAis` | `string` | — | 可选，消费此配置所需的最低 ais 版本范围（如 ">=1.0.0"）。 |
+| `rootPath` | `string` | — | 可选，规则仓库内所有资产目录的公共根前缀路径。 |
+| `minAisVersion` | `string` | — | 可选，消费此配置所需的最低 ais 版本号。 |
+| `sourceDir` | `object` | — | 规则仓库中按工具（或 "*" 通配符）与子类型声明的源目录映射。 |
+| `plugins` | `array` | — | 可选的 ESM 插件列表（项目级 ai-rules-sync.json 中的插件默认跳过，需 --allow-plugins、AIS_ALLOW_PLUGINS=1 或 ais plugin trust）。 |
+| `<tool>` / `*` | `Record<subtype, Record<name, RuleEntry>>` | — | 按工具名（或 "*"）组织的子类型依赖映射表。 |
+
+#### `RuleEntry` 对象字段（或简写字符串 URL）
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `url` | `string` | 是 | Git 仓库 URL 或本地路径。 |
+| `rule` | `string` | 否 | 使用别名时，对应规则仓库中的原始条目名。 |
+| `targetDir` | `string` | 否 | 自定义目标目录覆盖路径。 |
+| `linkMode` | `"auto" \| "symlink" \| "junction" \| "hardlink" \| "copy"` | 否 | 单条目跨平台链接策略覆盖（默认 auto）。 |
+
+#### `PluginEntry` 对象字段（或简写字符串标识符）
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `resolve` | `string` | 是 | 本地 ESM 文件路径、file:// URL 或 npm 包名。 |
+| `options` | `object` | 否 | 传给插件工厂函数或 setup() 的可选配置对象。 |
+| `enabled` | `boolean` | 否 | 设为 false 可临时禁用该插件条目。 |
+<!-- AUTO-GENERATED:CONFIG_REFERENCE_ZH END -->

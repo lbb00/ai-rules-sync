@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/lbb00/ai-rules-sync/main/spec/config.schema.json",
+  "title": "ai-rules-sync project configuration (ai-rules-sync.json / ai-rules-sync.local.json)",
+  "description": "Canonical JSON Schema for ai-rules-sync configuration files (project, local, user, global, and rules repository manifests).",
+  "type": "object",
+  "x-schemaVersion": 1,
+  "x-currentConfigVersion": 1,
+  "x-metadataKeys": [
+    "$schema",
+    "version",
+    "requiresAis",
+    "minAisVersion",
+    "rootPath",
+    "sourceDir",
+    "plugins"
+  ],
+  "x-linkModes": [
+    "auto",
+    "symlink",
+    "junction",
+    "hardlink",
+    "copy"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional JSON Schema URI for editor autocomplete and validation.",
+      "x-description-zh": "可选的 JSON Schema URI，用于编辑器自动补全与校验。"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1,
+      "description": "Configuration schema version (currently 1).",
+      "x-description-zh": "配置协议版本号（当前为 1）。",
+      "x-default": "1"
+    },
+    "requiresAis": {
+      "type": "string",
+      "description": "Optional minimum ais semver range required to consume this config (e.g. \">=1.0.0\").",
+      "x-description-zh": "可选，消费此配置所需的最低 ais 版本范围（如 \">=1.0.0\"）。"
+    },
+    "rootPath": {
+      "type": "string",
+      "description": "Optional repository root subdirectory prefix (used inside rules repo manifests).",
+      "x-description-zh": "可选，规则仓库内所有资产目录的公共根前缀路径。"
+    },
+    "minAisVersion": {
+      "type": "string",
+      "description": "Optional minimum ais version required to consume this config.",
+      "x-description-zh": "可选，消费此配置所需的最低 ais 版本号。"
+    },
+    "sourceDir": {
+      "type": "object",
+      "description": "Repository-level source directory mapping per tool (or \"*\" wildcard) and subtype.",
+      "x-description-zh": "规则仓库中按工具（或 \"*\" 通配符）与子类型声明的源目录映射。",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "#/$defs/SourceDirValue"
+        }
+      }
+    },
+    "plugins": {
+      "type": "array",
+      "description": "Optional ESM plugins (project ai-rules-sync.json plugins require --allow-plugins, AIS_ALLOW_PLUGINS=1, or ais plugin trust).",
+      "x-description-zh": "可选的 ESM 插件列表（项目级 ai-rules-sync.json 中的插件默认跳过，需 --allow-plugins、AIS_ALLOW_PLUGINS=1 或 ais plugin trust）。",
+      "items": {
+        "$ref": "#/$defs/PluginEntry"
+      }
+    }
+  },
+  "additionalProperties": {
+    "type": "object",
+    "description": "Per-tool (or \"*\") subtype dependency map.",
+    "x-description-zh": "按工具名（或 \"*\"）组织的子类型依赖映射表。",
+    "additionalProperties": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/RuleEntry"
+      }
+    }
+  },
+  "$defs": {
+    "LinkMode": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "symlink",
+        "junction",
+        "hardlink",
+        "copy"
+      ],
+      "default": "auto",
+      "description": "Cross-platform link strategy override (default: auto).",
+      "x-description-zh": "跨平台链接策略覆盖（默认 auto）。"
+    },
+    "RuleEntry": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "Git repository URL or local path.",
+          "x-description-zh": "Git 仓库 URL 或本地路径。"
+        },
+        {
+          "type": "object",
+          "required": [
+            "url"
+          ],
+          "properties": {
+            "url": {
+              "type": "string",
+              "description": "Git repository URL or local path.",
+              "x-description-zh": "Git 仓库 URL 或本地路径。"
+            },
+            "rule": {
+              "type": "string",
+              "description": "Source entry name in the repository when aliased.",
+              "x-description-zh": "使用别名时，对应规则仓库中的原始条目名。"
+            },
+            "targetDir": {
+              "type": "string",
+              "description": "Custom target directory override.",
+              "x-description-zh": "自定义目标目录覆盖路径。"
+            },
+            "linkMode": {
+              "type": "string",
+              "enum": [
+                "auto",
+                "symlink",
+                "junction",
+                "hardlink",
+                "copy"
+              ],
+              "description": "Per-entry cross-platform link strategy override (default: auto).",
+              "x-description-zh": "单条目跨平台链接策略覆盖（默认 auto）。"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "SourceDirValue": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "Relative source directory path in the rules repository.",
+          "x-description-zh": "规则仓库中的相对源目录路径。"
+        },
+        {
+          "type": "object",
+          "required": [
+            "dir"
+          ],
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "file",
+                "directory",
+                "hybrid"
+              ],
+              "description": "Override sync mode for this source mapping.",
+              "x-description-zh": "覆盖该源目录映射的同步模式。"
+            },
+            "dir": {
+              "type": "string",
+              "description": "Relative directory path inside the rules repository.",
+              "x-description-zh": "规则仓库中的相对目录路径。"
+            },
+            "sourceFile": {
+              "type": "string",
+              "description": "Explicit source file name for file-mode mapping.",
+              "x-description-zh": "file 模式下显式指定的源文件名。"
+            },
+            "sourceDir": {
+              "type": "string",
+              "description": "Explicit source subdirectory for directory-mode mapping.",
+              "x-description-zh": "directory 模式下显式指定的源子目录。"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "PluginEntry": {
+      "oneOf": [
+        {
+          "type": "string",
+          "description": "Local ESM path, file:// URL, or npm package specifier.",
+          "x-description-zh": "本地 ESM 文件路径、file:// URL 或 npm 包名。"
+        },
+        {
+          "type": "object",
+          "required": [
+            "resolve"
+          ],
+          "properties": {
+            "resolve": {
+              "type": "string",
+              "description": "Local ESM path, file:// URL, or npm package specifier.",
+              "x-description-zh": "本地 ESM 文件路径、file:// URL 或 npm 包名。"
+            },
+            "options": {
+              "type": "object",
+              "description": "Optional plugin configuration object passed to factory/setup().",
+              "x-description-zh": "传给插件工厂函数或 setup() 的可选配置对象。"
+            },
+            "enabled": {
+              "type": "boolean",
+              "description": "Set false to keep the plugin entry disabled.",
+              "x-description-zh": "设为 false 可临时禁用该插件条目。"
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "GlobalConfig": {
+      "title": "ai-rules-sync global CLI configuration (~/.config/ai-rules-sync/config.json)",
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "const": 1,
+          "description": "Global config schema version.",
+          "x-description-zh": "全局配置协议版本号。"
+        },
+        "currentRepo": {
+          "type": "string",
+          "description": "Active default rules repository name.",
+          "x-description-zh": "当前激活的默认规则仓库名称。"
+        },
+        "repos": {
+          "type": "object",
+          "description": "Registered rules repositories map.",
+          "x-description-zh": "已注册规则仓库的映射表。",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "name",
+              "url",
+              "path"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "path": {
+                "type": "string"
+              },
+              "sourceDir": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "$ref": "#/$defs/SourceDirValue"
+                  }
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "profiles": {
+          "type": "object",
+          "description": "Named tool profiles for broadcast commands (--profile <name>).",
+          "x-description-zh": "供广播命令（--profile <name>）使用的命名工具组配置。",
+          "additionalProperties": {
+            "type": "object",
+            "required": [
+              "tools"
+            ],
+            "properties": {
+              "tools": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 1
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "completionInstalled": {
+          "type": "boolean",
+          "description": "Whether shell completion has been installed.",
+          "x-description-zh": "是否已安装 Shell 自动补全。"
+        },
+        "userConfigPath": {
+          "type": "string",
+          "description": "Custom path override for user.json.",
+          "x-description-zh": "自定义 user.json 路径覆盖。"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "inputHashes": {
+    "tla": "f7305ff68c0a19fe",
+    "lean": "e02cf1109a83de6f",
+    "fuzz": "7821572e70c7ff15",
+    "specProtocols": "19cc2218ad89cdbb"
+  },
+  "vitest": {
+    "files": 69,
+    "tests": 567
+  },
+  "fuzz": {
+    "suites": 3,
+    "tests": 18
+  },
+  "tla": {
+    "SyncEngine": {
+      "states": 166718,
+      "distinctStates": 31519,
+      "invariants": 6,
+      "invariantNames": [
+        "TypeOK",
+        "UserFilePreservation",
+        "RollbackConsistency",
+        "NoOrphanManagedLinks",
+        "CleanEmptyManifestHasNoManagedLinks",
+        "ApplyIdempotency"
+      ],
+      "violations": 0
+    },
+    "DotfileAnySync": {
+      "states": 1641081,
+      "distinctStates": 243800,
+      "invariants": 10,
+      "invariantNames": [
+        "TypeOK",
+        "RootBoundarySafety",
+        "UserFilePreservation",
+        "UserModifiedCopyPreservation",
+        "BackupAndRollbackConsistency",
+        "NoLeakedBackupsWhenIdle",
+        "NoOrphanManagedLinks",
+        "CleanUnstowNoManagedLinks",
+        "HardlinkNeverFalseConflict",
+        "ApplyIdempotency"
+      ],
+      "violations": 0
+    }
+  },
+  "lean": {
+    "version": "v4.14.0",
+    "theorems": 39,
+    "sorry": 0,
+    "byFile": {
+      "ConfigMerge.lean": 13,
+      "DotfileAny.lean": 19,
+      "SyncModel.lean": 7
+    }
+  },
+  "traces": {
+    "SyncEngine": {
+      "traces": 12,
+      "states": 214,
+      "seed": 20261231
+    },
+    "DotfileAnySync": {
+      "traces": 12,
+      "states": 231,
+      "seed": 20261231
+    }
+  },
+  "adapters": {
+    "tools": 84,
+    "adapters": 241
+  }
+}

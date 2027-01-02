@@ -1,8 +1,10 @@
 import path from 'path';
-import os from 'os';
 import { execa } from 'execa';
 import fs from 'fs-extra';
 import { RepoConfig } from './config.js';
+import { getGitEnv, isJsonMode } from './runtime.js';
+import { CliError, ExitCode } from './errors.js';
+import { getLogger, type Logger } from './logger.js';
 
 /**
  * Check if a repo config refers to a local path (not a remote URL).
@@ -34,7 +36,7 @@ export function stripUrlCredentials(url: string): string {
  */
 export async function getRemoteUrl(repoPath: string): Promise<string | undefined> {
   try {
-    const result = await execa('git', ['remote', 'get-url', 'origin'], { cwd: repoPath });
+    const result = await execa('git', ['remote', 'get-url', 'origin'], { cwd: repoPath, env: getGitEnv() });
     const url = result.stdout.trim() || undefined;
     return url ? stripUrlCredentials(url) : undefined;
   } catch {
@@ -42,9 +44,45 @@ export async function getRemoteUrl(repoPath: string): Promise<string | undefined
   }
 }
 
-export async function cloneOrUpdateRepo(repo: RepoConfig) {
+export async function runGitStreaming(args: string[], cwd: string): Promise<void> {
+  const env = getGitEnv();
+  if (isJsonMode()) {
+    // Keep stdout 100% clean for JSON output; capture output and forward stderr
+    try {
+      const res = await execa('git', args, { cwd, env, stdio: ['ignore', 'pipe', 'pipe'] });
+      if (res?.stderr) process.stderr.write(res.stderr + (res.stderr.endsWith('\n') ? '' : '\n'));
+    } catch (error: any) {
+      const detail = error?.stderr?.trim() || error?.shortMessage || error?.message || 'Git command failed';
+      throw new CliError(`Git command failed (git ${args.join(' ')}): ${detail}`, {
+        code: /auth|username|terminal prompts|publickey/i.test(detail) ? 'GIT_AUTH_ERROR' : 'GIT_ERROR',
+        exitCode: ExitCode.GIT_ERROR,
+        hint: 'Check repository URL, git credentials, and network connectivity.',
+        next: ['ais doctor --remote --json'],
+        cause: error,
+      });
+    }
+    return;
+  }
+
+  try {
+    await execa('git', args, { cwd, env, stdio: 'inherit' });
+  } catch (error: any) {
+    const detail = error?.stderr?.trim() || error?.shortMessage || error?.message || 'Git command failed';
+    throw new CliError(`Git command failed (git ${args.join(' ')}): ${detail}`, {
+      code: /auth|username|terminal prompts|publickey/i.test(detail) ? 'GIT_AUTH_ERROR' : 'GIT_ERROR',
+      exitCode: ExitCode.GIT_ERROR,
+      hint: 'Check repository URL, git credentials, and network connectivity.',
+      next: ['ais doctor --remote --json'],
+      cause: error,
+    });
+  }
+}
+
+export async function cloneOrUpdateRepo(repo: RepoConfig, logger?: Logger) {
+  const log = getLogger(logger);
   const repoDir = repo.path;
   const repoUrl = repo.url;
+  const env = getGitEnv();
 
   // Local path repo: path already exists, no clone needed
   if (isLocalRepo(repo)) {
@@ -54,9 +92,9 @@ export async function cloneOrUpdateRepo(repo: RepoConfig) {
     const isGit = await fs.pathExists(`${repoDir}/.git`);
     if (isGit) {
       try {
-        await execa('git', ['rev-parse', '--abbrev-ref', '@{u}'], { cwd: repoDir });
-        console.log(`Updating rules repository (${repo.name})...`);
-        await execa('git', ['pull'], { cwd: repoDir, stdio: 'inherit' });
+        await execa('git', ['rev-parse', '--abbrev-ref', '@{u}'], { cwd: repoDir, env });
+        log.info(`Updating rules repository (${repo.name})...`);
+        await runGitStreaming(['pull'], repoDir);
       } catch {
         // No upstream configured, skip pull
       }
@@ -68,25 +106,25 @@ export async function cloneOrUpdateRepo(repo: RepoConfig) {
     const isGit = await fs.pathExists(`${repoDir}/.git`);
     if (isGit) {
       try {
-        await execa('git', ['rev-parse', '--abbrev-ref', '@{u}'], { cwd: repoDir });
-        console.log(`Updating cursor rules repository (${repo.name})...`);
-        await execa('git', ['pull'], { cwd: repoDir, stdio: 'inherit' });
+        await execa('git', ['rev-parse', '--abbrev-ref', '@{u}'], { cwd: repoDir, env });
+        log.info(`Updating cursor rules repository (${repo.name})...`);
+        await runGitStreaming(['pull'], repoDir);
       } catch {
         // No upstream or pull failed (e.g. local symlink to unpublished repo)
       }
     } else {
       await fs.remove(repoDir);
-      await clone(repoUrl, repoDir);
+      await clone(repoUrl, repoDir, log);
     }
   } else {
-    await clone(repoUrl, repoDir);
+    await clone(repoUrl, repoDir, log);
   }
 }
 
-async function clone(url: string, dir: string) {
-  console.log(`Cloning ${url}...`);
+async function clone(url: string, dir: string, logger?: Logger) {
+  getLogger(logger).info(`Cloning ${url}...`);
   await fs.ensureDir(dir);
-  await execa('git', ['clone', url, '.'], { cwd: dir, stdio: 'inherit' });
+  await runGitStreaming(['clone', url, '.'], dir);
 }
 
 export async function runGitCommand(args: string[], repoPath: string) {
@@ -94,5 +132,32 @@ export async function runGitCommand(args: string[], repoPath: string) {
     throw new Error('Cursor rules repository not found at ' + repoPath);
   }
 
-  await execa('git', args, { cwd: repoPath, stdio: 'inherit' });
+  await runGitStreaming(args, repoPath);
+}
+
+export interface GitCaptureResult {
+  exitCode: number;
+  stdout: string;
+  stderr: string;
+}
+
+export async function runGitCapture(args: string[], repoPath: string): Promise<GitCaptureResult> {
+  if (!await fs.pathExists(repoPath)) {
+    throw new CliError('Cursor rules repository not found at ' + repoPath, {
+      code: 'GIT_ERROR',
+      exitCode: ExitCode.GIT_ERROR,
+    });
+  }
+  const env = getGitEnv();
+  const res = await execa('git', args, {
+    cwd: repoPath,
+    env,
+    stdio: ['ignore', 'pipe', 'pipe'],
+    reject: false,
+  });
+  return {
+    exitCode: typeof res.exitCode === 'number' ? res.exitCode : 1,
+    stdout: res.stdout ?? '',
+    stderr: res.stderr ?? '',
+  };
 }

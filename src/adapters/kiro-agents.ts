@@ -1,4 +1,4 @@
-import { createBaseAdapter } from './base.js';
+import { createBaseAdapter, createMultiSuffixResolver, createSuffixAwareTargetResolver } from './base.js';
 
 export const kiroAgentsAdapter = createBaseAdapter({
   name: 'kiro-agents',
@@ -7,6 +7,9 @@ export const kiroAgentsAdapter = createBaseAdapter({
   configPath: ['kiro', 'agents'],
   defaultSourceDir: '.kiro/agents',
   targetDir: '.kiro/agents',
+  userTargetDir: '.kiro/agents',
   mode: 'file',
   fileSuffixes: ['.md'],
+  resolveSource: createMultiSuffixResolver(['.md'], 'Agent'),
+  resolveTargetName: createSuffixAwareTargetResolver(['.md']),
 });

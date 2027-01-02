@@ -100,7 +100,7 @@ export async function removeIgnoreEntry(
     // However, split(/\r?\n/) behavior: "foo\n" -> ["foo", ""]
     // filter won't remove "" unless entry is "" (which it shouldn't be).
 
-    let newContent = newLines.join('\n');
+    const newContent = newLines.join('\n');
 
     await fs.writeFile(filePath, newContent);
     return true;

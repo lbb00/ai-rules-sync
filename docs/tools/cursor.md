@@ -1,11 +1,13 @@
 # Cursor
 
-| Type | Mode | Default Source Directory | File Suffixes | Documentation |
-|------|------|--------------------------|---------------|---------------|
-| Rules | hybrid | `.cursor/rules/` | `.mdc`, `.md` | [Docs](https://cursor.com/docs/context/rules) |
-| Commands | file | `.cursor/commands/` | `.md` | [Docs](https://cursor.com/docs/context/commands) |
-| Skills | directory | `.cursor/skills/` | - | [Docs](https://cursor.com/docs/context/skills) |
-| Subagents | directory | `.cursor/agents/` | - | [Docs](https://cursor.com/docs/context/subagents) |
+<!-- AUTO-GENERATED:TOOL_PATHS:cursor START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.cursor/agents/` | — | `.md` | [Docs](https://cursor.com/docs) |
+| Commands | `commands` | file | `.cursor/commands/` | — | `.md` | [Docs](https://cursor.com/docs) |
+| Rules | `rules` | hybrid | `.cursor/rules/` | — | `.mdc`, `.md` | [Docs](https://cursor.com/docs) |
+| Skills | `skills` | directory | `.cursor/skills/` | — | — | [Docs](https://cursor.com/docs) |
+<!-- AUTO-GENERATED:TOOL_PATHS:cursor END -->
 
 ## Rules (Hybrid Mode)
 
@@ -13,17 +15,17 @@ Cursor rules support both file and directory linking.
 
 ```bash
 # Add a .mdc file
-ais cursor add react
-ais cursor add coding-standards.mdc
+ais cursor rules add react
+ais cursor rules add coding-standards.mdc
 
 # Add a .md file
-ais cursor add readme.md
+ais cursor rules add readme.md
 
 # Add a rule directory
-ais cursor add my-rule-dir
+ais cursor rules add my-rule-dir
 
 # Remove
-ais cursor rm react
+ais cursor rules rm react
 ```
 
 ## Commands

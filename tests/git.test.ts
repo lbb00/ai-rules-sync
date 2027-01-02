@@ -25,7 +25,7 @@ describe('Git Module', () => {
       await cloneOrUpdateRepo(mockRepo);
 
       expect(fs.ensureDir).toHaveBeenCalledWith(mockRepo.path);
-      expect(execa).toHaveBeenCalledWith('git', ['clone', mockRepo.url, '.'], { cwd: mockRepo.path, stdio: 'inherit' });
+      expect(execa).toHaveBeenCalledWith('git', ['clone', mockRepo.url, '.'], { cwd: mockRepo.path, env: expect.objectContaining({ GIT_TERMINAL_PROMPT: '0' }), stdio: 'inherit' });
     });
 
     it('should update (pull) if repo directory and .git exist', async () => {
@@ -38,7 +38,7 @@ describe('Git Module', () => {
 
       await cloneOrUpdateRepo(mockRepo);
 
-      expect(execa).toHaveBeenCalledWith('git', ['pull'], { cwd: mockRepo.path, stdio: 'inherit' });
+      expect(execa).toHaveBeenCalledWith('git', ['pull'], { cwd: mockRepo.path, env: expect.objectContaining({ GIT_TERMINAL_PROMPT: '0' }), stdio: 'inherit' });
       expect(execa).not.toHaveBeenCalledWith('git', ['clone', expect.anything(), expect.anything()], expect.anything());
     });
 
@@ -52,7 +52,7 @@ describe('Git Module', () => {
       await cloneOrUpdateRepo(mockRepo);
 
       expect(fs.remove).toHaveBeenCalledWith(mockRepo.path);
-      expect(execa).toHaveBeenCalledWith('git', ['clone', mockRepo.url, '.'], { cwd: mockRepo.path, stdio: 'inherit' });
+      expect(execa).toHaveBeenCalledWith('git', ['clone', mockRepo.url, '.'], { cwd: mockRepo.path, env: expect.objectContaining({ GIT_TERMINAL_PROMPT: '0' }), stdio: 'inherit' });
     });
   });
 
@@ -62,7 +62,7 @@ describe('Git Module', () => {
 
       await runGitCommand(['status'], mockRepo.path);
 
-      expect(execa).toHaveBeenCalledWith('git', ['status'], { cwd: mockRepo.path, stdio: 'inherit' });
+      expect(execa).toHaveBeenCalledWith('git', ['status'], { cwd: mockRepo.path, env: expect.objectContaining({ GIT_TERMINAL_PROMPT: '0' }), stdio: 'inherit' });
     });
 
     it('should throw error if repo directory does not exist', async () => {

@@ -1,4 +1,4 @@
-import { createBaseAdapter } from './base.js';
+import { createBaseAdapter, createMultiSuffixResolver, createSuffixAwareTargetResolver } from './base.js';
 
 export const kiloAgentsAdapter = createBaseAdapter({
   name: 'kilo-agents',
@@ -7,6 +7,9 @@ export const kiloAgentsAdapter = createBaseAdapter({
   configPath: ['kilo', 'agents'],
   defaultSourceDir: '.kilo/agents',
   targetDir: '.kilo/agents',
+  userTargetDir: '.config/kilo/agents',
   mode: 'file',
   fileSuffixes: ['.md'],
+  resolveSource: createMultiSuffixResolver(['.md'], 'Agent'),
+  resolveTargetName: createSuffixAwareTargetResolver(['.md']),
 });

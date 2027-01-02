@@ -1,107 +1,81 @@
-# Troubleshooting
+# Troubleshooting & FAQ
 
-Common issues and solutions when using AIS.
-
-## First-Time Setup
-
-### "Repository required" or `-t` flag needed
-
-**Symptom:** Adding a rule fails with a message about specifying a repository.
-
-**Solution:** On the first `add` in a project (or when no current repo is set), specify the repository:
+Start any diagnosis with two read-only commands:
 
 ```bash
-ais cursor add react -t https://github.com/your-org/rules-repo.git
+ais env --json
+ais doctor --user --json
 ```
 
-After that, `ais use` remembers the repo and you can omit `-t`.
+## Diagnose by Exit Code
 
-### Import fails: "entry not found"
+| Exit Code | Meaning | First Check |
+|---:|---|---|
+| `1` | Runtime error or `ais doctor` found `missing`/`stale` links | Run `ais install` (or `ais install --global`) to recreate missing links |
+| `2` | Invalid arguments, unknown tool/profile, invalid `--link-mode`, malformed config, or `NEEDS_INPUT` | Check `ais schema` for valid tool/flag names; remove `-i` in non-TTY/CI |
+| `3` | Target conflict (real file/directory at target path, modified managed copy, or `PLUGIN_ABORTED`) | Inspect the target file; pass `--force` only if you want to overwrite, or check plugin hooks |
+| `4` | Git operation, auth, or network failure | Check SSH keys / HTTPS tokens; run `ais git status --json` to inspect the cached repo |
 
-**Symptom:** `ais cursor rules import my-rule` fails with "entry not found".
+## Common Issues
 
-**Solution:** The rule file must exist in your project before importing. Ensure you have e.g. `.cursor/rules/my-rule.mdc` (or `.md`) in the project root.
+### Windows: Symlink creation fails (`EPERM`)
 
-## Symlinks
-
-### Broken symlinks after git clone
-
-**Symptom:** After cloning a project, `.cursor/rules/` shows broken symlinks.
-
-**Solution:** Run `ais install` in the project root. AIS reads `ai-rules-sync.json` and recreates all symlinks.
-
-### Symlinks point to wrong location
-
-**Symptom:** Rules don't update when you change the source repository.
-
-**Solution:** Check that the symlink target exists. Run `ais status` to verify. If the repo was moved, run `ais use <correct-repo>` and `ais install`.
-
-## Repositories
-
-### Wrong repository used for add/import
-
-**Symptom:** Rules are added from the wrong repository.
-
-**Solution:**
+Windows without Developer Mode or Administrator privileges blocks native symlinks. Use `--link-mode auto` (the default, which falls back to directory junctions and SHA-256 protected copies) or explicitly choose `--link-mode copy`:
 
 ```bash
-ais ls                    # List all repos
-ais use correct-repo      # Switch current repo
-ais cursor add react -t https://github.com/org/correct-repo.git  # Or specify -t explicitly
+ais install --link-mode copy
 ```
 
-### Repository behind upstream
+See [Cross-Platform & Link Modes](/guide/link-modes).
 
-**Symptom:** You want to pull latest rules from the remote.
+### Warning: Project plugin skipped (untrusted)
 
-**Solution:**
+By design, plugins declared in a repository's `ai-rules-sync.json` are never imported silently. Review the plugin source first, then opt in:
 
 ```bash
-ais check                 # Check if repos are behind
-ais update                # Pull and reinstall
-ais update --dry-run      # Preview without applying
+ais plugin list --json
+ais --allow-plugins install
+ais plugin trust ./scripts/my-plugin.mjs
 ```
 
-## User-Level Config
-
-### `ais user install` does nothing
-
-**Symptom:** Running `ais user install` completes but no files appear in `~/.claude/`, etc.
-
-**Solution:** Ensure `~/.config/ai-rules-sync/user.json` has entries. Add them first:
+To bypass all plugins while debugging:
 
 ```bash
-ais use https://github.com/me/my-rules.git
-ais claude md add CLAUDE --user
-ais user install
+ais --no-plugins doctor
 ```
 
-### User config path
+### Broken or stale symlinks after `git clone` or repo reorganization
 
-**Symptom:** Want to store `user.json` in dotfiles.
-
-**Solution:**
+Run `ais doctor` to locate broken links and `ais install` to recreate them from `ai-rules-sync.json`:
 
 ```bash
-ais config user set ~/dotfiles/ai-rules-sync/user.json
-ais config user show      # Verify
+ais doctor
+ais install
 ```
 
-## Monorepo
+### "Repository required" or wrong default repository
 
-### Same rule, different packages
-
-**Symptom:** Need the same rule in `packages/frontend` and `packages/backend`.
-
-**Solution:** Use aliases so the same repo entry maps to different local names:
+Check registered repositories and switch the active default:
 
 ```bash
-ais cursor add auth-rules -d packages/frontend/.cursor/rules
-ais cursor add auth-rules backend-auth -d packages/backend/.cursor/rules
+ais ls
+ais use <repo-name>
 ```
+
+### `ais install --global` does nothing
+
+Verify your user config path and contents:
+
+```bash
+ais config user-path
+ais status --user
+```
+
+### Target conflict (`CONFLICT`, exit code `3`) on a managed copy
+
+If you edited a `--link-mode copy` target locally, AIS detects the SHA-256 mismatch and refuses to overwrite your edits. Either move your edits upstream via `ais <tool> <subtype> import <name> --force`, or overwrite the local copy explicitly with `--force`.
 
 ## Getting Help
 
-- Run `ais status` for project overview
-- Run `ais status --json` for machine-readable output
-- [GitHub Issues](https://github.com/lbb00/ai-rules-sync/issues)
+- Run `ais env` and include its output when reporting bugs.
+- Open an issue at [github.com/lbb00/ai-rules-sync/issues](https://github.com/lbb00/ai-rules-sync/issues).

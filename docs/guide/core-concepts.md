@@ -1,100 +1,50 @@
 # Core Concepts
 
-## Repositories
+Understanding five simple primitives unlocks everything in AIS 1.0.
 
-A **rules repository** is a Git repository containing your rules, organized by tool:
+## 1. Single Source of Truth (Global Cache → Projects)
 
-```
-my-rules-repo/
-├── .cursor/
-│   ├── rules/
-│   │   ├── react.mdc
-│   │   └── typescript.mdc
-│   ├── commands/
-│   │   └── deploy.md
-│   └── skills/
-│       └── code-review/
-├── .claude/
-│   ├── CLAUDE.md
-│   └── skills/
-│       └── debug-helper/
-└── ai-rules-sync.json
-```
+Rules repositories are Git repositories cloned once into your global cache:
 
-### Repository Locations
+- Default config home: `~/.config/ai-rules-sync/`
+- Override via environment variable: `AIS_CONFIG_HOME` (highest priority) or `XDG_CONFIG_HOME`
+- Cached repositories live under `<config-home>/repos/<repo-name>/`
 
-- **Global**: `~/.config/ai-rules-sync/repos/` (managed by AIS)
-- **Local**: `ais use ~/path` with a git repo creates a symlink in `repos/`
+Every project links directly into the cache rather than copying files. Run `ais update` once and every linked workspace sees the latest changes immediately.
 
-### Managing Repositories
+## 2. Explicit Command Surface & Asset Subtypes
 
-```bash
-# Set current repository
-ais use https://github.com/your-org/rules-repo.git
+AIS 1.0 never guesses which tool or asset type you meant. Every adapter is addressed explicitly:
 
-# List all repositories
-ais ls
+- **Single tool**: `ais <tool> <subtype> <add|remove|import|install|add-all> [name]`
+- **Broadcast group**: `ais <subtype> <add|remove|list> [name] --tools <list>|--profile <name>|--all`
 
-# Switch between repositories
-ais use company-rules
-ais use personal-rules
-```
+Common subtypes across the 84 tools include `rules`, `skills`, `commands`, `agents`, `instructions`, `prompts`, `tools`, and instruction files (`claude-md`, `gemini-md`, `agents-md`).
 
-## Three Ways to Get Rules
+## 3. Three Config Layers
 
-### `add` — Use rules from a repository
+| File | Scope | Committed to Git | Purpose |
+|---|---|---|---|
+| `ai-rules-sync.json` | Project shared | Yes | Team-wide rules, skills, optional `plugins`, and `requiresAis` |
+| `ai-rules-sync.local.json` | Project private | No (auto-gitignored) | Personal overrides and private rules in a shared repo |
+| `user.json` (`<config-home>/user.json`) | User / Global (`--global` / `--user`) | Optional (dotfiles) | Personal `$HOME` assets and trusted user plugins |
 
-Link an entry from a repository to your project. Saves the dependency to [`ai-rules-sync.json`](/reference/configuration).
+## 4. Named Profiles
 
-**When to use:** You want to use existing rules from a shared repository.
+Profiles save reusable tool sets for broadcast commands so you don't repeat `--tools`:
 
 ```bash
-# Project-level
-ais cursor add react -t https://github.com/org/rules.git
-
-# User global-level
-ais cursor add react --user
+ais config profile set personal --tools claude,codex,cursor
+ais config profile list
+ais skills add code-review --profile personal
 ```
 
-### `import` — Share your rules via a repository
+## 5. Cross-Platform Link Modes & Out-of-Tree State
 
-Copy an existing entry from your project into the repository, commit it, then replace the original with a symlink.
+By default (`--link-mode auto`), AIS creates symbolic links on macOS/Linux and falls back gracefully on Windows (`symlink → junction → copy`). Pure symlink workspaces write zero extra state files. Managed `copy` and `hardlink` entries store metadata outside the project tree in `~/.ais/state/<project-hash>.json` so your Git working tree stays clean.
 
-**When to use:** You have rules in your project and want to share them.
+## Next Steps
 
-```bash
-ais cursor rules import my-custom-rule
-```
-
-### `install` — Restore from config file
-
-Read config and recreate all symlinks.
-
-**When to use:** You cloned a project with [`ai-rules-sync.json`](/reference/configuration), or need to restore user configs on a new machine.
-
-```bash
-# Project-level: restore from ai-rules-sync.json
-ais install
-
-# User global-level: restore from user.json
-ais user install
-```
-
-## Repository Lifecycle
-
-```bash
-# Check whether repositories are behind upstream
-ais check
-
-# Check user config repositories
-ais check --user
-
-# Preview updates without pulling
-ais update --dry-run
-
-# Pull updates and reinstall entries
-ais update
-
-# Initialize a rules repository template
-ais init
-```
+- [Project-Level Sync](/guide/project-level) & [User-Level Sync](/guide/user-level)
+- [Multiple Repositories](/guide/multiple-repos) & [Monorepo & Custom Dirs](/guide/monorepo)
+- [Configuration Reference](/reference/configuration)

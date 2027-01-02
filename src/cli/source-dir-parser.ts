@@ -12,7 +12,7 @@ import { SourceDirConfig } from '../project-config.js';
  * @param contextSubtype - Optional subtype from command context (e.g., "rules" from "ais cursor rules add-all")
  * @returns Parsed SourceDirConfig fragment
  */
-export function parseSourceDirParam(
+function parseSourceDirParam(
     value: string,
     contextTool?: string,
     contextSubtype?: string

@@ -6,8 +6,18 @@
   "bin": {
     "ais": "./dist/index.js"
   },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./plugin": {
+      "types": "./dist/plugins/public.d.ts",
+      "import": "./dist/plugins/public.js"
+    }
+  },
   "scripts": {
-    "build": "tsc",
+    "build": "node -e \"import('node:fs').then(fs => fs.rmSync('dist', { recursive: true, force: true }))\" && tsc -p tsconfig.build.json",
     "test": "vitest",
     "quality": "pawl check",
     "docs:dev": "vitepress dev docs",
@@ -15,10 +25,29 @@
     "docs:preview": "vitepress preview docs",
     "docs:sync-tools": "node scripts/sync-supported-tools.mjs",
     "release:version": "changeset version",
-    "release:publish": "changeset publish"
+    "release:publish": "changeset publish",
+    "test:fuzz": "vitest run src/__tests__/fuzz",
+    "verify:tla": "node scripts/verify-tla.mjs",
+    "verify:lean": "node scripts/verify-lean.mjs",
+    "verify:all": "node scripts/verify-all.mjs",
+    "docs:gen": "node scripts/spec-gen.mjs && node scripts/docs-gen.mjs",
+    "docs:check": "node scripts/spec-gen.mjs --check && node scripts/docs-gen.mjs --check && node scripts/check-docs-examples.mjs",
+    "verify:conformance": "node scripts/check-model-conformance.mjs",
+    "verify:trace": "node scripts/verify-trace.mjs",
+    "verify:traces:gen": "node scripts/gen-tla-traces.mjs",
+    "verify:traces:check": "node scripts/gen-tla-traces.mjs --check",
+    "verify:replay-tla": "vitest run src/__tests__/tla-trace-conformance.test.ts",
+    "verify:diff-lean": "vitest run src/__tests__/lean-differential.test.ts",
+    "check:drift": "node scripts/check-architecture.mjs && node scripts/spec-gen.mjs --check && node scripts/check-model-conformance.mjs && node scripts/verify-trace.mjs && node scripts/gen-tla-traces.mjs --check && node scripts/docs-gen.mjs --check && node scripts/check-docs-examples.mjs",
+    "lint": "eslint src --max-warnings=0",
+    "check:arch": "node scripts/check-architecture.mjs",
+    "spec:gen": "node scripts/spec-gen.mjs",
+    "spec:check": "node scripts/spec-gen.mjs --check"
   },
   "files": [
-    "dist"
+    "dist",
+    "skills",
+    "spec/config.schema.json"
   ],
   "license": "Unlicense",
   "repository": {
@@ -53,7 +82,11 @@
     "@changesets/cli": "^2.29.8",
     "@types/fs-extra": "^11.0.4",
     "@types/node": "^25.0.3",
+    "@vitest/coverage-v8": "^4.0.16",
+    "eslint": "^10.17.0",
+    "fast-check": "^5.0.1",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.79.0",
     "vitepress": "^1.6.4",
     "vitest": "^4.0.16"
   },

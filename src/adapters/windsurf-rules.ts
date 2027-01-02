@@ -5,6 +5,7 @@ const SUFFIX = '.md';
 
 /**
  * Adapter for Windsurf rules (.md files in .windsurf/rules/)
+ * User (global): ~/.codeium/windsurf/memories/
  */
 export const windsurfRulesAdapter: SyncAdapter = createBaseAdapter({
   name: 'windsurf-rules',
@@ -15,6 +16,7 @@ export const windsurfRulesAdapter: SyncAdapter = createBaseAdapter({
   fileSuffixes: [SUFFIX],
   defaultSourceDir: '.windsurf/rules',
   targetDir: '.windsurf/rules',
+  userTargetDir: '.codeium/windsurf/memories',
   resolveSource: createSingleSuffixResolver(SUFFIX, 'Rule'),
   resolveTargetName: createSuffixAwareTargetResolver([SUFFIX])
 });

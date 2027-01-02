@@ -1,0 +1,10 @@
+name = "ai_rules_sync_verification"
+version = "1.0.0"
+defaultTargets = ["AiRulesSync"]
+
+[[lean_lib]]
+name = "AiRulesSync"
+
+[[lean_exe]]
+name = "ais-lean-oracle"
+root = "AiRulesSync.Oracle"

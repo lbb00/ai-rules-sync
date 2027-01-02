@@ -1,24 +1,26 @@
 # AGENTS.md (Universal)
 
-| Type | Mode | Default Source Directory | File Suffixes | Documentation |
-|------|------|--------------------------|---------------|---------------|
-| AGENTS.md | file | `.` (root) | `.md` | [Standard](https://agents.md/) |
+<!-- AUTO-GENERATED:TOOL_PATHS:agents-md START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| **AGENTS.md** | `file` | file | `.` (root) | — | `.md` | [Standard](https://agents.md/) |
+<!-- AUTO-GENERATED:TOOL_PATHS:agents-md END -->
 
 ## Usage
 
 ```bash
 # Add from root
-ais agents-md add .
+ais agents-md file add .
 
 # Add from directory
-ais agents-md add frontend
+ais agents-md file add frontend
 
 # Add with alias (to distinguish multiple AGENTS.md files)
-ais agents-md add frontend fe-agents
-ais agents-md add backend be-agents
+ais agents-md file add frontend fe-agents
+ais agents-md file add backend be-agents
 
 # Remove
-ais agents-md rm fe-agents
+ais agents-md file rm fe-agents
 ```
 
 ## Reference

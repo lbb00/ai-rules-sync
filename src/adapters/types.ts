@@ -1,6 +1,7 @@
 import { RepoConfig } from '../config.js';
 import type { DotfileManager } from '../dotany/manager.js';
-import type { RepoResolverFn } from '../dotany/types.js';
+import type { RepoResolverFn, LinkMode, EffectiveLinkMode } from '../dotany/types.js';
+import type { Logger } from '../logger.js';
 
 /**
  * SyncAdapter defines how a specific type of AI tool configuration
@@ -61,8 +62,10 @@ export interface SyncAdapter {
      * Create a DotfileManager bound to a specific project and repo.
      * Provides the full dotfile API (add, remove, apply, diff, status, import, readManifest).
      * Pass null as repo for remove-only operations (no source resolution needed).
+     * isUser reads/writes user.json (via UserRulesSyncManifest) and targets
+     * userTargetDir instead of targetDir, mirroring link()'s skipIgnore branch.
      */
-    forProject(projectPath: string, repo: RepoConfig | RepoResolverFn | null, isLocal?: boolean): DotfileManager;
+    forProject(projectPath: string, repo: RepoConfig | RepoResolverFn | null, isLocal?: boolean, isUser?: boolean, linkMode?: LinkMode, readOnly?: boolean): DotfileManager;
 
     /** Add a dependency to project config */
     addDependency(
@@ -71,7 +74,8 @@ export interface SyncAdapter {
         repoUrl: string,
         alias?: string,
         isLocal?: boolean,
-        targetDir?: string
+        targetDir?: string,
+        linkMode?: LinkMode
     ): Promise<void>;
 
     /** Remove a dependency from project config */
@@ -113,6 +117,12 @@ export interface LinkResult {
 
     /** Whether the link was created (false if skipped due to existing non-symlink) */
     linked: boolean;
+
+    /** Concrete link mode used (when linked is true) */
+    effectiveMode?: EffectiveLinkMode;
+
+    /** Canonical SHA-256 content hash when materialized via copy or hardlink */
+    contentHash?: string;
 }
 
 /**
@@ -139,6 +149,12 @@ export interface SyncOptions {
 
     /** When true, skip gitignore/.git/info/exclude management (used for global mode) */
     skipIgnore?: boolean;
+
+    /** Optional per-target link mode override (defaults to 'auto') */
+    linkMode?: LinkMode;
+
+    /** Optional injectable logger (defaults to active core logger) */
+    logger?: Logger;
 }
 
 /**
@@ -162,4 +178,7 @@ export interface AdapterRegistry {
 
     /** Register a new adapter */
     register(adapter: SyncAdapter): void;
+
+    /** Unregister an adapter by name */
+    unregister(name: string): boolean;
 }

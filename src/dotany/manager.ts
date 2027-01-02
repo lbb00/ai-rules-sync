@@ -1,18 +1,80 @@
 import fs from 'fs-extra';
 import path from 'path';
 import chalk from 'chalk';
-import type { Stats } from 'fs';
-import { add as linkanyAdd, uninstall as linkanyUninstall } from 'linkany';
-import { DotfileCreateOptions, LinkResult, AddOptions, ApplyResult, ManifestEntry, StowResult, DiffResult, StatusEntry, StatusResult, ManagerImportOptions } from './types.js';
+import {
+    DotfileCreateOptions,
+    LinkResult,
+    AddOptions,
+    RemoveOptions,
+    DotfileRemoveResult,
+    ApplyOptions,
+    ApplyResult,
+    ManifestEntry,
+    StowResult,
+    DiffResult,
+    StatusResult,
+    ManagerImportOptions,
+    LinkMode,
+} from './types.js';
+import {
+    getDefaultStateFilePath,
+    isValidLinkMode,
+    ManagedLinkStateStore,
+} from './link-strategy.js';
+import { assertInvariant } from '../invariants.js';
+import { getLogger } from '../logger.js';
+import {
+    assertSafeTargetPath,
+    classifyExistingTarget,
+    findWithCommonSuffix,
+    pathExistsNoFollow,
+    type TargetClassification,
+} from './target-safety.js';
+import { doLink, doUnlink, type LinkOpsContext } from './link-ops.js';
+import { computeDiff, computeStatus, type QueryOpsContext } from './query-ops.js';
+import { importTarget } from './import-ops.js';
+
+export { assertSafeTargetPath };
+export type { TargetClassification };
 
 /**
- * Core dotfile manager: handles symlink creation and manifest reads/writes.
+ * Core dotfile manager facade: orchestrates cross-platform link creation
+ * (symlink / junction / hardlink / copy), managed-copy SHA-256 fingerprint
+ * protection, exact rollback, and manifest reads/writes.
  * Works in two modes:
  *   - Stow mode: no manifest, directory is the source of truth
  *   - Manifest mode: manifest tracks all linked entries
  */
 export class DotfileManager {
-    constructor(private opts: DotfileCreateOptions) {}
+    private readonly stateStore: ManagedLinkStateStore;
+
+    private get log() {
+        return getLogger(this.opts.logger);
+    }
+
+    private get linkCtx(): LinkOpsContext {
+        return {
+            stateStore: this.stateStore,
+            targetRoot: this.targetRoot,
+            defaultLinkMode: this.opts.linkMode,
+            linkPrimitives: this.opts.linkPrimitives,
+        };
+    }
+
+    private get queryCtx(): QueryOpsContext {
+        return {
+            opts: this.opts,
+            targetRoot: this.targetRoot,
+            stateStore: this.stateStore,
+        };
+    }
+
+    constructor(private opts: DotfileCreateOptions) {
+        const resolvedRoot = path.resolve(opts.targetRoot ?? process.cwd());
+        const legacyPath = path.join(resolvedRoot, '.dotany-state.json');
+        const statePath = opts.stateFile ?? getDefaultStateFilePath(resolvedRoot);
+        this.stateStore = new ManagedLinkStateStore(statePath, opts.stateFile ? undefined : legacyPath);
+    }
 
     get targetRoot(): string {
         return this.opts.targetRoot ?? process.cwd();
@@ -22,184 +84,277 @@ export class DotfileManager {
         return this.opts.targetDir;
     }
 
-    /**
-     * Link a single file and optionally write to manifest (manifest mode).
-     * Equivalent to `chezmoi add`.
-     */
-    async add(name: string, options: AddOptions = {}): Promise<LinkResult> {
-        const { alias, targetDir, repoUrl } = options;
+    get linkMode(): LinkMode {
+        return this.opts.linkMode ?? 'auto';
+    }
 
-        // Resolve source
-        const resolved = await this.opts.source.resolve(name, { repoUrl, targetDir });
-
-        // Resolve target name: use override from source, or suffix-aware resolver, or alias/name
-        const targetName = resolved.targetName
-            ?? (this.opts.resolveTargetName
-                ? this.opts.resolveTargetName(name, alias, resolved.suffix)
-                : (alias || resolved.name));
-
-        // Determine target directory
-        const targetDirPath = targetDir ? path.normalize(targetDir) : this.opts.targetDir;
-
-        const absoluteRoot = path.resolve(this.targetRoot);
-        const targetDirAbsolute = path.join(absoluteRoot, targetDirPath);
-        const targetPath = path.join(targetDirAbsolute, targetName);
-
-        // Ensure target directory exists
-        await fs.ensureDir(targetDirAbsolute);
-
-        // Create symlink
-        const linkResult = await this.doLink(resolved.path, targetPath);
-        if (linkResult === 'conflict') {
-            console.log(chalk.yellow(`Warning: "${targetPath}" exists and is not a symlink. Skipping to avoid data loss.`));
-            return { sourceName: resolved.name, targetName, linked: false, targetPath };
-        }
-        console.log(chalk.green(`Linked "${resolved.name}" to project as "${targetName}".`));
-
-        // Write to manifest if one is provided
-        if (this.opts.manifest) {
-            const manifestEntry: ManifestEntry = {
-                sourceName: name,
-                meta: { repoUrl, targetDir, alias },
-            };
-            await this.opts.manifest.write(targetName, manifestEntry);
-        }
-
-        return { sourceName: resolved.name, targetName, linked: true, targetPath };
+    private resolveLinkMode(targetName: string, alias?: string, explicitMode?: LinkMode): LinkMode {
+        if (explicitMode) return explicitMode;
+        const perTarget = this.opts.resolveLinkMode?.(targetName, alias);
+        if (perTarget) return perTarget;
+        return this.opts.linkMode ?? 'auto';
     }
 
     /**
-     * Remove a symlink and optionally delete from manifest.
-     * Equivalent to `chezmoi remove`.
+     * Public helper to classify an existing target path (used by dry-run previews so preview == execution).
      */
-    async remove(alias: string): Promise<void> {
-        const absoluteRoot = path.resolve(this.targetRoot);
+    async classifyTarget(targetPath: string, manifestEntry?: ManifestEntry): Promise<TargetClassification> {
+        return classifyExistingTarget(this.stateStore, this.targetRoot, targetPath, manifestEntry);
+    }
 
-        // Get target directory (from manifest entry if available)
-        let targetDirPath = this.opts.targetDir;
+    /**
+     * Link (or materialize via fallback) a single entry and optionally write to manifest (manifest mode).
+     * Equivalent to `chezmoi add`.
+     */
+    async add(name: string, options: AddOptions = {}): Promise<LinkResult> {
+        const resolved = await this.opts.source.resolve(name, {
+            repoUrl: options.repoUrl,
+            targetDir: options.targetDir,
+        });
+
+        let targetName: string;
+        if (resolved.targetName) {
+            targetName = resolved.targetName;
+        } else if (this.opts.resolveTargetName) {
+            targetName = this.opts.resolveTargetName(name, options.alias, resolved.suffix);
+        } else {
+            targetName = options.alias || name;
+        }
+
+        const absoluteRoot = path.resolve(this.targetRoot);
+        const targetDirPath = options.targetDir ? path.normalize(options.targetDir) : this.opts.targetDir;
+        const targetDirAbsolute = path.resolve(absoluteRoot, targetDirPath);
+        const targetPath = path.resolve(targetDirAbsolute, targetName);
+        await assertSafeTargetPath(absoluteRoot, targetPath);
+
+        await fs.ensureDir(targetDirAbsolute);
+
+        const requestedMode = this.resolveLinkMode(targetName, options.alias, options.linkMode);
+        const existingEntries = this.opts.manifest ? await this.opts.manifest.readAll().catch(() => ({} as Record<string, ManifestEntry>)) : {};
+        const existingEntry = existingEntries[targetName] ?? (options.alias ? existingEntries[options.alias] : undefined);
+
+        const outcome = await doLink(this.linkCtx, resolved.path, targetPath, {
+            linkMode: requestedMode,
+            force: options.force,
+            manifestEntry: existingEntry,
+        });
+
+        if (outcome.outcome === 'conflict') {
+            this.log.warn(chalk.yellow(`Warning: "${targetPath}" exists and is not a clean managed target. Skipping to avoid data loss.`));
+            return { sourceName: resolved.name, targetName, linked: false, targetPath };
+        }
+        this.log.log(chalk.green(`Linked "${resolved.name}" to project as "${targetName}".`));
+
+        // Write to manifest if one is provided; roll back target & stateStore on failure
         if (this.opts.manifest) {
-            const entries = await this.opts.manifest.readAll();
-            const entry = entries[alias];
-            if (entry?.meta?.targetDir) {
-                targetDirPath = path.normalize(entry.meta.targetDir as string);
+            const meta: Record<string, unknown> = {
+                repoUrl: options.repoUrl,
+                targetDir: options.targetDir,
+            };
+            if (options.linkMode && options.linkMode !== 'auto') {
+                meta.linkMode = options.linkMode;
+            }
+            if (outcome.effectiveMode && outcome.effectiveMode !== 'symlink') {
+                meta.effectiveMode = outcome.effectiveMode;
+                meta.sourcePath = path.resolve(resolved.path);
+                if (outcome.contentHash) {
+                    meta.contentHash = outcome.contentHash;
+                }
+            }
+            const manifestEntry: ManifestEntry = {
+                sourceName: resolved.name,
+                meta,
+            };
+            try {
+                await this.opts.manifest.write(targetName, manifestEntry);
+            } catch (err) {
+                if (outcome.rollback) {
+                    await outcome.rollback.restore();
+                }
+                throw err;
             }
         }
 
-        const targetDir = path.join(absoluteRoot, targetDirPath);
-        let actualFileName = alias;
-        let targetPath = path.join(targetDir, alias);
+        if (outcome.rollback) {
+            await outcome.rollback.commit();
+        }
 
-        if (!await this.pathExistsNoFollow(targetPath)) {
-            const found = await this.findWithCommonSuffix(targetDir, alias);
+        assertInvariant(
+            await pathExistsNoFollow(targetPath),
+            'ManifestImpliesManagedTarget',
+            `target "${targetPath}" missing immediately after add()`
+        );
+
+        return {
+            sourceName: resolved.name,
+            targetName,
+            linked: true,
+            targetPath,
+            effectiveMode: outcome.effectiveMode,
+            ...(outcome.contentHash ? { contentHash: outcome.contentHash } : {}),
+        };
+    }
+
+    /**
+     * Remove a linked entry and optionally delete from manifest.
+     * Never deletes unmanaged user files; preserves user-modified managed copies unless force is true.
+     */
+    async remove(alias: string, options: RemoveOptions = {}): Promise<DotfileRemoveResult> {
+        const absoluteRoot = path.resolve(this.targetRoot);
+        let targetDirPath = this.opts.targetDir;
+        let manifestEntry: ManifestEntry | undefined;
+
+        if (this.opts.manifest) {
+            const entries = await this.opts.manifest.readAll();
+            manifestEntry = entries[alias];
+            if (manifestEntry?.meta?.targetDir) {
+                targetDirPath = path.normalize(manifestEntry.meta.targetDir as string);
+            }
+        }
+
+        const targetDirAbsolute = path.resolve(absoluteRoot, targetDirPath);
+        let targetPath = path.resolve(targetDirAbsolute, alias);
+        await assertSafeTargetPath(absoluteRoot, targetPath);
+
+        // If exact path doesn't exist, check with common suffixes
+        if (!await pathExistsNoFollow(targetPath)) {
+            const found = await findWithCommonSuffix(targetDirAbsolute, alias, this.opts.knownSuffixes);
             if (found) {
-                actualFileName = path.basename(found);
+                await assertSafeTargetPath(absoluteRoot, found);
                 targetPath = found;
             }
         }
 
-        const removed = await this.doUnlink(targetPath);
-        if (removed) {
-            console.log(chalk.green(`Removed "${alias}" from project.`));
-        } else {
-            console.log(chalk.yellow(`Entry "${alias}" not found in project.`));
+        const res = await doUnlink(this.linkCtx, targetPath, {
+            force: options.force,
+            manifestEntry,
+        });
+        if (res.removed) {
+            this.log.log(chalk.green(`Removed "${alias}" from project.`));
+        } else if (res.conflict) {
+            this.log.warn(chalk.yellow(`Warning: "${targetPath}" has local user modifications and was preserved. Pass force: true to delete a modified managed copy.`));
+            return { removed: false, conflict: true, targetPath };
+        } else if (!await pathExistsNoFollow(targetPath)) {
+            this.log.warn(chalk.yellow(`Entry "${alias}" not found in project.`));
         }
 
-        // Remove from manifest
         if (this.opts.manifest) {
             await this.opts.manifest.delete(alias);
         }
+        return { removed: res.removed, conflict: false, targetPath };
     }
 
     /**
-     * Idempotently apply all manifest entries (chezmoi apply semantics).
-     * Requires manifest and a source that supports resolveFromManifest().
+     * Reconcile all entries in manifest to filesystem.
+     * Equivalent to `chezmoi apply`.
      */
-    async apply(): Promise<ApplyResult> {
+    async apply(options: ApplyOptions = {}): Promise<ApplyResult> {
         if (!this.opts.manifest) {
             throw new Error('apply() requires a manifest store');
         }
-
         const entries = await this.opts.manifest.readAll();
         const linked: LinkResult[] = [];
         const skipped: string[] = [];
+        const errors: Array<{ alias: string; error: string }> = [];
 
         for (const [alias, entry] of Object.entries(entries)) {
             try {
+                const entryLinkMode = isValidLinkMode(entry.meta?.linkMode) ? entry.meta.linkMode : undefined;
+                const effectiveLinkMode = options.linkMode ?? entryLinkMode;
                 let result: LinkResult;
                 if (this.opts.source.resolveFromManifest) {
-                    // Use manifest-aware resolution (supports multi-repo)
                     const resolved = await this.opts.source.resolveFromManifest(entry);
-                    const targetName = resolved.targetName
-                        ?? (this.opts.resolveTargetName
-                            ? this.opts.resolveTargetName(entry.sourceName, alias !== entry.sourceName ? alias : undefined, resolved.suffix)
-                            : (alias !== entry.sourceName ? alias : resolved.name));
+                    const targetName = resolved.targetName ?? (this.opts.resolveTargetName
+                        ? this.opts.resolveTargetName(entry.sourceName, alias, resolved.suffix)
+                        : alias);
+                    const absoluteRoot = path.resolve(this.targetRoot);
                     const targetDirPath = entry.meta?.targetDir
                         ? path.normalize(entry.meta.targetDir as string)
                         : this.opts.targetDir;
-                    const absoluteRoot = path.resolve(this.targetRoot);
-                    const targetDirAbsolute = path.join(absoluteRoot, targetDirPath);
-                    const targetPath = path.join(targetDirAbsolute, targetName);
-
+                    const targetDirAbsolute = path.resolve(absoluteRoot, targetDirPath);
+                    const targetPath = path.resolve(targetDirAbsolute, targetName);
+                    await assertSafeTargetPath(absoluteRoot, targetPath);
                     await fs.ensureDir(targetDirAbsolute);
 
-                    const applyLinkResult = await this.doLink(resolved.path, targetPath);
-                    if (applyLinkResult === 'conflict') {
-                        linked.push({ sourceName: resolved.name, targetName, linked: false, targetPath });
-                        continue;
+                    const requestedMode = this.resolveLinkMode(targetName, alias, effectiveLinkMode);
+                    const outcome = await doLink(this.linkCtx, resolved.path, targetPath, {
+                        linkMode: requestedMode,
+                        manifestEntry: entry,
+                    });
+                    if (outcome.outcome === 'conflict') {
+                        result = { sourceName: resolved.name, targetName, linked: false, targetPath };
+                    } else {
+                        if (outcome.rollback) {
+                            await outcome.rollback.commit();
+                        }
+                        this.log.log(chalk.green(`Linked "${resolved.name}" to project as "${targetName}".`));
+                        result = {
+                            sourceName: resolved.name,
+                            targetName,
+                            linked: true,
+                            targetPath,
+                            effectiveMode: outcome.effectiveMode,
+                            ...(outcome.contentHash ? { contentHash: outcome.contentHash } : {}),
+                        };
                     }
-                    console.log(chalk.green(`Linked "${resolved.name}" to project as "${targetName}".`));
-                    result = { sourceName: resolved.name, targetName, linked: true, targetPath };
                 } else {
-                    // Fall back to add() with manifest entry data
                     result = await this.add(entry.sourceName, {
                         alias: alias !== entry.sourceName ? alias : undefined,
-                        targetDir: entry.meta?.targetDir as string | undefined,
                         repoUrl: entry.meta?.repoUrl as string | undefined,
+                        targetDir: entry.meta?.targetDir as string | undefined,
+                        linkMode: effectiveLinkMode,
                     });
                 }
                 linked.push(result);
             } catch (e) {
-                console.log(chalk.yellow(`Skipped "${alias}": ${(e as Error).message}`));
+                const message = (e as Error).message;
+                this.log.warn(chalk.yellow(`Skipped "${alias}": ${message}`));
                 skipped.push(alias);
+                errors.push({ alias, error: message });
             }
         }
 
-        return { linked, skipped };
+        return errors.length > 0 ? { linked, skipped, errors } : { linked, skipped };
     }
 
     /**
-     * Stow all files from source into the target directory (stow-style, no manifest).
-     * Requires source to implement list().
+     * Link all items from source directory to target directory (stow mode).
+     * Equivalent to `stow <pkg>`.
      */
     async stow(): Promise<StowResult> {
         if (!this.opts.source.list) {
             throw new Error('stow() requires source to implement list()');
         }
-        const names = await this.opts.source.list({});
-        const results: StowResult = [];
-        for (const name of names) {
-            const result = await this.add(name);
+        const items = await this.opts.source.list({});
+        const results: LinkResult[] = [];
+        for (const item of items) {
+            const result = await this.add(item);
             results.push(result);
         }
         return results;
     }
 
     /**
-     * Remove all stowed symlinks.
+     * Remove all stowed managed targets.
      * If manifest is present, uses manifest entries. Otherwise uses source.list().
      */
-    async unstow(): Promise<void> {
+    async unstow(options: RemoveOptions = {}): Promise<void> {
         const absoluteRoot = path.resolve(this.targetRoot);
         if (this.opts.manifest) {
             const entries = await this.opts.manifest.readAll();
             for (const alias of Object.keys(entries)) {
-                await this.remove(alias);
+                await this.remove(alias, options);
             }
         } else if (this.opts.source.list) {
             const names = await this.opts.source.list({});
             for (const name of names) {
-                const targetPath = path.join(absoluteRoot, this.opts.targetDir, name);
-                await this.doUnlink(targetPath);
+                const targetDirAbsolute = path.resolve(absoluteRoot, this.opts.targetDir);
+                const targetPath = path.resolve(targetDirAbsolute, name);
+                await assertSafeTargetPath(absoluteRoot, targetPath);
+                const res = await doUnlink(this.linkCtx, targetPath, { force: options.force });
+                if (res.conflict) {
+                    this.log.warn(chalk.yellow(`Warning: "${targetPath}" has local user modifications and was preserved. Pass force: true to delete a modified managed copy.`));
+                }
             }
         } else {
             throw new Error('unstow() requires either manifest or source.list()');
@@ -207,7 +362,8 @@ export class DotfileManager {
     }
 
     /**
-     * Re-stow: unstow then stow.
+     * Re-link everything: unstow then stow.
+     * Equivalent to `stow -R <pkg>`.
      */
     async restow(): Promise<StowResult> {
         await this.unstow();
@@ -215,154 +371,38 @@ export class DotfileManager {
     }
 
     /**
-     * Preview what apply() would do without executing.
+     * Compute differences between manifest and filesystem.
      * Requires manifest.
      */
     async diff(): Promise<DiffResult> {
-        if (!this.opts.manifest) {
-            throw new Error('diff() requires a manifest store');
-        }
-        const entries = await this.opts.manifest.readAll();
-        const absoluteRoot = path.resolve(this.targetRoot);
-        const toCreate: string[] = [];
-        const toUpdate: string[] = [];
-        const toDelete: string[] = [];
-
-        for (const [alias, entry] of Object.entries(entries)) {
-            const targetDirPath = entry.meta?.targetDir
-                ? path.normalize(entry.meta.targetDir as string)
-                : this.opts.targetDir;
-            const targetPath = path.join(absoluteRoot, targetDirPath, alias);
-
-            const lstats = await fs.lstat(targetPath).catch(() => null);
-            if (!lstats) {
-                toCreate.push(alias);
-                continue;
-            }
-            if (!lstats.isSymbolicLink()) {
-                toUpdate.push(alias); // conflict
-                continue;
-            }
-            // Check if pointing to the expected source
-            try {
-                let expectedSource: string;
-                if (this.opts.source.resolveFromManifest) {
-                    const resolved = await this.opts.source.resolveFromManifest(entry);
-                    expectedSource = resolved.path;
-                } else {
-                    const resolved = await this.opts.source.resolve(entry.sourceName, {
-                        repoUrl: entry.meta?.repoUrl as string | undefined,
-                        targetDir: entry.meta?.targetDir as string | undefined,
-                    });
-                    expectedSource = resolved.path;
-                }
-                const currentTarget = await fs.readlink(targetPath);
-                if (currentTarget !== expectedSource) {
-                    toUpdate.push(alias);
-                }
-            } catch {
-                toUpdate.push(alias);
-            }
-        }
-
-        return { toCreate, toUpdate, toDelete };
+        return computeDiff(this.queryCtx);
     }
 
     /**
-     * Return symlink status for each manifest entry.
+     * Return link status for each manifest entry.
      * Requires manifest.
      */
     async status(): Promise<StatusResult> {
-        if (!this.opts.manifest) {
-            throw new Error('status() requires a manifest store');
-        }
-        const entries = await this.opts.manifest.readAll();
-        const absoluteRoot = path.resolve(this.targetRoot);
-        const statusEntries: StatusEntry[] = [];
-
-        for (const [alias, entry] of Object.entries(entries)) {
-            const targetDirPath = entry.meta?.targetDir
-                ? path.normalize(entry.meta.targetDir as string)
-                : this.opts.targetDir;
-            const targetPath = path.join(absoluteRoot, targetDirPath, alias);
-
-            const lstats = await fs.lstat(targetPath).catch(() => null);
-            let status: 'linked' | 'missing' | 'conflict';
-            if (!lstats) {
-                status = 'missing';
-            } else if (lstats.isSymbolicLink()) {
-                status = 'linked';
-            } else {
-                status = 'conflict';
-            }
-
-            statusEntries.push({
-                alias,
-                sourceName: entry.sourceName,
-                targetPath,
-                status,
-            });
-        }
-
-        return { entries: statusEntries };
+        return computeStatus(this.queryCtx);
     }
 
     /**
-     * Import a file into the source and replace it with a symlink.
+     * Import a file into the source and replace it with a managed link (or fallback copy/hardlink).
      * Pure filesystem operation — no git logic.
      * Requires source to implement destinationPath().
      */
     async import(targetFilePath: string, name: string, options: ManagerImportOptions = {}): Promise<LinkResult> {
-        const { force = false, alias, repoUrl } = options;
-
-        // Validate: file must exist and not be a symlink
-        if (!await fs.pathExists(targetFilePath)) {
-            throw new Error(`File "${targetFilePath}" does not exist.`);
-        }
-        const stats = await fs.lstat(targetFilePath);
-        if (stats.isSymbolicLink()) {
-            throw new Error(`"${targetFilePath}" is already a symlink (already managed).`);
-        }
-
-        if (!this.opts.source.destinationPath) {
-            throw new Error('import() requires source to implement destinationPath()');
-        }
-        const sourcePath = await this.opts.source.destinationPath(name);
-
-        // Handle existing destination
-        if (await fs.pathExists(sourcePath)) {
-            if (!force) {
-                throw new Error(`"${name}" already exists at ${sourcePath}. Use force: true to overwrite.`);
-            }
-            await fs.remove(sourcePath);
-        }
-
-        // Ensure destination directory exists
-        await fs.ensureDir(path.dirname(sourcePath));
-
-        // Copy to source location
-        await fs.copy(targetFilePath, sourcePath);
-        console.log(chalk.green(`Copied "${name}" to source.`));
-
-        // Remove original
-        await fs.remove(targetFilePath);
-
-        // Create symlink
-        await this.doLink(sourcePath, targetFilePath);
-        console.log(chalk.green(`Linked "${name}" back to "${targetFilePath}".`));
-
-        const targetName = alias || path.basename(targetFilePath);
-
-        // Write to manifest if one is provided
-        if (this.opts.manifest) {
-            const manifestEntry: ManifestEntry = {
-                sourceName: name,
-                meta: { alias, repoUrl },
-            };
-            await this.opts.manifest.write(targetName, manifestEntry);
-        }
-
-        return { sourceName: name, targetName, linked: true, targetPath: targetFilePath };
+        return importTarget(
+            {
+                opts: this.opts,
+                linkCtx: this.linkCtx,
+                log: this.log,
+                resolveLinkMode: this.resolveLinkMode.bind(this),
+            },
+            targetFilePath,
+            name,
+            options
+        );
     }
 
     /**
@@ -372,78 +412,4 @@ export class DotfileManager {
         if (!this.opts.manifest) return {};
         return this.opts.manifest.readAll();
     }
-
-    /**
-     * Create source → target symlink via linkany in-memory mode (atomic operation).
-     * Returns 'linked' (created/updated) | 'noop' (already correct) | 'conflict' (real file in the way).
-     */
-    private async doLink(source: string, target: string): Promise<'linked' | 'noop' | 'conflict'> {
-        const st = await this.lstatIfExists(target);
-        if (st) {
-            if (!st.isSymbolicLink()) return 'conflict';
-            const current = await fs.readlink(target);
-            if (current !== source) {
-                // linkany rejects migrating an existing symlink; remove first via linkany.
-                await this.unlinkSymlinkWithLinkany(target);
-            }
-            // current === source: linkany will detect isSymlinkTo → noop
-        }
-        const { result } = await linkanyAdd(
-            { version: 1 as const, installs: [] },
-            { source, target, atomic: true }
-        );
-        if (!result.ok) throw new Error(result.errors.join('; ') || 'Failed to link');
-        const actuallyLinked = result.changes.some(c => c.action === 'symlink' || c.action === 'move');
-        return actuallyLinked ? 'linked' : 'noop';
-    }
-
-    /**
-     * Safely remove target symlink (only symlinks, never real files).
-     * Returns true if removed.
-     */
-    private async doUnlink(target: string): Promise<boolean> {
-        const st = await this.lstatIfExists(target);
-        if (!st || !st.isSymbolicLink()) return false;
-        return this.unlinkSymlinkWithLinkany(target);
-    }
-
-    private async findWithCommonSuffix(targetDir: string, alias: string): Promise<string | undefined> {
-        const suffixes = ['.md', '.instructions.md', '.mdc'];
-        for (const suffix of suffixes) {
-            if (!alias.endsWith(suffix)) {
-                const candidate = path.join(targetDir, `${alias}${suffix}`);
-                if (await this.pathExistsNoFollow(candidate)) return candidate;
-            }
-        }
-        return undefined;
-    }
-
-    private async lstatIfExists(target: string): Promise<Stats | null> {
-        try {
-            return await fs.lstat(target);
-        } catch {
-            return null;
-        }
-    }
-
-    private async pathExistsNoFollow(target: string): Promise<boolean> {
-        return (await this.lstatIfExists(target)) !== null;
-    }
-
-    private async unlinkSymlinkWithLinkany(target: string): Promise<boolean> {
-        const { result } = await linkanyUninstall(
-            {
-                version: 1 as const,
-                installs: [{ source: target, target }],
-            },
-            { audit: false }
-        );
-
-        if (!result.ok) {
-            throw new Error(result.errors.join('; ') || `Failed to unlink symlink: ${target}`);
-        }
-
-        return result.changes.some(c => c.action === 'unlink');
-    }
-
 }

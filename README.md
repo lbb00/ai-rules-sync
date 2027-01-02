@@ -1,531 +1,319 @@
 # AI Rules Sync
 
 <p align="center">
-  <img src="./assets/readme/banner.svg" width="100%" alt="AIS: sync native agent assets via symbolic links from Git repositories to Cursor, Claude, Copilot, Codex, and 20+ tools">
+  <img src="./assets/readme/banner.svg" width="100%" alt="AIS: multiple Git repositories clone into a global cache, then symlink into every project">
 </p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/ai-rules-sync"><img src="https://badgen.net/npm/v/ai-rules-sync" alt="npm version"></a>
-  <a href="https://github.com/lbb00/ai-rules-sync/blob/master/LICENSE"><img src="https://img.shields.io/github/license/lbb00/ai-rules-sync.svg" alt="Unlicense"></a>
+  <a href="https://github.com/lbb00/ai-rules-sync/blob/main/LICENSE"><img src="https://img.shields.io/github/license/lbb00/ai-rules-sync.svg" alt="Unlicense"></a>
   <a href="https://www.npmjs.com/package/ai-rules-sync"><img src="https://img.shields.io/npm/dw/ai-rules-sync.svg" alt="npm downloads"></a>
 </p>
 
 <p align="center">
   <a href="./README.md">English</a> ·
   <a href="./README_ZH.md">中文</a> ·
-  <a href="https://lbb00.github.io/ai-rules-sync/"><strong>Documentation</strong></a>
+  <a href="https://lbb00.github.io/ai-rules-sync/"><strong>Documentation</strong></a> ·
+  <a href="./docs/guide/migration.md">0.x → 1.0 Migration</a>
 </p>
 
-**AI Rules Sync (AIS)** — Install, compose, update, and publish native agent assets from multiple Git repositories across all your projects.
+**AI Rules Sync (`ais`)** installs, composes, updates, and publishes native AI coding assets — skills, rules, commands, agents, prompts, and instruction files — from multiple Git repositories across all your projects and machines.
 
-> **AIS is an asset federation toolkit, not a format converter.** It keeps your files exactly as they are — skills, rules, commands, agents — and syncs them via symbolic links across every project you work on. Edit once, update everywhere.
-
----
-
-## How AIS is Different
-
-| AIS | Other tools |
-|---|---|
-| **Symlinks** — upstream changes are instant | Copy files — must re-run to update |
-| **One source → many projects** | One project at a time |
-| **Native assets** — no format conversion | Rewrite / re-generate your files |
-| **Import → publish → review** workflow | One-way consumption only |
-| **370 KB, 5 dependencies** | Often 10+ MB with deep dependency trees |
-| **Git-native** — works with any Git remote | Tied to specific registries or APIs |
-
-**AIS is complementary to format-conversion tools.** If you also need cross-tool format conversion, you can use AIS for asset management and another tool for generation — they solve different problems.
+> **AIS is an asset federation toolkit, not a format converter.** It keeps your native files intact and links them from a local Git cache via symlinks (with cross-platform fallbacks on Windows). Edit once, update everywhere.
 
 ---
 
-## Supported Tools
+## Why AIS 1.0?
 
-_This table is generated from `docs/supported-tools.json` via `npm run docs:sync-tools`._
-
-<!-- SUPPORTED_TOOLS_TABLE:START -->
-| Tool | rules | skills | commands | agents | AGENTS.md | tools | prompts | instructions |
-|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Universal** | — | — | — | — | ✅ | — | — | — |
-| Aider | — | ✅ | — | — | — | — | — | — |
-| Amp | — | ✅ | — | — | — | — | — | — |
-| Antigravity CLI | — | ✅ | ✅ | — | — | — | — | — |
-| Augment Code | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
-| Claude Code | ✅ | ✅ | — | ✅ | ✅ | — | — | — |
-| Cline | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
-| CodeBuddy | ✅ | ✅ | ✅ | — | ✅ | — | — | — |
-| Codex | ✅ | ✅ | — | ✅ | ✅ | — | — | — |
-| Continue | ✅ | ✅ | — | — | — | — | ✅ | — |
-| Cursor | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
-| DeepAgents | — | ✅ | — | ✅ | ✅ | — | — | — |
-| DeepSeek | — | ✅ | — | — | ✅ | — | — | — |
-| Factory Droid | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
-| Gemini CLI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
-| GitHub Copilot | — | ✅ | — | ✅ | — | — | ✅ | ✅ |
-| Goose | — | ✅ | — | — | — | — | — | — |
-| Hermes Agent | ✅ | ✅ | — | — | — | — | — | — |
-| Junie | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
-| Kilo Code | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
-| Kimi Code | — | ✅ | — | ✅ | ✅ | — | — | — |
-| Kiro | ✅ | ✅ | — | ✅ | — | — | — | — |
-| OpenCode | ✅ | ✅ | ✅ | ✅ | — | ✅ | — | — |
-| Pi | — | ✅ | — | — | ✅ | — | ✅ | — |
-| Qwen Code | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
-| Trae | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
-| Warp | ✅ | ✅ | — | — | — | — | — | — |
-| Windsurf | ✅ | ✅ | ✅ | — | — | — | — | — |
-| WorkBuddy | — | ✅ | — | — | — | — | — | — |
-| Zed | — | ✅ | — | — | — | — | — | — |
-<!-- SUPPORTED_TOOLS_TABLE:END -->
-
-📋 [Full directory reference](./docs/reference/supported-tools.md) — source paths, modes, suffixes, and documentation links.
-
-Also supports **User Mode** for personal AI config files.
+| Capability | AIS 1.0 | Typical copy/convert tools |
+|---|---|---|
+| **Live symlinks + cross-platform fallback** | Instant upstream updates; automatic `symlink → junction → copy` fallback on Windows | Copies files — must re-run after every edit |
+| **Many repos → many projects** | Compose company, personal, and community repos per project with directory remapping | Single source or single project at a time |
+| **Native files, zero lock-in** | Never rewrites or transpiles your skills, rules, or `AGENTS.md` | Converts formats and drops tool-specific fields |
+| **AI-Agent native CLI** | `--json`, `--dry-run`, `--no-input`, exit codes `0`–`4`, `ais schema`, `ais skill` | Human-only interactive prompts |
+| **Extensible & verified** | Lightweight ESM plugins (`ai-rules-sync/plugin`), TLA+/TLC + Lean 4 + fuzzing + drift guards | Ad-hoc scripts without formal invariants |
+| **84 verified tools / 241 adapters** | Strictly A–Z; every adapter path audited against first-party source or docs | Partial or unverified tool coverage |
 
 ---
 
-## Installation
+## 30-Second Quick Start
 
-### Via npm (Recommended)
+### 1. Install
 
 ```bash
 npm install -g ai-rules-sync
 ```
 
-### Via Homebrew (macOS only)
+macOS via Homebrew:
 
 ```bash
 brew tap lbb00/ai-rules-sync https://github.com/lbb00/ai-rules-sync
 brew install ais
 ```
 
-**Verify:**
+Verify and optionally enable shell completion:
+
 ```bash
 ais --version
-```
-
-**Optional: Enable tab completion**
-```bash
+ais env
 ais completion install
 ```
 
----
+### 2. Core Workflows
 
-## Quick Start
-
-### Use assets from a repository
+**Link assets into a project**
 
 ```bash
 cd your-project
+ais cursor rules add react -t https://github.com/your-org/rules-repo.git
 
-# Add a rule (specify repository URL the first time)
-ais cursor add react -t https://github.com/your-org/rules-repo.git
-
-# After first use, omit -t
-ais cursor add vue
+# After the first add, -t is remembered automatically
+ais cursor rules add vue
+ais claude skills add code-review
 ais copilot instructions add coding-standards
-ais claude skills add code-review
 ```
 
-### Share your existing assets
+**Broadcast one asset across multiple tools or a saved profile**
 
 ```bash
-# Import a rule from your project into the repository
+ais skills add code-review --tools claude,codex,cursor
+ais config profile set personal --tools claude,pi,codex
+ais skills add code-review --profile personal --global
+```
+
+**Restore for teammates, CI, or a new machine**
+
+```bash
+ais install            # restores from ai-rules-sync.json
+ais install --global   # restores personal ~/.config/ai-rules-sync/user.json
+```
+
+**Publish local assets back to a rules repository**
+
+```bash
 ais cursor rules import my-custom-rule
-
-# Optionally push to remote
-ais cursor rules import my-rule --push
-```
-
-### Restore assets (team onboarding / CI)
-
-```bash
-# Restore all assets from ai-rules-sync.json
-ais install
-```
-
-### User-level sync (personal AI configs)
-
-```bash
-# Sync personal configs to $HOME
-ais claude md add CLAUDE --user
-ais gemini md add GEMINI --user
-
-# Restore on a new machine
-ais user install
+ais cursor rules import my-custom-rule --push
 ```
 
 ---
 
-## Core Concepts
+## How It Works
 
-### How It Works
+1. **Clone** — Git repositories are cached under `~/.config/ai-rules-sync/repos/` (respecting `AIS_CONFIG_HOME` / `XDG_CONFIG_HOME`).
+2. **Compose** — Projects declare which assets to pull from which repositories in layered JSON config files.
+3. **Link** — Projects link directly into the cache via symlinks (or a configured `--link-mode`).
+4. **Update** — Running `ais update` pulls upstream Git changes so every linked workspace sees updates immediately.
 
-```
-Git Repository                    Global Cache                    Your Projects
-┌─────────────────┐     clone     ┌──────────────────┐  symlink  ┌──────────┐
-│ .claude/skills/ │ ───────────→  │ ~/.config/       │ ────────→ │ projectA │
-│ .cursor/rules/  │               │ ai-rules-sync/   │ ────────→ │ projectB │
-│ .github/inst... │               │ repos/           │ ────────→ │ projectC │
-└─────────────────┘               └──────────────────┘           └──────────┘
-```
-
-1. **Clone** — AIS clones your asset repositories to a global cache (`~/.config/ai-rules-sync/repos/`)
-2. **Symlink** — Each project gets symbolic links pointing into the cache
-3. **Update** — When you pull changes in the repo, every project sees them instantly
-
-### Three Configuration Layers
-
-| File | Scope | Committed to Git |
-|------|-------|-----------------|
-| `ai-rules-sync.local.json` | Private, per-project | No |
+| Config File | Scope | Committed to Git |
+|---|---|---|
 | `ai-rules-sync.json` | Shared, per-project | Yes |
-| `user.json` (`~/.config/ai-rules-sync/`) | Global, per-user | Optional (dotfiles) |
+| `ai-rules-sync.local.json` | Private, per-project | No (auto-gitignored) |
+| `user.json` (`~/.config/ai-rules-sync/`) | Personal, per-machine (`--global` / `--user`) | Optional (dotfiles) |
 
-### Three Core Operations
-
-| Command | What it does |
-|---------|-------------|
-| `ais add` | Link an asset from a repository to your project |
-| `ais import` | Copy an asset from your project into the repository, then replace with symlink |
-| `ais install` | Restore all symlinks from `ai-rules-sync.json` (team onboarding, CI) |
-
----
-
-## Basic Usage
-
-### Setup a Repository
-
-```bash
-# Use an existing remote repository
-ais use https://github.com/your-org/rules-repo.git
-
-# Use a local path (for development / testing)
-ais use ~/my-rules-repo
-
-# List all configured repositories
-ais ls
-
-# Switch between repositories
-ais use company-rules
-ais use personal-rules
-```
-
-### Add Assets to Your Project
-
-```bash
-cd your-project
-
-# First time: specify repository
-ais cursor add react -t https://github.com/org/rules.git
-
-# Subsequent adds (uses current repository)
-ais cursor add vue
-ais cursor add typescript
-
-# Add with alias (different name in project)
-ais cursor add react react-18
-
-# Add from a different repository
-ais cursor add coding-standards -t company-rules
-
-# Add as private (saved to ai-rules-sync.local.json)
-ais cursor add company-secrets --local
-
-# Add to custom target directory (monorepo)
-ais cursor add my-rule -d packages/frontend/.cursor/rules
-```
-
-### Import Existing Assets
-
-```bash
-# Import a rule from your project into the repository
-ais cursor rules import my-custom-rule
-
-# Import with custom commit message
-ais cursor rules import my-rule -m "Add custom rule"
-
-# Import and push to remote
-ais cursor rules import my-rule --push
-
-# Force overwrite if exists in repository
-ais cursor rules import my-rule --force
-```
-
-### Remove Assets
-
-```bash
-ais cursor rm react
-ais cursor commands rm deploy
-ais cursor skills rm code-review
-```
-
-### Install from Configuration
-
-```bash
-# Clone project and restore all assets
-git clone https://github.com/team/project.git
-cd project
-ais install
-
-# Install all entries for a specific tool
-ais cursor install
-ais claude install
-```
-
-### Discover and Install All
-
-```bash
-# Install everything from current repository
-ais add-all
-
-# Install all Cursor rules
-ais cursor add-all
-
-# Preview before installing
-ais add-all --dry-run
-
-# Filter by tool
-ais add-all --tools cursor,copilot
-
-# Interactive mode
-ais cursor add-all --interactive
-```
+| Command Pattern | Role |
+|---|---|
+| `ais <tool> <subtype> add <name>` | Link a single asset from a repository into this project (or `--global`) |
+| `ais <subtype> add <name> --tools ...` | Broadcast an asset across multiple tools or a named `--profile` |
+| `ais <tool> <subtype> import <name>` | Copy a local asset into the rules repo and replace it with a managed link |
+| `ais install [--global]` | Idempotently recreate all configured links from config |
+| `ais doctor [--user] [--remote]` | Audit link health, conflicts, and upstream sync status |
 
 ---
 
-## Tool-Specific Commands
+## AI-Agent Native CLI
 
-### Cursor
+`ais` is designed to be operated reliably by AI coding agents and CI pipelines as well as humans.
+
+- **`--json`** — emits structured JSON on `stdout` (including errors) and routes incidental logs to `stderr`; implies `--no-input`.
+- **`--dry-run`** — previews every mutating command without touching disk; combined with `--json`, returns the exact `actions` plan.
+- **`--no-input` / `--non-interactive`** — never hangs on TTY prompts; interactive-only flags fail fast with exit code `2` (`NEEDS_INPUT`), and Git subprocesses run with `GIT_TERMINAL_PROMPT=0`.
+- **Idempotent** — re-running `add`, `init`, or `install` when already in sync is a clean no-op (`changed: false`, exit `0`).
+- **Self-describing** — `ais schema [command...]` (alias `ais --help --json`) exposes the live command tree, tools (A–Z), and config schemas; `ais skill` prints or installs the bundled agent skill.
+
+<!-- AUTO-GENERATED:EXIT_CODES_EN START -->
+| Exit Code | Name | Meaning |
+|---:|---|---|
+| `0` | `SUCCESS` | Command succeeded (including idempotent no-op and successful --dry-run). |
+| `1` | `GENERAL_ERROR` | General runtime error or non-conflict doctor issue (missing/stale). |
+| `2` | `INVALID_USAGE` | Invalid CLI arguments/options, unknown tool/profile, malformed/unsupported config, or interactive prompt required in non-interactive mode. |
+| `3` | `CONFLICT` | Target conflict (real file/directory at symlink path, existing file without --force, or doctor conflict). |
+| `4` | `GIT_ERROR` | Git operation, authentication, or remote network failure. |
+<!-- AUTO-GENERATED:EXIT_CODES_EN END -->
+
 ```bash
-ais cursor add react                 # Rule
-ais cursor commands add deploy       # Command
-ais cursor skills add code-review    # Skill
-ais cursor agents add code-analyzer  # Subagent
+ais cursor rules add react --dry-run --json
+ais install --json
+ais schema
+ais skill
 ```
 
-### GitHub Copilot
-```bash
-ais copilot instructions add coding-style
-ais copilot prompts add generate-tests
-ais copilot skills add web-scraping
-ais copilot agents add code-reviewer
-```
-
-### Claude Code
-```bash
-ais claude rules add general
-ais claude skills add code-review
-ais claude agents add debugger
-ais claude md add CLAUDE             # CLAUDE.md (project)
-ais claude md add CLAUDE --user      # CLAUDE.md (personal)
-```
-
-### Codex
-```bash
-ais codex rules add default
-ais codex skills add code-assistant
-ais codex md add AGENTS --user       # ~/.codex/AGENTS.md
-```
-
-### Gemini CLI
-```bash
-ais gemini commands add deploy-docs
-ais gemini skills add code-review
-ais gemini agents add code-analyzer
-ais gemini md add GEMINI --user      # ~/.gemini/GEMINI.md
-```
-
-### Other Tools
-```bash
-ais trae rules add project-rules
-ais opencode agents add code-reviewer
-ais opencode tools add project-analyzer
-ais windsurf add project-style
-ais windsurf skills add deploy-staging
-ais cline add coding
-ais cline skills add release-checklist
-ais warp skills add my-skill
-ais agents-md add .                  # Universal AGENTS.md
-```
+Full guide: [AI Agents & Automation](./docs/guide/ai-agents.md).
 
 ---
 
-## Advanced Features
+## Cross-Platform Link Modes (`--link-mode`)
 
-### Multiple Repositories
+The underlying `dotany` engine supports per-target link strategies via `--link-mode <auto|symlink|junction|hardlink|copy>` on `add`, `add-all`, `install`, and `import` (persisted as `linkMode` in `ai-rules-sync.json`):
 
-```bash
-ais cursor add coding-standards -t company-rules
-ais cursor add react-best-practices -t https://github.com/community/rules.git
-ais cursor add my-utils -t personal-rules
-```
-
-### User Mode (Personal AI Config Files)
-
-```bash
-ais claude md add CLAUDE --user      # → ~/.claude/CLAUDE.md
-ais gemini md add GEMINI --user      # → ~/.gemini/GEMINI.md
-ais codex md add AGENTS --user       # → ~/.codex/AGENTS.md
-ais cursor rules add my-style --user
-
-# Restore on a new machine
-ais user install
-```
-
-**Dotfiles integration:**
-```bash
-ais config user set ~/dotfiles/ai-rules-sync/user.json
-ais user install
-```
-
-### Repository Lifecycle
+<!-- AUTO-GENERATED:LINK_MODES_EN START -->
+| Value | Behavior |
+|---|---|
+| `auto` *(default)* | `symlink` → `junction` (Windows directories) → `copy` (files & directories) |
+| `symlink` | Symbolic link only |
+| `junction` | Windows directory junction only (directories) |
+| `hardlink` | Explicit opt-in hardlink (files only; tracked by inode `(dev, ino)`, never false-conflicted by upstream source edits) |
+| `copy` | Independent copy with canonical SHA-256 fingerprint stored in `~/.ais/state/<project-hash>.json` (protects user-modified copies) |
+<!-- AUTO-GENERATED:LINK_MODES_EN END -->
 
 ```bash
-# Check whether repositories are behind upstream
-ais check
-
-# Preview updates without pulling
-ais update --dry-run
-
-# Pull updates and reinstall entries
-ais update
-
-# Initialize a rules repository template
-ais init
+ais cursor rules add react --link-mode copy
+ais install --link-mode auto
 ```
 
-### Git Commands
-
-```bash
-ais git status
-ais git pull
-ais git push
-ais git log --oneline
-ais git status -t company-rules
-```
-
-### Custom Source Directories
-
-For third-party repositories with non-standard structure:
-
-```bash
-# CLI parameters (temporary)
-ais cursor rules add-all -s custom/rules
-
-# Persistent configuration
-ais config repo set-source third-party cursor.rules custom/rules
-ais config repo show third-party
-```
-
-### Custom Target Directories
-
-```bash
-# Monorepo: different packages
-ais cursor add react-rules frontend-rules -d packages/frontend/.cursor/rules
-ais cursor add node-rules backend-rules -d packages/backend/.cursor/rules
-```
-
-### Tab Completion
-
-```bash
-ais completion install
-ais cursor add <Tab>              # Lists available rules
-ais cursor commands add <Tab>     # Lists available commands
-```
+Full guide: [Cross-Platform & Link Modes](./docs/guide/link-modes.md).
 
 ---
 
-## Configuration Reference
+## Lightweight ESM Plugins
 
-### ai-rules-sync.json
+Extend AIS 1.0 with lightweight ESM plugins (`import { definePlugin } from 'ai-rules-sync/plugin'`) to register **custom declarative Tool Adapters** and **JS lifecycle hooks** (`before*` / `after*` on `add`, `remove`, `install`, `update`, and `import`).
 
-```json
-{
-  "version": 1,
-  "cursor": {
-    "rules": {
-      "react": "https://github.com/user/repo.git",
-      "react-v2": {
-        "url": "https://github.com/user/another-repo.git",
-        "rule": "react"
-      }
-    },
-    "commands": { "deploy-docs": "https://github.com/user/repo.git" },
-    "skills":   { "code-review": "https://github.com/user/repo.git" },
-    "agents":   { "code-analyzer": "https://github.com/user/repo.git" }
-  },
-  "claude": {
-    "rules":  { "general": "https://github.com/user/repo.git" },
-    "skills": { "code-review": "https://github.com/user/repo.git" },
-    "agents": { "debugger": "https://github.com/user/repo.git" },
-    "md":     { "CLAUDE": "https://github.com/user/repo.git" }
-  }
-}
-```
+- **Default-deny trust boundary**: plugins declared in a repository's `ai-rules-sync.json` are **never imported automatically**. Pass `--allow-plugins`, set `AIS_ALLOW_PLUGINS=1`, or persist per-project trust with `ais plugin trust <specifier>`.
+- **Deterministic debugging**: disable all plugins at any time with `--no-plugins`, or inspect active/skipped plugins with `ais plugin list --json`.
 
-### Repository Config (ai-rules-sync.json in rules repo)
-
-```json
-{
-  "version": 1,
-  "rootPath": "src",
-  "sourceDir": {
-    "cursor": { "rules": ".cursor/rules", "commands": ".cursor/commands" },
-    "claude": { "skills": ".claude/skills", "rules": ".claude/rules" },
-    "*": { "skills": "common/skills" }
-  }
-}
-```
-
-### Entry Formats
-
-| Format | Example |
-|--------|---------|
-| Simple string | `"react": "https://github.com/user/repo.git"` |
-| Object with alias | `"react-v2": { "url": "...", "rule": "react" }` |
-| Custom target dir | `"docs-rule": { "url": "...", "targetDir": "docs/ai/rules" }` |
+Full guide: [ESM Plugins](./docs/guide/plugins.md).
 
 ---
 
-## Architecture
+## Formal Verification & Drift Guards
 
+The 1.0 sync engine is verified across three complementary layers and protected by mechanical Model ↔ Code ↔ Docs drift guards in CI:
+
+<!-- AUTO-GENERATED:VERIFICATION_SUMMARY_EN START -->
+| Layer | Location | Result |
+|---|---|---|
+| Property-based & stateful fuzzing (`fast-check` + Vitest) | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 3 fuzz suites (18 tests); 69 Vitest files / 567 tests total |
+| TLA+ / TLC model checking | [`SyncEngine.tla`](./verification/tla/SyncEngine.tla) & [`DotfileAnySync.tla`](./verification/tla/DotfileAnySync.tla) | `SyncEngine`: 166,718 states (31,519 distinct), 6 invariants; `DotfileAnySync`: 1,641,081 states (243,800 distinct), 10 invariants — 0 violations |
+| Lean 4 machine-checked proofs | [`verification/lean/`](./verification/lean) | 39 theorems, 0 `sorry` (Lean v4.14.0) |
+| First-party adapter source audit | [`verification/tool-source-audit.md`](./verification/tool-source-audit.md) | 84 tools / 241 adapters checked against tool source, packages, or official docs |
+<!-- AUTO-GENERATED:VERIFICATION_SUMMARY_EN END -->
+
+```bash
+npm run test:fuzz     # fast-check property & stateful fuzz tests
+npm run verify:tla    # TLC model checking (Java + tla2tools.jar)
+npm run verify:lean   # Lean 4 lake build (0 sorry)
+npm run check:drift   # architecture, model conformance, traceability, and docs checks
 ```
-CLI (commander.js)
-    ↓
-Adapter Registry (34 adapters, 11 tools)
-    ↓
-dotany — generic dotfile management layer
-    ├── SourceResolver (GitRepoSource)
-    ├── ManifestStore (ai-rules-sync.json)
-    └── DotfileManager (add, remove, apply, diff, status, import)
-    ↓
-Sync Engine (symlink creation, ignore management)
-    ↓
-Config Layer (global config, project config, user config)
-```
+
+Details: [Formal Verification & Drift Guards](./docs/reference/verification.md) · [Architecture & Security](./docs/reference/architecture.md) · [`verification/README.md`](./verification/README.md).
 
 ---
 
-## Learn More
+## Supported Tools (A–Z)
 
-📖 **Full documentation:** [https://lbb00.github.io/ai-rules-sync/](https://lbb00.github.io/ai-rules-sync/)
+_This table is generated from `spec/tools.json` via `npm run spec:gen`._
 
-- [Getting Started](https://lbb00.github.io/ai-rules-sync/guide/getting-started)
-- [Project-Level Sync](https://lbb00.github.io/ai-rules-sync/guide/project-level)
-- [User Global-Level Sync](https://lbb00.github.io/ai-rules-sync/guide/user-level)
-- [Multiple Repositories](https://lbb00.github.io/ai-rules-sync/guide/multiple-repos)
-- [CLI Reference](https://lbb00.github.io/ai-rules-sync/reference/cli)
-- [Configuration Reference](https://lbb00.github.io/ai-rules-sync/reference/configuration)
+<!-- SUPPORTED_TOOLS_TABLE:START -->
+| Tool | rules | skills | commands | agents | AGENTS.md | tools | prompts | instructions |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| AdaL | — | ✅ | — | — | — | — | — | — |
+| Aider | — | — | — | — | ✅ | — | — | — |
+| AiderDesk | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| Amp | — | ✅ | — | — | ✅ | — | — | — |
+| Antigravity CLI | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| Augment Code | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| Autohand Code CLI | — | ✅ | — | — | — | — | — | — |
+| bb | — | ✅ | — | — | ✅ | — | — | — |
+| Claude Code | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Cline | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| CodeArts Agent | — | ✅ | — | — | — | — | — | — |
+| CodeBuddy | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Codebuff | — | — | — | — | ✅ | — | — | — |
+| Codewhale | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Command Code | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Continue | ✅ | ✅ | — | ✅ | — | — | ✅ | — |
+| Crush | — | ✅ | ✅ | — | ✅ | — | — | — |
+| Cursor | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| Deep Agents | — | ✅ | — | ✅ | ✅ | — | — | — |
+| DeepSeek Harness (dsh) | — | ✅ | — | — | ✅ | — | — | — |
+| Devin | — | ✅ | — | ✅ | ✅ | — | — | — |
+| Factory Droid | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Firebender | — | ✅ | — | — | — | — | — | — |
+| ForgeCode | — | ✅ | — | — | ✅ | — | — | — |
+| fx | — | ✅ | — | ✅ | ✅ | — | — | — |
+| Gemini CLI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Gemini in Android Studio | — | ✅ | — | — | — | — | — | — |
+| GitHub Copilot | — | ✅ | — | ✅ | — | — | ✅ | ✅ |
+| GitHub Copilot CLI | — | ✅ | — | ✅ | — | — | — | — |
+| GitLab Duo CLI | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| Goose | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| Grok Build | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Hermes Agent | — | ✅ | — | — | ✅ | — | — | — |
+| IBM Bob | ✅ | ✅ | ✅ | — | — | — | — | — |
+| jcode | — | ✅ | — | — | — | — | — | — |
+| JetBrains AI Assistant | ✅ | ✅ | — | — | — | — | — | — |
+| JetBrains Junie | ✅ | ✅ | ✅ | ✅ | — | — | — | — |
+| Kilo Code | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Kimchi | — | ✅ | — | — | — | — | — | — |
+| Kimi Code CLI | — | ✅ | — | ✅ | ✅ | — | — | — |
+| Kiro | ✅ | ✅ | — | ✅ | — | — | ✅ | — |
+| Kode | — | ✅ | — | — | ✅ | — | — | — |
+| Letta Code | — | ✅ | — | ✅ | — | — | — | — |
+| Lingma | — | ✅ | — | — | — | — | — | — |
+| MCPJam | — | ✅ | — | — | — | — | — | — |
+| Meta Muse Code | — | ✅ | — | ✅ | ✅ | — | — | — |
+| MiMo Code | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| MiniMax Code | — | ✅ | — | — | — | — | — | — |
+| Mistral Vibe | — | ✅ | — | ✅ | — | — | ✅ | — |
+| Mux | — | ✅ | — | — | — | — | — | — |
+| Neovate | — | ✅ | — | — | — | — | — | — |
+| Ona | — | ✅ | — | — | — | — | — | — |
+| OpenAI Codex | ✅ | ✅ | — | ✅ | ✅ | — | ✅ | — |
+| OpenBitFun | — | ✅ | — | ✅ | — | — | — | — |
+| OpenClaw | — | ✅ | — | — | ✅ | — | — | — |
+| OpenCode | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | — | — |
+| OpenHands | ✅ | ✅ | — | ✅ | — | — | — | — |
+| Pi Coding Agent | — | ✅ | — | — | ✅ | — | ✅ | — |
+| Pochi | — | ✅ | — | — | — | — | — | — |
+| Poolside Pool | — | ✅ | — | — | — | — | — | — |
+| Qoder | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Qoder CN | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Qwen Code | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Reasonix | — | ✅ | ✅ | — | ✅ | — | — | — |
+| Replit | — | ✅ | — | — | ✅ | — | — | — |
+| Roo Code | ✅ | ✅ | ✅ | — | ✅ | — | — | — |
+| Rovo Dev CLI (Atlassian) | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Snowflake Cortex Code | — | ✅ | — | ✅ | ✅ | — | — | — |
+| Tabnine CLI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Takt | — | ✅ | ✅ | ✅ | — | — | — | — |
+| Theia AI | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Trae | ✅ | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Trae CN | ✅ | ✅ | — | — | — | — | — | — |
+| **Universal** | — | — | — | — | ✅ | — | — | — |
+| Warp | — | ✅ | — | — | ✅ | — | — | — |
+| Windsurf | ✅ | ✅ | ✅ | — | — | — | — | — |
+| WorkBuddy | — | ✅ | — | — | — | — | — | — |
+| Xum | — | ✅ | — | ✅ | ✅ | — | — | — |
+| ZCode | — | ✅ | ✅ | ✅ | ✅ | — | — | — |
+| Zed | — | ✅ | — | — | ✅ | — | — | — |
+| Zencoder | — | ✅ | — | — | — | — | — | — |
+| Zenflow | — | ✅ | — | — | — | — | — | — |
+| Zero | — | ✅ | — | ✅ | ✅ | — | — | — |
+| Zoo Code | ✅ | ✅ | ✅ | — | ✅ | — | — | — |
+<!-- SUPPORTED_TOOLS_TABLE:END -->
+
+Full paths, modes, and file suffixes: [Supported Tools Reference](./docs/reference/supported-tools.md).
 
 ---
 
-## Links
+## Documentation
 
-- **Documentation**: [https://lbb00.github.io/ai-rules-sync/](https://lbb00.github.io/ai-rules-sync/)
-- **Issues**: [https://github.com/lbb00/ai-rules-sync/issues](https://github.com/lbb00/ai-rules-sync/issues)
-- **NPM**: [https://www.npmjs.com/package/ai-rules-sync](https://www.npmjs.com/package/ai-rules-sync)
-
----
+- [Getting Started](https://lbb00.github.io/ai-rules-sync/guide/getting-started) · [Core Concepts](https://lbb00.github.io/ai-rules-sync/guide/core-concepts)
+- [AI Agents & Automation](https://lbb00.github.io/ai-rules-sync/guide/ai-agents) · [Cross-Platform & Link Modes](https://lbb00.github.io/ai-rules-sync/guide/link-modes) · [ESM Plugins](https://lbb00.github.io/ai-rules-sync/guide/plugins)
+- [Migrating from 0.x to 1.0](https://lbb00.github.io/ai-rules-sync/guide/migration) · [Troubleshooting & FAQ](https://lbb00.github.io/ai-rules-sync/guide/troubleshooting)
+- [CLI Reference](https://lbb00.github.io/ai-rules-sync/reference/cli) · [Configuration](https://lbb00.github.io/ai-rules-sync/reference/configuration) · [Formal Verification](https://lbb00.github.io/ai-rules-sync/reference/verification) · [Architecture & Security](https://lbb00.github.io/ai-rules-sync/reference/architecture)
+- [Issues](https://github.com/lbb00/ai-rules-sync/issues) · [npm](https://www.npmjs.com/package/ai-rules-sync)
 
 ## License
 
-[Unlicense](./LICENSE) - Free to use, modify, and distribute.
+[Unlicense](./LICENSE)

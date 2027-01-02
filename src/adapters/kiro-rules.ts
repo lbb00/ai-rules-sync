@@ -1,4 +1,4 @@
-import { createBaseAdapter } from './base.js';
+import { createBaseAdapter, createMultiSuffixResolver, createSuffixAwareTargetResolver } from './base.js';
 
 export const kiroRulesAdapter = createBaseAdapter({
   name: 'kiro-rules',
@@ -7,6 +7,9 @@ export const kiroRulesAdapter = createBaseAdapter({
   configPath: ['kiro', 'rules'],
   defaultSourceDir: '.kiro/steering',
   targetDir: '.kiro/steering',
+  userTargetDir: '.kiro/steering',
   mode: 'file',
   fileSuffixes: ['.md'],
+  resolveSource: createMultiSuffixResolver(['.md'], 'Rule'),
+  resolveTargetName: createSuffixAwareTargetResolver(['.md']),
 });

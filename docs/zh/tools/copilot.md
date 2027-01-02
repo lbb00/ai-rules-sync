@@ -1,11 +1,13 @@
 # GitHub Copilot
 
-| 类型 | 模式 | 默认源目录 | 文件后缀 | 文档 |
-|------|------|------------|----------|------|
-| Instructions | file | `.github/instructions/` | `.instructions.md`, `.md` | [文档](https://docs.github.com/en/copilot/how-tos/configure-custom-instructions/add-repository-instructions) |
-| Prompts | file | `.github/prompts/` | `.prompt.md`, `.md` | [文档](https://docs.github.com/en/copilot/tutorials/customization-library/prompt-files/your-first-prompt-file) |
-| Skills | directory | `.github/skills/` | - | [文档](https://docs.github.com/en/copilot/using-github-copilot/using-extensions-to-integrate-external-tools-with-copilot-chat) |
-| Agents | file | `.github/agents/` | `.agent.md`, `.md` | [文档](https://docs.github.com/en/copilot/how-tos/use-copilot-agents/coding-agent/create-custom-agents) |
+<!-- AUTO-GENERATED:TOOL_PATHS:copilot START -->
+| 类型 | 子类型 | 模式 | 项目路径 | 用户级路径覆盖 | 文件后缀 | 文档 |
+|---|---|---|---|---|---|---|
+| 代理 | `agents` | file | `.github/agents/` | — | `.agent.md`, `.md` | [文档](https://docs.github.com/copilot) |
+| 指令 | `instructions` | file | `.github/instructions/` | — | `.instructions.md`, `.md` | [文档](https://docs.github.com/copilot) |
+| 提示词 | `prompts` | file | `.github/prompts/` | — | `.prompt.md`, `.md` | [文档](https://docs.github.com/copilot) |
+| 技能 | `skills` | directory | `.github/skills/` | — | — | [文档](https://docs.github.com/copilot) |
+<!-- AUTO-GENERATED:TOOL_PATHS:copilot END -->
 
 ## Instructions
 

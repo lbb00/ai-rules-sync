@@ -1,0 +1,5928 @@
+{
+  "spec": "SyncEngine",
+  "seed": 20261231,
+  "depth": 20,
+  "numTraces": 12,
+  "traces": [
+    {
+      "id": 0,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 3,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 4,
+          "action": "Unstow",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 5,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 6,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s3"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 7,
+          "action": "CreateUserFile",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 8,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 9,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 10,
+          "action": "BeginApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Applying",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 11,
+          "action": "FinishApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 12,
+          "action": "Remove",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 13,
+          "action": "BeginApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Applying",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 14,
+          "action": "FinishApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 15,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 16,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "src1"
+          }
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 3,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 4,
+          "action": "Remove",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 5,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 6,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 7,
+          "action": "CreateUserFile",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 8,
+          "action": "BeginImport",
+          "args": [
+            "s1",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "ImportingRemoved",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 9,
+          "action": "FailImportAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 10,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 11,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "src1"
+          }
+        },
+        {
+          "stateNum": 12,
+          "action": "BeginImport",
+          "args": [
+            "s1",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "rolledBack": false,
+          "phase": "ImportingRemoved",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "src1"
+          }
+        },
+        {
+          "stateNum": 13,
+          "action": "CommitImport",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "src1"
+          }
+        },
+        {
+          "stateNum": 14,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "src1"
+          }
+        },
+        {
+          "stateNum": 15,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "src1"
+          }
+        },
+        {
+          "stateNum": 16,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "src1"
+          }
+        },
+        {
+          "stateNum": 17,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 18,
+          "action": "Unstow",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 19,
+          "action": "BeginAdd",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 20,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAdd",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 3,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 4,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 5,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 6,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 7,
+          "action": "CreateUserFile",
+          "args": [
+            "s3"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 8,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 9,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 10,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 11,
+          "action": "BeginAdd",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 12,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 13,
+          "action": "BeginApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Applying",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 14,
+          "action": "StepApply",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Applying",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 15,
+          "action": "FinishApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 16,
+          "action": "Remove",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 17,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 18,
+          "action": "BeginApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Applying",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 19,
+          "action": "StepApply",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Applying",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 2,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 3,
+          "action": "CreateUserFile",
+          "args": [
+            "s3"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 4,
+          "action": "Remove",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 5,
+          "action": "BeginAdd",
+          "args": [
+            "s2",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 6,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 7,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 8,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 9,
+          "action": "BeginApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Applying",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 10,
+          "action": "FinishApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 11,
+          "action": "CreateUserFile",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 12,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 13,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src2",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 14,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "src2",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 15,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 16,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 17,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 18,
+          "action": "BeginImport",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "ImportingRemoved",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 3,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 4,
+          "action": "Unstow",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 5,
+          "action": "CreateUserFile",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 6,
+          "action": "BeginImport",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "ImportingRemoved",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 7,
+          "action": "FailImportAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 8,
+          "action": "BeginApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Applying",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 9,
+          "action": "FinishApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 10,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 11,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 12,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 13,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s3"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 14,
+          "action": "Remove",
+          "args": [
+            "s3"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 15,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 16,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src2",
+            "s2": "None",
+            "s3": "None"
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 3,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 4,
+          "action": "BeginAdd",
+          "args": [
+            "s2",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 5,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 6,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 7,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 8,
+          "action": "Remove",
+          "args": [
+            "s3"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 9,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 10,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 11,
+          "action": "CreateUserFile",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 12,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 13,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src2",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 14,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s3"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src2",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 15,
+          "action": "BeginImport",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "ImportingRemoved",
+          "manifest": {
+            "s1": "src2",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 16,
+          "action": "CommitImport",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src2",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 17,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "src2",
+            "s2": "src1",
+            "s3": "None"
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAdd",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 3,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 4,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 5,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 6,
+          "action": "CreateUserFile",
+          "args": [
+            "s3"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 7,
+          "action": "BeginAdd",
+          "args": [
+            "s2",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 8,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src2",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 9,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "src2",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 10,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src2",
+            "s2": "src2",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 11,
+          "action": "BeginImport",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "ImportingRemoved",
+          "manifest": {
+            "s1": "src2",
+            "s2": "src2",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 12,
+          "action": "CommitImport",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src2",
+            "s2": "src2",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 13,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "src2",
+            "s2": "src2",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 14,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "src2",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 15,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "src1",
+            "s2": "src2",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 16,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "src2",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 17,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "src1",
+            "s2": "src2",
+            "s3": "src2"
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 3,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 4,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 5,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 6,
+          "action": "BeginApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Applying",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 7,
+          "action": "FinishApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 8,
+          "action": "BeginAdd",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 9,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 10,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 11,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 12,
+          "action": "CreateUserFile",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 13,
+          "action": "BeginAdd",
+          "args": [
+            "s2",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 14,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 15,
+          "action": "BeginImport",
+          "args": [
+            "s1",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "ImportingRemoved",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 16,
+          "action": "CommitImport",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src2",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 17,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "src2",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 18,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src2",
+            "s2": "src1",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 19,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "src2",
+            "s2": "src1",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 20,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src2",
+            "s2": "src1",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 21,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "src2",
+            "s2": "src1",
+            "s3": "src2"
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 3,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 4,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 5,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 6,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 7,
+          "action": "BeginApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Applying",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 8,
+          "action": "FinishApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 9,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 10,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 11,
+          "action": "CreateUserFile",
+          "args": [
+            "s3"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 12,
+          "action": "BeginApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Applying",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 13,
+          "action": "FinishApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 14,
+          "action": "Remove",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 15,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 16,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 17,
+          "action": "BeginImport",
+          "args": [
+            "s3",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "ImportingRemoved",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 18,
+          "action": "FailImportAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAdd",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 3,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 4,
+          "action": "CreateUserFile",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 5,
+          "action": "BeginImport",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "ImportingRemoved",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 6,
+          "action": "FailImportAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 7,
+          "action": "BeginImport",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "ImportingRemoved",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 8,
+          "action": "FailImportAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 9,
+          "action": "BeginImport",
+          "args": [
+            "s2",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "ImportingRemoved",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 10,
+          "action": "CommitImport",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src2",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 11,
+          "action": "Remove",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 12,
+          "action": "CreateUserFile",
+          "args": [
+            "s3"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 13,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 14,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src2",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 15,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src2",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 16,
+          "action": "BeginAdd",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "src2",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 17,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "UserFile",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src2",
+            "s2": "src1",
+            "s3": "None"
+          }
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 2,
+          "action": "BeginAdd",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 3,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 4,
+          "action": "Unstow",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 5,
+          "action": "CreateUserFile",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 6,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 7,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 8,
+          "action": "BeginImport",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "ImportingRemoved",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 9,
+          "action": "CommitImport",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 10,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 11,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 12,
+          "action": "BeginAdd",
+          "args": [
+            "s2",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 13,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src2",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 14,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "src2",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 15,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src2"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "src2",
+            "s3": "src2"
+          }
+        },
+        {
+          "stateNum": 16,
+          "action": "Remove",
+          "args": [
+            "s3"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "src1",
+            "s2": "src2",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 17,
+          "action": "Unstow",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 18,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "steps": [
+        {
+          "stateNum": 1,
+          "action": "Init",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 2,
+          "action": "CreateUserFile",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 3,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "Empty",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 4,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s3"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 5,
+          "action": "Remove",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "UserFile",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 6,
+          "action": "BeginImport",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "ImportingRemoved",
+          "manifest": {
+            "s1": "None",
+            "s2": "None",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 7,
+          "action": "CommitImport",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "Empty",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 8,
+          "action": "CreateBrokenLink",
+          "args": [
+            "s1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 9,
+          "action": "BeginApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Applying",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 10,
+          "action": "StepApply",
+          "args": [
+            "s2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Applying",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 11,
+          "action": "FinishApply",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 12,
+          "action": "BeginAdd",
+          "args": [
+            "s1",
+            "src2"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "Link",
+              "src": "src2"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 13,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 14,
+          "action": "BeginAdd",
+          "args": [
+            "s3",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "Link",
+              "src": "src1"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 15,
+          "action": "FailAddAndRollback",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": true,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 16,
+          "action": "BeginAdd",
+          "args": [
+            "s2",
+            "src1"
+          ],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "AddingLink",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        },
+        {
+          "stateNum": 17,
+          "action": "CommitAdd",
+          "args": [],
+          "fs": {
+            "s1": {
+              "kind": "BrokenLink",
+              "src": "None"
+            },
+            "s2": {
+              "kind": "Link",
+              "src": "src1"
+            },
+            "s3": {
+              "kind": "BrokenLink",
+              "src": "None"
+            }
+          },
+          "rolledBack": false,
+          "phase": "Idle",
+          "manifest": {
+            "s1": "None",
+            "s2": "src1",
+            "s3": "None"
+          }
+        }
+      ]
+    }
+  ]
+}

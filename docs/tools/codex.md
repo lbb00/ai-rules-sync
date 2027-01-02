@@ -1,10 +1,14 @@
 # Codex
 
-| Type | Mode | Default Source Directory | File Suffixes | Documentation |
-|------|------|--------------------------|---------------|---------------|
-| Rules | file | `.codex/rules/` | `.rules` | [Docs](https://developers.openai.com/codex/rules) |
-| Skills | directory | `.agents/skills/` | - | [Docs](https://developers.openai.com/codex/skills) |
-| AGENTS.md | file | `.codex/` | `.md` | [Docs](https://developers.openai.com/codex) |
+<!-- AUTO-GENERATED:TOOL_PATHS:codex START -->
+| Type | Subtype | Mode | Project Path | User Path Override | File Suffixes | Docs |
+|---|---|---|---|---|---|---|
+| Agents | `agents` | file | `.codex/agents/` | — | `.toml` | [Docs](https://developers.openai.com/codex) |
+| AGENTS.md | `md` | file | `.codex/` | — | `.md` | [Docs](https://developers.openai.com/codex) |
+| Prompts | `prompts` | file | `.codex/prompts/` | `~/.codex/prompts` | `.md` | [Docs](https://developers.openai.com/codex) |
+| Rules | `rules` | file | `.codex/rules/` | — | `.rules` | [Docs](https://developers.openai.com/codex) |
+| Skills | `skills` | directory | `.agents/skills/` | — | — | [Docs](https://developers.openai.com/codex) |
+<!-- AUTO-GENERATED:TOOL_PATHS:codex END -->
 
 ## Rules
 
@@ -24,6 +28,23 @@ ais codex skills rm code-assistant
 ::: info
 Codex skills use `.agents/skills/` (not `.codex/skills/`) per OpenAI documentation.
 :::
+
+## Agents
+
+```bash
+ais codex agents add code-reviewer
+ais codex agents rm code-reviewer
+```
+
+## Prompts
+
+```bash
+ais codex prompts add review-pr
+ais codex prompts rm review-pr
+
+# User-level
+ais codex prompts add review-pr --user   # → ~/.codex/prompts/review-pr.md
+```
 
 ## AGENTS.md
 

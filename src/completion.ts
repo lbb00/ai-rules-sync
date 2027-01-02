@@ -4,6 +4,7 @@ import os from 'os';
 import chalk from 'chalk';
 import readline from 'readline';
 import { getConfig, setConfig } from './config.js';
+import { isNonInteractive } from './runtime.js';
 
 export type ShellType = 'bash' | 'zsh' | 'fish' | 'unknown';
 
@@ -129,13 +130,7 @@ async function promptUser(question: string): Promise<string> {
  * Check if running in a TTY (interactive terminal)
  */
 function isInteractive(): boolean {
-  // Primary check: are we running in a TTY?
-  const isTTY = process.stdin.isTTY === true && process.stdout.isTTY === true;
-
-  // Also allow if explicitly requested via environment variable (for testing)
-  const forceInteractive = process.env.AIS_FORCE_INTERACTIVE === 'true';
-
-  return isTTY || forceInteractive;
+  return !isNonInteractive();
 }
 
 /**
@@ -263,7 +258,7 @@ export async function forceInstallCompletion(force: boolean = false): Promise<vo
 
   if (shell === 'unknown') {
     console.log(chalk.red('Could not detect your shell type.'));
-    console.log(chalk.gray('Run "ais completion script" to see the completion script for your shell.'));
+    console.log(chalk.gray('Run "ais completion <bash|zsh|fish>" to see the completion script for your shell.'));
     return;
   }
 

@@ -1,100 +1,50 @@
 # 核心概念
 
-## 仓库
+掌握以下五个核心概念，即可完整驾驭 AIS 1.0。
 
-**规则仓库**是一个包含规则的 Git 仓库，按工具组织：
+## 1. 单一事实来源（全局缓存 → 多项目）
 
-```
-my-rules-repo/
-├── .cursor/
-│   ├── rules/
-│   │   ├── react.mdc
-│   │   └── typescript.mdc
-│   ├── commands/
-│   │   └── deploy.md
-│   └── skills/
-│       └── code-review/
-├── .claude/
-│   ├── CLAUDE.md
-│   └── skills/
-│       └── debug-helper/
-└── ai-rules-sync.json
-```
+所有规则仓库都是普通 Git 仓库，克隆一次存放在本地全局缓存中：
 
-### 仓库位置
+- 默认配置目录：`~/.config/ai-rules-sync/`
+- 环境变量覆盖：优先读取 `AIS_CONFIG_HOME`，其次 `XDG_CONFIG_HOME`
+- 仓库缓存路径：`<config-home>/repos/<repo-name>/`
 
-- **全局**：`~/.config/ai-rules-sync/repos/`（由 AIS 管理）
-- **本地**：`ais use ~/path` 在 `repos/` 中创建符号链接
+各项目直接链接到缓存而非复制文件。运行一次 `ais update`，所有已链接项目即刻获得最新上游更新。
 
-### 管理仓库
+## 2. 全显式命令体系与资产子类型
 
-```bash
-# 设置当前仓库
-ais use https://github.com/your-org/rules-repo.git
+AIS 1.0 绝不猜测你想操作哪个工具或哪种资产，所有适配器均显式寻址：
 
-# 列出所有仓库
-ais ls
+- **单工具操作**：`ais <tool> <subtype> <add|remove|import|install|add-all> [name]`
+- **跨工具广播**：`ais <subtype> <add|remove|list> [name] --tools <list>|--profile <name>|--all`
 
-# 切换仓库
-ais use company-rules
-ais use personal-rules
-```
+84 个工具涵盖的常见子类型包括 `rules`、`skills`、`commands`、`agents`、`instructions`、`prompts`、`tools` 以及指令文件（`claude-md`、`gemini-md`、`agents-md`）。
 
-## 获取规则的三种方式
+## 3. 三层配置体系
 
-### `add` — 从仓库使用规则
+| 配置文件 | 作用域 | 是否提交 Git | 用途 |
+|---|---|---|---|
+| `ai-rules-sync.json` | 项目共享 | 是 | 团队共用规则、skills、可选 `plugins` 与 `requiresAis` |
+| `ai-rules-sync.local.json` | 项目私有 | 否（自动加入 `.gitignore`） | 个人在共享仓库里的私有规则与本地覆盖 |
+| `user.json`（`<config-home>/user.json`） | 用户全局（`--global` / `--user`） | 可选（dotfiles） | 同步到 `$HOME` 的个人配置与受信任用户插件 |
 
-将仓库中的条目链接到项目，保存依赖到 [`ai-rules-sync.json`](/zh/reference/configuration)。
+## 4. 命名 Profile
 
-**何时使用：** 使用共享仓库中的现有规则。
+Profile 用于保存常用的工具列表，让广播命令更简洁：
 
 ```bash
-# 项目级别
-ais cursor add react -t https://github.com/org/rules.git
-
-# 用户全局级别
-ais cursor add react --user
+ais config profile set personal --tools claude,codex,cursor
+ais config profile list
+ais skills add code-review --profile personal
 ```
 
-### `import` — 通过仓库分享规则
+## 5. 跨平台链接模式与项目外状态
 
-将项目中已有的条目复制到仓库并提交，用软链接替换原文件。
+默认模式（`--link-mode auto`）在 macOS/Linux 上使用符号链接，在 Windows 上自动按 `symlink → junction → copy` 优雅降级。纯符号链接工作区零额外状态文件；受管 `copy` 与 `hardlink` 条目的元数据存储在项目目录外的 `~/.ais/state/<project-hash>.json`，保证项目 Git 工作区干净。
 
-**何时使用：** 项目中有规则，想分享它们。
+## 下一步
 
-```bash
-ais cursor rules import my-custom-rule
-```
-
-### `install` — 从配置文件恢复
-
-读取配置并重建所有软链接。
-
-**何时使用：** 克隆了带有 [`ai-rules-sync.json`](/zh/reference/configuration) 的项目，或需要在新机器上恢复用户配置。
-
-```bash
-# 项目级别：从 ai-rules-sync.json 恢复
-ais install
-
-# 用户全局级别：从 user.json 恢复
-ais user install
-```
-
-## 仓库生命周期
-
-```bash
-# 检查仓库是否落后于上游
-ais check
-
-# 检查用户配置仓库
-ais check --user
-
-# 预览更新
-ais update --dry-run
-
-# 拉取更新并重新安装
-ais update
-
-# 初始化规则仓库模板
-ais init
-```
+- [项目级同步](/zh/guide/project-level) 与 [用户级同步](/zh/guide/user-level)
+- [多仓库组合](/zh/guide/multiple-repos) 与 [Monorepo 与自定义目录](/zh/guide/monorepo)
+- [配置参考](/zh/reference/configuration)

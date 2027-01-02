@@ -1,54 +1,11 @@
-# 高级功能
+# 高级特性
 
-## 全局选项
+AIS 1.0 的各项高级能力现已拆分为独立专题指南：
 
-所有命令支持：
-
-- `-t, --target <repo>` — 指定仓库（名称、URL 或本地路径）
-- `-l, --local` — 保存到 `ai-rules-sync.local.json`（私有）
-
-```bash
-ais cursor add react -t company-rules --local
-```
-
-## 查询命令
-
-```bash
-ais status              # 检查项目状态
-ais search react        # 搜索规则
-ais check               # 检查仓库是否落后
-ais check --user        # 检查用户配置仓库
-
-# JSON 输出（脚本/CI）
-ais ls --json
-ais status --json
-ais search react --json
-```
-
-## 多工具示例
-
-在同一仓库中为 Cursor、Copilot 和 Claude 使用规则：
-
-```bash
-# 添加 Cursor 规则
-ais cursor add react -t https://github.com/org/rules.git
-ais cursor add typescript
-
-# 添加 Copilot instructions（同一仓库）
-ais copilot instructions add coding-standards -t https://github.com/org/rules.git
-
-# 添加 Claude skills（同一仓库）
-ais claude skills add code-review -t https://github.com/org/rules.git
-
-# 或使用 add-all 一次性安装全部
-ais use https://github.com/org/rules.git
-ais add-all --tools cursor,copilot,claude
-```
-
-## 更多
-
-- [多仓库](./multiple-repos) — 同时使用多个 Git 仓库的规则
-- [导入规则](./import-rules) — 通过仓库分享规则
-- [Monorepo 与自定义目录](./monorepo) — 自定义源目录和目标目录
-- [用户全局级别同步](./user-level) — 个人 AI 配置管理
-- [故障排查](./troubleshooting) — 常见问题及解决方案
+- [AI Agent 与自动化](/zh/guide/ai-agents) — `--json`、`--dry-run`、`--no-input`、`0`–`4` 退出码、`ais schema`、`ais skill`
+- [跨平台与链接模式](/zh/guide/link-modes) — `--link-mode`（`auto`、`symlink`、`junction`、`hardlink`、`copy`）及 SHA-256 / inode 保护
+- [ESM 插件系统](/zh/guide/plugins) — 自定义声明式 Tool Adapter 与 10 个生命周期钩子，默认拒绝未信任项目插件
+- [多仓库组合](/zh/guide/multiple-repos) — 混用公司仓、个人仓与社区仓
+- [Monorepo 与自定义目录](/zh/guide/monorepo) — 自定义源目录与目标目录映射
+- [用户级同步](/zh/guide/user-level) — `--global` 全局配置与 dotfiles 集成
+- [CLI 命令参考](/zh/reference/cli) — 完整命令与参数手册

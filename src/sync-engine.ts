@@ -1,8 +1,10 @@
 import fs from 'fs-extra';
 import path from 'path';
 import chalk from 'chalk';
-import { execa } from 'execa';
-import { RepoConfig } from './config.js';
+import { runGitStreaming } from './git.js';
+import { getLogger, type Logger } from './logger.js';
+import { dotfile } from './dotany/index.js';
+import { assertSafeTargetPath } from './dotany/manager.js';
 import { SyncAdapter, LinkResult, SyncOptions } from './adapters/types.js';
 import { addIgnoreEntry, removeIgnoreEntry } from './utils.js';
 import { getRepoSourceConfig, getSourceDir, getSourceFileOverride, getSourceDirOverride, getTargetFileOverride, getTargetNameOverride, getCombinedProjectConfig, getTargetDir } from './project-config.js';
@@ -14,11 +16,13 @@ import { getRepoSourceConfig, getSourceDir, getSourceFileOverride, getSourceDirO
 /**
  * Link an entry using the specified adapter
  */
+
 export async function linkEntry(
     adapter: SyncAdapter,
     options: SyncOptions
 ): Promise<LinkResult> {
     const { projectPath, name, repo, alias, isLocal = false } = options;
+    const log = getLogger(options.logger);
     const repoDir = repo.path;
 
     // Get source directory from repo config
@@ -97,31 +101,32 @@ export async function linkEntry(
         targetDirPath = adapter.userTargetDir;
     }
 
-    const targetDir = path.join(absoluteProjectPath, targetDirPath);
-    const targetPath = path.join(targetDir, targetName);
+    const targetDir = path.resolve(absoluteProjectPath, targetDirPath);
+    const targetPath = path.resolve(targetDir, targetName);
+    await assertSafeTargetPath(absoluteProjectPath, targetPath);
 
     // Ensure target directory exists
     await fs.ensureDir(targetDir);
 
-    // Create symlink
-    if (await fs.pathExists(targetPath)) {
-        const stats = await fs.lstat(targetPath);
-        if (stats.isSymbolicLink()) {
-            console.log(chalk.yellow(`Entry "${targetName}" already linked. Re-linking...`));
+    // Create symlink — use lstat (not pathExists) so dangling/broken symlinks are detected and replaced
+    const existingStats = await fs.lstat(targetPath).catch(() => null);
+    if (existingStats) {
+        if (existingStats.isSymbolicLink()) {
+            log.warn(chalk.yellow(`Entry "${targetName}" already linked. Re-linking...`));
             await fs.remove(targetPath);
         } else {
-            console.log(chalk.yellow(`Warning: "${targetPath}" exists and is not a symlink. Skipping to avoid data loss.`));
+            log.warn(chalk.yellow(`Warning: "${targetPath}" exists and is not a symlink. Skipping to avoid data loss.`));
             return { sourceName, targetName, linked: false };
         }
     }
 
     await fs.ensureSymlink(sourcePath, targetPath);
-    console.log(chalk.green(`Linked "${sourceName}" to project as "${targetName}".`));
+    log.log(chalk.green(`Linked "${sourceName}" to project as "${targetName}".`));
 
     // Handle ignore file (skip for global mode)
     if (!options.skipIgnore) {
         const ignoreEntry = `${targetDirPath}/${targetName}`;
-        await handleIgnoreEntry(absoluteProjectPath, ignoreEntry, isLocal, true);
+        await handleIgnoreEntry(absoluteProjectPath, ignoreEntry, isLocal, true, log);
     }
 
     return { sourceName, targetName, linked: true };
@@ -134,8 +139,10 @@ export async function unlinkEntry(
     adapter: SyncAdapter,
     projectPath: string,
     alias: string,
-    isUser: boolean = false
+    isUser: boolean = false,
+    logger?: Logger
 ): Promise<void> {
+    const log = getLogger(logger);
     const absoluteProjectPath = path.resolve(projectPath);
 
     // In user/global mode, resolve against userTargetDir (mirrors link()'s skipIgnore
@@ -156,22 +163,26 @@ export async function unlinkEntry(
         );
     }
 
-    const targetDir = path.join(absoluteProjectPath, targetDirPath);
+    const targetDir = path.resolve(absoluteProjectPath, targetDirPath);
 
     // Try to find the actual file - it may have a suffix added
     let actualFileName = alias;
-    let targetPath = path.join(targetDir, alias);
+    let targetPath = path.resolve(targetDir, alias);
+    await assertSafeTargetPath(absoluteProjectPath, targetPath);
+    let targetStats = await fs.lstat(targetPath).catch(() => null);
 
-    if (!await fs.pathExists(targetPath)) {
+    if (!targetStats) {
         // Try with common suffixes for file-based adapters
         const suffixes = adapter.fileSuffixes || adapter.hybridFileSuffixes;
         if (suffixes) {
             for (const suffix of suffixes) {
                 if (!alias.endsWith(suffix)) {
                     const candidatePath = path.join(targetDir, `${alias}${suffix}`);
-                    if (await fs.pathExists(candidatePath)) {
+                    const candidateStats = await fs.lstat(candidatePath).catch(() => null);
+                    if (candidateStats) {
                         actualFileName = `${alias}${suffix}`;
                         targetPath = candidatePath;
+                        targetStats = candidateStats;
                         break;
                     }
                 }
@@ -179,12 +190,25 @@ export async function unlinkEntry(
         }
     }
 
-    // Remove symlink/file
-    if (await fs.pathExists(targetPath)) {
-        await fs.remove(targetPath);
-        console.log(chalk.green(`Removed "${alias}" from project.`));
+    // Delegate to DotfileManager so symlinks, junctions, hardlinks, and clean managed copies
+    // are all removed safely while user-modified copies and unmanaged files are preserved.
+    const manager = dotfile.create({
+        name: adapter.name,
+        source: {
+            async resolve() {
+                throw new Error('resolve() is not used during unlink');
+            },
+        },
+        targetDir: targetDirPath,
+        targetRoot: absoluteProjectPath,
+        knownSuffixes: adapter.mode === 'hybrid' ? adapter.hybridFileSuffixes : adapter.fileSuffixes,
+        logger: log,
+    });
+    const classified = await manager.classifyTarget(targetPath);
+    if (classified.kind === 'unmanaged') {
+        log.error(chalk.red(`"${alias}" at ${targetPath} is an unmanaged real file/directory — refusing to delete it. Remove it manually if intended.`));
     } else {
-        console.log(chalk.yellow(`Entry "${alias}" not found in project.`));
+        await manager.remove(alias);
     }
 
     // Remove from ignore files (try both with and without suffix)
@@ -196,14 +220,14 @@ export async function unlinkEntry(
     const gitignorePath = path.join(absoluteProjectPath, '.gitignore');
     for (const ignoreEntry of ignoreEntries) {
         if (await removeIgnoreEntry(gitignorePath, ignoreEntry)) {
-            console.log(chalk.green(`Removed "${ignoreEntry}" from .gitignore.`));
+            log.log(chalk.green(`Removed "${ignoreEntry}" from .gitignore.`));
         }
     }
 
     const gitInfoExclude = path.join(absoluteProjectPath, '.git', 'info', 'exclude');
     for (const ignoreEntry of ignoreEntries) {
         if (await removeIgnoreEntry(gitInfoExclude, ignoreEntry)) {
-            console.log(chalk.green(`Removed "${ignoreEntry}" from .git/info/exclude.`));
+            log.log(chalk.green(`Removed "${ignoreEntry}" from .git/info/exclude.`));
         }
     }
 }
@@ -215,8 +239,10 @@ async function handleIgnoreEntry(
     projectPath: string,
     entry: string,
     isLocal: boolean,
-    add: boolean
+    add: boolean,
+    logger?: Logger
 ): Promise<void> {
+    const log = getLogger(logger);
     let ignoreFilePath: string;
     let isPrivate = false;
 
@@ -229,8 +255,8 @@ async function handleIgnoreEntry(
                 await fs.createFile(ignoreFilePath);
             }
         } else {
-            console.log(chalk.yellow(`Warning: Could not find .git/info/exclude. Skipping automatic ignore for private entry.`));
-            console.log(chalk.yellow(`Please manually add "${entry}" to your private ignore file.`));
+            log.warn(chalk.yellow(`Warning: Could not find .git/info/exclude. Skipping automatic ignore for private entry.`));
+            log.warn(chalk.yellow(`Please manually add "${entry}" to your private ignore file.`));
             return;
         }
     } else {
@@ -243,9 +269,9 @@ async function handleIgnoreEntry(
         const fileName = isPrivate ? '.git/info/exclude' : '.gitignore';
 
         if (added) {
-            console.log(chalk.green(`Added "${entry}" to ${fileName}.`));
+            log.log(chalk.green(`Added "${entry}" to ${fileName}.`));
         } else {
-            console.log(chalk.gray(`"${entry}" already in ${fileName}.`));
+            log.info(chalk.gray(`"${entry}" already in ${fileName}.`));
         }
     }
 }
@@ -269,6 +295,7 @@ export async function importEntry(
     options: ImportOptions
 ): Promise<{ imported: boolean; sourceName: string; targetName: string }> {
     const { projectPath, name, repo, force = false, push = false, commitMessage } = options;
+    const log = getLogger(options.logger);
 
     const absoluteProjectPath = path.resolve(projectPath);
 
@@ -295,20 +322,21 @@ export async function importEntry(
     const linkResult = await manager.import(targetPath, name, {
         force,
         repoUrl: repo.url,
+        linkMode: options.linkMode,
     });
     const sourceName = linkResult.sourceName;
     const targetName = linkResult.targetName;
 
     // Git add and commit (ai-rules-sync specific, stays in sync-engine)
-    await execa('git', ['add', relativePath], { cwd: repoDir });
+    await runGitStreaming(['add', relativePath], repoDir);
     const message = commitMessage || `Import ${adapter.tool} ${adapter.subtype}: ${name}`;
-    await execa('git', ['commit', '-m', message], { cwd: repoDir, stdio: 'inherit' });
-    console.log(chalk.green(`Committed to rules repository.`));
+    await runGitStreaming(['commit', '-m', message], repoDir);
+    log.log(chalk.green(`Committed to rules repository.`));
 
     if (push) {
-        console.log(chalk.gray('Pushing to remote repository...'));
-        await execa('git', ['push'], { cwd: repoDir, stdio: 'inherit' });
-        console.log(chalk.green(`Pushed to remote repository.`));
+        log.info(chalk.gray('Pushing to remote repository...'));
+        await runGitStreaming(['push'], repoDir);
+        log.log(chalk.green(`Pushed to remote repository.`));
     }
 
     return { imported: true, sourceName, targetName };

@@ -7,5 +7,6 @@ export const gooseSkillsAdapter = createBaseAdapter({
   configPath: ['goose', 'skills'],
   defaultSourceDir: '.goose/skills',
   targetDir: '.goose/skills',
+  userTargetDir: '.config/goose/skills',
   mode: 'directory',
 });

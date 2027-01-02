@@ -1,4 +1,4 @@
-import { createBaseAdapter } from './base.js';
+import { createBaseAdapter, createMultiSuffixResolver, createSuffixAwareTargetResolver } from './base.js';
 
 export const windsurfCommandsAdapter = createBaseAdapter({
   name: 'windsurf-commands',
@@ -7,6 +7,9 @@ export const windsurfCommandsAdapter = createBaseAdapter({
   configPath: ['windsurf', 'commands'],
   defaultSourceDir: '.windsurf/workflows',
   targetDir: '.windsurf/workflows',
+  userTargetDir: '.codeium/windsurf/global_workflows',
   mode: 'file',
   fileSuffixes: ['.md'],
+  resolveSource: createMultiSuffixResolver(['.md'], 'Command'),
+  resolveTargetName: createSuffixAwareTargetResolver(['.md']),
 });
