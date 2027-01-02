@@ -165,6 +165,10 @@ export async function handleRemove(
       console.log(chalk.gray(`  Filesystem: remove managed ${classified.meta.effectiveMode} ${target.targetPath}`));
     } else if (classified.kind === 'managed-modified') {
       console.log(chalk.yellow(`  Filesystem: skip ${target.targetPath} (managed ${classified.meta.effectiveMode} modified by user — will not delete)`));
+      throw new ConflictError(
+        `Managed ${classified.meta.effectiveMode} "${target.targetPath}" has local user modifications and would be preserved — not removed.`,
+        { path: target.targetPath, entry: alias }
+      );
     } else if (classified.kind === 'unmanaged') {
       console.log(chalk.yellow(`  Filesystem: skip ${target.targetPath} (unmanaged real file/directory — will not delete)`));
     } else {

@@ -615,4 +615,145 @@ describe('Codex review round-2 regressions', () => {
     expect(symlinkRuleChange.linked).toBe(1);
     expect(symlinkRuleChange.noop).toBe(0);
   });
+  it('remove --dry-run --json (direct and broadcast) propagates modified-copy conflicts with exit code 3', async () => {
+    const root = await makeTempDir('ais-r9-remove-dryrun-conflict-');
+    const homeDir = path.join(root, 'home');
+    const configHome = path.join(homeDir, '.config', 'ai-rules-sync');
+    const stateDir = path.join(homeDir, '.ais', 'state');
+    const repoDir = path.join(root, 'repo');
+    const projectDir = path.join(root, 'project');
+    await fs.ensureDir(path.join(repoDir, '.claude', 'rules'));
+    await fs.ensureDir(projectDir);
+    await fs.ensureDir(configHome);
+    await fs.writeFile(path.join(repoDir, '.claude', 'rules', 'foo.md'), '# Original', 'utf8');
+    execFileSync('git', ['init'], { cwd: repoDir, stdio: 'ignore' });
+    await fs.writeJson(path.join(configHome, 'config.json'), {
+      repos: { r: { name: 'r', url: repoDir, path: repoDir } },
+      currentRepo: 'r',
+    });
+
+    const distCli = path.resolve(process.cwd(), 'dist', 'index.js');
+    const env = {
+      ...process.env,
+      HOME: homeDir,
+      AIS_CONFIG_HOME: configHome,
+      XDG_CONFIG_HOME: path.join(homeDir, '.config'),
+      DOTANY_STATE_DIR: stateDir,
+    };
+
+    // Install as copy, then locally edit the managed copy
+    execFileSync(
+      process.execPath,
+      [distCli, 'claude', 'rules', 'add', 'foo', '--link-mode', 'copy', '--json'],
+      { cwd: projectDir, env, encoding: 'utf8' }
+    );
+    await fs.writeFile(path.join(projectDir, '.claude', 'rules', 'foo.md'), '# Local user edit', 'utf8');
+
+    // Direct remove --dry-run --json must exit 3 with TARGET_CONFLICT
+    let directExit = 0;
+    let directStdout = '';
+    try {
+      execFileSync(
+        process.execPath,
+        [distCli, 'claude', 'rules', 'remove', 'foo', '--dry-run', '--json'],
+        { cwd: projectDir, env, encoding: 'utf8' }
+      );
+    } catch (err: any) {
+      directExit = err.status;
+      directStdout = String(err.stdout ?? '');
+    }
+    expect(directExit).toBe(ExitCode.CONFLICT);
+    const directPayload = JSON.parse(directStdout);
+    expect(directPayload.ok).toBe(false);
+    expect(directPayload.exitCode).toBe(ExitCode.CONFLICT);
+    expect(directPayload.errors[0]?.code).toBe('TARGET_CONFLICT');
+
+    // Broadcast remove --dry-run --json must also exit 3 with TARGET_CONFLICT and removed: 0
+    let broadcastExit = 0;
+    let broadcastStdout = '';
+    try {
+      execFileSync(
+        process.execPath,
+        [distCli, 'rules', 'remove', 'foo', '--tools', 'claude', '--dry-run', '--json'],
+        { cwd: projectDir, env, encoding: 'utf8' }
+      );
+    } catch (err: any) {
+      broadcastExit = err.status;
+      broadcastStdout = String(err.stdout ?? '');
+    }
+    expect(broadcastExit).toBe(ExitCode.CONFLICT);
+    const broadcastPayload = JSON.parse(broadcastStdout);
+    expect(broadcastPayload.ok).toBe(false);
+    expect(broadcastPayload.exitCode).toBe(ExitCode.CONFLICT);
+    expect(broadcastPayload.removed).toBe(0);
+    expect(broadcastPayload.changed).toBe(false);
+    expect(broadcastPayload.errors[0]?.code).toBe('TARGET_CONFLICT');
+  });
+
+  it('broadcast add --dry-run --json checks installed target before skipping configured entries', async () => {
+    const root = await makeTempDir('ais-r9-broadcast-add-dryrun-');
+    const homeDir = path.join(root, 'home');
+    const configHome = path.join(homeDir, '.config', 'ai-rules-sync');
+    const stateDir = path.join(homeDir, '.ais', 'state');
+    const repoA = path.join(root, 'repo-a');
+    const repoB = path.join(root, 'repo-b');
+    const projectDir = path.join(root, 'project');
+    await fs.ensureDir(path.join(repoA, '.claude', 'skills', 'foo'));
+    await fs.ensureDir(path.join(repoB, '.claude', 'skills', 'foo'));
+    await fs.ensureDir(projectDir);
+    await fs.ensureDir(configHome);
+    await fs.writeFile(path.join(repoA, '.claude', 'skills', 'foo', 'SKILL.md'), '# Foo A', 'utf8');
+    await fs.writeFile(path.join(repoB, '.claude', 'skills', 'foo', 'SKILL.md'), '# Foo B', 'utf8');
+    execFileSync('git', ['init'], { cwd: repoA, stdio: 'ignore' });
+    execFileSync('git', ['init'], { cwd: repoB, stdio: 'ignore' });
+    await fs.writeJson(path.join(configHome, 'config.json'), {
+      repos: {
+        a: { name: 'a', url: repoA, path: repoA },
+        b: { name: 'b', url: repoB, path: repoB },
+      },
+      currentRepo: 'a',
+    });
+
+    const distCli = path.resolve(process.cwd(), 'dist', 'index.js');
+    const env = {
+      ...process.env,
+      HOME: homeDir,
+      AIS_CONFIG_HOME: configHome,
+      XDG_CONFIG_HOME: path.join(homeDir, '.config'),
+      DOTANY_STATE_DIR: stateDir,
+    };
+
+    const runCli = (args: string[]) =>
+      JSON.parse(
+        execFileSync(process.execPath, [distCli, ...args], {
+          cwd: projectDir,
+          env,
+          encoding: 'utf8',
+        })
+      );
+
+    // Install foo from repoA as symlink
+    expect(runCli(['skills', 'add', 'foo', '--tools', 'claude', '--json']).ok).toBe(true);
+
+    // 1. Target exists and satisfies request -> skip: already-configured, changed: false
+    const satisfied = runCli(['skills', 'add', 'foo', '--tools', 'claude', '--dry-run', '--json']);
+    expect(satisfied.changed).toBe(false);
+    expect(satisfied.results[0]?.action).toBe('skip: already-configured');
+
+    // 2. Request link-mode switch to copy -> will-add, changed: true
+    const modeSwitch = runCli(['skills', 'add', 'foo', '--tools', 'claude', '--link-mode', 'copy', '--dry-run', '--json']);
+    expect(modeSwitch.changed).toBe(true);
+    expect(modeSwitch.results[0]?.action).toBe('will-add');
+
+    // 3. Request source switch to repoB -> will-add, changed: true
+    const sourceSwitch = runCli(['--target', repoB, 'skills', 'add', 'foo', '--tools', 'claude', '--dry-run', '--json']);
+    expect(sourceSwitch.changed).toBe(true);
+    expect(sourceSwitch.results[0]?.action).toBe('will-add');
+
+    // 4. Delete installed symlink while config entry remains -> will-add, changed: true
+    await fs.remove(path.join(projectDir, '.claude', 'skills', 'foo'));
+    const missingTarget = runCli(['skills', 'add', 'foo', '--tools', 'claude', '--dry-run', '--json']);
+    expect(missingTarget.changed).toBe(true);
+    expect(missingTarget.results[0]?.action).toBe('will-add');
+  });
 });

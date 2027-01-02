@@ -102,7 +102,7 @@ pnpm run verify:all     # 依次运行 test:fuzz、verify:tla、verify:lean
 ```
 
 <!-- AUTO-GENERATED:VITEST_STATS_ZH START -->
-完整测试套件：**69 个测试文件 / 561 项测试**（含 **3 套模糊测试 / 18 项模糊测试**），在 `AIS_VERIFY_INVARIANTS=1` 下全部通过。
+完整测试套件：**69 个测试文件 / 563 项测试**（含 **3 套模糊测试 / 18 项模糊测试**），在 `AIS_VERIFY_INVARIANTS=1` 下全部通过。
 <!-- AUTO-GENERATED:VITEST_STATS_ZH END -->
 
 ## 防漂移机制（模型 ↔ 代码 ↔ 文档）

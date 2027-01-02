@@ -1,6 +1,8 @@
 import os from 'os';
 import path from 'path';
+import fs from 'fs-extra';
 import chalk from 'chalk';
+import { computeContentHash, isEffectiveModeCompatible } from '../../dotany/index.js';
 import type { LinkMode } from '../../dotany/types.js';
 import { SyncAdapter } from '../../adapters/types.js';
 import { cliNameForTool } from '../../adapters/cli-groups.js';
@@ -79,13 +81,37 @@ export async function buildAddPreviewRow(
     action = 'skip: not-in-repo';
   } else {
     const targetAbs = path.resolve(projectRoot, targetRel);
-    const classified = await adapter.forProject(projectRoot, null, false, isGlobal, linkMode, true).classifyTarget(targetAbs);
+    const previewManager = adapter.forProject(projectRoot, null, false, isGlobal, linkMode, true);
+    const classified = await previewManager.classifyTarget(targetAbs);
+    const requestedMode = linkMode ?? previewManager.linkMode;
+    const requestedSourcePath = resolved
+      ? path.resolve(resolved.sourcePath)
+      : path.resolve(repo.path, dir, overrides.sourceDirOverride ?? name);
+
+    let targetSatisfiesRequest = false;
+    if (classified.kind === 'symlink') {
+      const [currentReal, requestedReal] = await Promise.all([
+        fs.realpath(classified.resolvedTarget).catch(() => path.resolve(classified.resolvedTarget)),
+        fs.realpath(requestedSourcePath).catch(() => requestedSourcePath),
+      ]);
+      targetSatisfiesRequest = isEffectiveModeCompatible(requestedMode, 'symlink')
+        && currentReal === requestedReal;
+    } else if (classified.kind === 'hardlink') {
+      targetSatisfiesRequest = classified.inSync
+        && isEffectiveModeCompatible(requestedMode, 'hardlink')
+        && path.resolve(classified.sourcePath) === requestedSourcePath;
+    } else if (classified.kind === 'managed-clean') {
+      targetSatisfiesRequest = isEffectiveModeCompatible(requestedMode, classified.meta.effectiveMode)
+        && path.resolve(classified.meta.sourcePath) === requestedSourcePath
+        && (await computeContentHash(requestedSourcePath).catch(() => null)) === classified.currentHash;
+    }
+
     if (classified.kind === 'unmanaged' || classified.kind === 'managed-modified') {
       action = 'skip: conflict';
       rowError = classified.kind === 'managed-modified'
         ? `Managed ${classified.meta.effectiveMode} at ${targetRel} has local user modifications — will not overwrite`
         : `Real file/directory already exists at ${targetRel} — will not overwrite`;
-    } else if (configured) {
+    } else if (configured && targetSatisfiesRequest) {
       action = 'skip: already-configured';
     } else {
       action = 'will-add';

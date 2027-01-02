@@ -4,7 +4,7 @@ import { exitWithCode } from '../runner.js';
 import { SyncAdapter } from '../../adapters/types.js';
 import { cliNameForTool } from '../../adapters/cli-groups.js';
 import { handleRemove } from '../../commands/handlers.js';
-import { ExitCode, PluginError } from '../errors.js';
+import { ConflictError, ExitCode, PluginError } from '../errors.js';
 import { emitCommandError, emitJson } from '../output.js';
 import { isJsonMode } from '../runtime.js';
 import {
@@ -24,7 +24,7 @@ export interface RemoveCmdOptions {
 
 interface RemoveOneNameResult {
   results: Array<{ tool: string; cliName: string; removed: boolean; removedFrom: string[]; error?: string }>;
-  errors: Array<{ entry: string; error: string }>;
+  errors: Array<{ entry: string; error: string; code?: string; path?: string }>;
   removed: number;
   skipped: number;
 }
@@ -55,7 +55,13 @@ async function removeOneName(
       results.push({ tool: adapter.tool, cliName, removed: result.removedFrom.length > 0, removedFrom: result.removedFrom });
     } catch (error: any) {
       if (error instanceof PluginError) throw error;
-      errors.push({ entry: `${cliName}/${name}`, error: error.message });
+      const isConflict = error instanceof ConflictError;
+      errors.push({
+        entry: `${cliName}/${name}`,
+        error: error.message,
+        code: isConflict ? 'TARGET_CONFLICT' : 'RUNTIME_ERROR',
+        ...(isConflict && error.path ? { path: error.path } : {}),
+      });
       results.push({ tool: adapter.tool, cliName, removed: false, removedFrom: [], error: error.message });
       if (!options.json) {
         console.error(chalk.red(`${cliName}: ${error.message}`));
@@ -99,7 +105,12 @@ export async function runRemove(
     }
 
     const useJson = Boolean(options.json || isJsonMode());
-    const exitCode = combined.errors.length > 0 ? ExitCode.GENERAL_ERROR : ExitCode.SUCCESS;
+    const hasGeneralErrors = combined.errors.some(e => e.code !== 'TARGET_CONFLICT');
+    const exitCode = hasGeneralErrors
+      ? ExitCode.GENERAL_ERROR
+      : combined.errors.length > 0
+        ? ExitCode.CONFLICT
+        : ExitCode.SUCCESS;
     if (useJson) {
       emitJson({
         ok: exitCode === ExitCode.SUCCESS,
@@ -109,7 +120,7 @@ export async function runRemove(
         changed: combined.removed > 0,
         exitCode,
         results: combined.results,
-        errors: combined.errors.map(e => ({ code: 'RUNTIME_ERROR', entry: e.entry, message: e.error, error: e.error })),
+        errors: combined.errors.map(e => ({ code: e.code ?? 'RUNTIME_ERROR', entry: e.entry, message: e.error, error: e.error, ...(e.path ? { path: e.path } : {}) })),
         removed: combined.removed,
         skipped: combined.skipped
       });

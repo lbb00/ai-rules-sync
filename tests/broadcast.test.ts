@@ -184,8 +184,14 @@ describe('buildAddPreviewRow already-configured detection with suffix variants',
       version: 1,
       claude: { rules: { 'ts-style.md': repo().url } }
     });
+    await fs.ensureDir(path.join(projectPath, adapter.targetDir));
+    await fs.symlink(
+      path.join(repoDir, adapter.defaultSourceDir, 'ts-style.md'),
+      path.join(projectPath, adapter.targetDir, 'ts-style.md')
+    );
 
     const row = await buildAddPreviewRow(adapter, repo(), 'ts-style', undefined, false);
+    expect(row.configured).toBe(true);
     expect(row.action).toBe('skip: already-configured');
   });
 
@@ -426,8 +432,10 @@ describe('buildAddPreviewRow agents-md config-key detection', () => {
       version: 1,
       agentsMd: { file: { 'AGENTS.md': repo().url } }
     });
+    await fs.symlink(path.join(repoDir, 'AGENTS.md'), path.join(projectPath, 'AGENTS.md'));
 
     const row = await buildAddPreviewRow(adapter, repo(), 'AGENTS.md', undefined, false);
+    expect(row.configured).toBe(true);
     expect(row.action).toBe('skip: already-configured');
   });
 
