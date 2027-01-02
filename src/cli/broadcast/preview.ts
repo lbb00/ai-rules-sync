@@ -1,5 +1,7 @@
+import os from 'os';
 import path from 'path';
 import chalk from 'chalk';
+import type { LinkMode } from '../../dotany/types.js';
 import { SyncAdapter } from '../../adapters/types.js';
 import { cliNameForTool } from '../../adapters/cli-groups.js';
 import {
@@ -26,7 +28,7 @@ export interface AddPreviewRow {
   sourceDir: string;
   hit: boolean;
   configured: boolean;
-  action: 'will-add' | 'skip: not-in-repo' | 'skip: already-configured';
+  action: 'will-add' | 'skip: not-in-repo' | 'skip: already-configured' | 'skip: conflict';
   /** Actual resolved target filename (applying suffix and targetName overrides just like DotfileManager.add) */
   targetName: string;
   targetPath: string;
@@ -46,7 +48,8 @@ export async function buildAddPreviewRow(
   repo: RepoConfig,
   name: string,
   alias: string | undefined,
-  isGlobal: boolean
+  isGlobal: boolean,
+  linkMode?: LinkMode
 ): Promise<AddPreviewRow> {
   const repoConfig = await getRepoSourceConfig(repo.path);
   const { dir, origin } = resolveSourceDir(repoConfig, adapter.tool, adapter.subtype, adapter.defaultSourceDir);
@@ -65,16 +68,28 @@ export async function buildAddPreviewRow(
     ?? (resolved && adapter.resolveTargetName
       ? adapter.resolveTargetName(name, alias, resolved.suffix)
       : configKey);
-  const projectConfig = isGlobal ? await getUserProjectConfig() : await getCombinedProjectConfig(process.cwd());
+  const projectRoot = isGlobal ? os.homedir() : process.cwd();
+  const projectConfig = isGlobal ? await getUserProjectConfig() : await getCombinedProjectConfig(projectRoot);
   const configured = isEntryConfigured(projectConfig, adapter, configKey);
+  const targetRel = path.join(adapterTargetDir(adapter, isGlobal), targetName);
 
   let action: AddPreviewRow['action'];
+  let rowError = resolveError;
   if (!hit) {
     action = 'skip: not-in-repo';
-  } else if (configured) {
-    action = 'skip: already-configured';
   } else {
-    action = 'will-add';
+    const targetAbs = path.resolve(projectRoot, targetRel);
+    const classified = await adapter.forProject(projectRoot, null, false, isGlobal, linkMode, true).classifyTarget(targetAbs);
+    if (classified.kind === 'unmanaged' || classified.kind === 'managed-modified') {
+      action = 'skip: conflict';
+      rowError = classified.kind === 'managed-modified'
+        ? `Managed ${classified.meta.effectiveMode} at ${targetRel} has local user modifications — will not overwrite`
+        : `Real file/directory already exists at ${targetRel} — will not overwrite`;
+    } else if (configured) {
+      action = 'skip: already-configured';
+    } else {
+      action = 'will-add';
+    }
   }
 
   return {
@@ -86,8 +101,8 @@ export async function buildAddPreviewRow(
     configured,
     action,
     targetName,
-    targetPath: path.join(adapterTargetDir(adapter, isGlobal), targetName),
-    ...(resolveError ? { error: resolveError } : {})
+    targetPath: targetRel,
+    ...(rowError ? { error: rowError } : {})
   };
 }
 

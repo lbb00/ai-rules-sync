@@ -295,4 +295,54 @@ describe('Codex review round-2 regressions', () => {
       else process.env.DOTANY_STATE_DIR = prevStateDir;
     }
   });
+
+  it('add --target <unregistered-local-path> --dry-run does not mutate global config, and broadcast add --dry-run detects unmanaged conflicts with exit code 3', async () => {
+    const root = await makeTempDir('ais-r5-dryrun-readonly-conflict-');
+    const configHome = path.join(root, 'config-home');
+    const stateDir = path.join(root, 'ais-state');
+    const repoDir = path.join(root, 'unregistered-repo');
+    const projectDir = path.join(root, 'project');
+    await fs.ensureDir(path.join(repoDir, '.claude', 'rules'));
+    await fs.ensureDir(path.join(repoDir, '.claude', 'skills', 'foo'));
+    await fs.writeFile(path.join(repoDir, '.claude', 'rules', 'bar.md'), '# Bar', 'utf8');
+    await fs.writeFile(path.join(repoDir, '.claude', 'skills', 'foo', 'SKILL.md'), '# Foo skill', 'utf8');
+    await fs.ensureDir(path.join(projectDir, '.claude', 'skills', 'foo'));
+    await fs.writeFile(path.join(projectDir, '.claude', 'skills', 'foo', 'SKILL.md'), 'unmanaged-user-skill', 'utf8');
+
+    const distCli = path.resolve(__dirname, '../../dist/index.js');
+    const env = { ...process.env, AIS_CONFIG_HOME: configHome, DOTANY_STATE_DIR: stateDir };
+
+    // 1. --target <unregistered-local-path> with --dry-run must NOT write global config.json
+    const dryDirectOut = execFileSync(
+      process.execPath,
+      [distCli, '--target', repoDir, 'claude', 'rules', 'add', 'bar', '--dry-run', '--json'],
+      { cwd: projectDir, env, encoding: 'utf8' }
+    );
+    const dryDirect = JSON.parse(dryDirectOut);
+    expect(dryDirect.ok).toBe(true);
+    expect(dryDirect.actions[0]?.status).toBe('will-do');
+    expect(await fs.pathExists(path.join(configHome, 'config.json'))).toBe(false);
+
+    // 2. Broadcast skills add --dry-run --json must detect unmanaged .claude/skills/foo and exit with code 3
+    let exitStatus = 0;
+    let stdout = '';
+    try {
+      execFileSync(
+        process.execPath,
+        [distCli, '--target', repoDir, 'skills', 'add', 'foo', '--tools', 'claude', '--dry-run', '--json'],
+        { cwd: projectDir, env, encoding: 'utf8' }
+      );
+    } catch (err: any) {
+      exitStatus = err.status;
+      stdout = String(err.stdout ?? '');
+    }
+    expect(exitStatus).toBe(ExitCode.CONFLICT);
+    const dryBroadcast = JSON.parse(stdout);
+    expect(dryBroadcast.ok).toBe(false);
+    expect(dryBroadcast.exitCode).toBe(ExitCode.CONFLICT);
+    expect(dryBroadcast.results[0]?.action).toBe('skip: conflict');
+    expect(dryBroadcast.errors[0]?.code).toBe('TARGET_CONFLICT');
+    // Still zero mutation of global config.json
+    expect(await fs.pathExists(path.join(configHome, 'config.json'))).toBe(false);
+  });
 });

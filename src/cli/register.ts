@@ -64,7 +64,7 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
       const useJson = Boolean(cmdOptions.json || programOpts().json || isJsonMode());
       try {
         const linkMode = parseLinkModeOption(cmdOptions.linkMode);
-        const repo = await getTargetRepo(programOpts());
+        const repo = await getTargetRepo({ ...programOpts(), readOnly: Boolean(cmdOptions.dryRun) });
         const isUser = Boolean(cmdOptions.global || cmdOptions.user);
         const projectPath = isUser ? os.homedir() : process.cwd();
 
@@ -407,7 +407,7 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
       const useJson = Boolean(cmdOptions.json || programOpts().json || isJsonMode());
       try {
         const linkMode = parseLinkModeOption(cmdOptions.linkMode);
-        const repo = await getTargetRepo(programOpts());
+        const repo = await getTargetRepo({ ...programOpts(), readOnly: Boolean(cmdOptions.dryRun) });
         const ctx = {
           projectPath: process.cwd(),
           repo,

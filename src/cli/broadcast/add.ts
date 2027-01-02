@@ -168,7 +168,7 @@ export async function runAdd(
       verb: 'add',
       args: [names[0], alias]
     });
-    const repo = await getTargetRepo(program.opts());
+    const repo = await getTargetRepo({ ...program.opts(), readOnly: Boolean(options.dryRun) });
 
     const useJson = Boolean(options.json || program.opts().json || isJsonMode());
     const effectiveOptions = { ...options, json: useJson };
@@ -185,13 +185,19 @@ export async function runAdd(
         logger: getLogger(),
       };
       await pluginRegistry.runBeforeHook('beforeAdd', { ...dryHookBase, phase: 'before' });
+      const dryLinkMode = parseLinkModeOption((options as any).linkMode);
       const rowsByName = await Promise.all(names.map(n =>
-        Promise.all(targets.map(adapter => buildAddPreviewRow(adapter, repo, n, alias, isGlobal)))
+        Promise.all(targets.map(adapter => buildAddPreviewRow(adapter, repo, n, alias, isGlobal, dryLinkMode)))
       ));
       const rows = rowsByName.flat();
       await pluginRegistry.runAfterHook('afterAdd', { ...dryHookBase, phase: 'after', results: rows });
       const strictFailures = selectStrictFailures(rows, effectiveOptions.strict);
-      const dryExitCode = strictFailures.length > 0 ? ExitCode.GENERAL_ERROR : ExitCode.SUCCESS;
+      const conflictRows = rows.filter(r => r.action === 'skip: conflict');
+      const dryExitCode = strictFailures.length > 0
+        ? ExitCode.GENERAL_ERROR
+        : conflictRows.length > 0
+          ? ExitCode.CONFLICT
+          : ExitCode.SUCCESS;
 
       if (useJson) {
         emitJson({
@@ -202,12 +208,21 @@ export async function runAdd(
           changed: rows.some(r => r.action === 'will-add'),
           exitCode: dryExitCode,
           results: rows,
-          errors: strictFailures.map(r => ({
-            code: 'ENTRY_NOT_FOUND',
-            tool: r.tool,
-            message: r.error ?? 'not found in repository',
-            error: r.error ?? 'not found in repository',
-          })),
+          errors: [
+            ...strictFailures.map(r => ({
+              code: 'ENTRY_NOT_FOUND',
+              tool: r.tool,
+              message: r.error ?? 'not found in repository',
+              error: r.error ?? 'not found in repository',
+            })),
+            ...conflictRows.map(r => ({
+              code: 'TARGET_CONFLICT',
+              tool: r.tool,
+              path: r.targetPath,
+              message: r.error ?? `Real file/directory already exists at ${r.targetPath} — will not overwrite`,
+              error: r.error ?? `Real file/directory already exists at ${r.targetPath} — will not overwrite`,
+            })),
+          ],
           installed: rows.filter(r => r.action === 'will-add').length,
           skipped: rows.filter(r => r.action !== 'will-add').length
         });
@@ -229,8 +244,8 @@ export async function runAdd(
         }
       }
 
-      if (strictFailures.length > 0) {
-        exitWithCode(1);
+      if (dryExitCode !== ExitCode.SUCCESS) {
+        exitWithCode(dryExitCode);
       }
       return;
     }

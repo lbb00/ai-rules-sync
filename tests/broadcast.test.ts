@@ -1,7 +1,7 @@
 import os from 'os';
 import path from 'path';
 import fs from 'fs-extra';
-import { describe, expect, it, afterEach, beforeEach } from 'vitest';
+import { describe, expect, it, afterEach, beforeEach , vi } from 'vitest';
 import { resolveScopeAdapters, buildAddPreviewRow, selectStrictFailures } from '../src/cli/broadcast.js';
 import { BROADCAST_GROUPS, cliNameForTool } from '../src/adapters/cli-groups.js';
 import { adapterRegistry, getAdapter } from '../src/adapters/index.js';
@@ -316,11 +316,17 @@ describe('buildAddPreviewRow honors sourceFileOverride', () => {
     });
     await fs.ensureDir(path.join(repoDir, 'common'));
     await fs.writeFile(path.join(repoDir, 'common', 'AGENTS.md'), '# shared');
-    // no CLAUDE.md written anywhere
-
-    const row = await buildAddPreviewRow(adapter, repo(), 'CLAUDE', undefined, false);
-    expect(row.hit).toBe(true);
-    expect(row.action).toBe('will-add');
+    // Run preview against an empty temp project directory (repo root has its own CLAUDE.md)
+    const emptyProjDir = await fs.mkdtemp(path.join(os.tmpdir(), 'ais-broadcast-empty-proj-'));
+    const cwdSpy = vi.spyOn(process, 'cwd').mockReturnValue(emptyProjDir);
+    try {
+      const row = await buildAddPreviewRow(adapter, repo(), 'CLAUDE', undefined, false);
+      expect(row.hit).toBe(true);
+      expect(row.action).toBe('will-add');
+    } finally {
+      cwdSpy.mockRestore();
+      await fs.remove(emptyProjDir);
+    }
   });
 });
 

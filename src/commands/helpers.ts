@@ -12,7 +12,7 @@ import { isLocalPath, resolveLocalPath } from '../utils.js';
 /**
  * Get the target repository based on CLI options
  */
-export async function getTargetRepo(options: { target?: string }): Promise<RepoConfig> {
+export async function getTargetRepo(options: { target?: string; readOnly?: boolean }): Promise<RepoConfig> {
   const config = await getConfig();
 
   if (options.target) {
@@ -32,6 +32,10 @@ export async function getTargetRepo(options: { target?: string }): Promise<RepoC
             return repo;
           }
         }
+      }
+
+      if (options.readOnly) {
+        throw new Error(`Repository URL "${target}" is not configured locally and cannot be cloned during --dry-run. Run "ais use ${target}" first.`);
       }
 
       // Not found, add it
@@ -82,6 +86,10 @@ export async function getTargetRepo(options: { target?: string }): Promise<RepoC
           }
         }
 
+        if (options.readOnly) {
+          return { name, url: remoteUrl, path: resolvedPath };
+        }
+
         if (await fs.pathExists(symlinkPath)) {
           const stat = await fs.lstat(symlinkPath);
           if (stat.isSymbolicLink()) {
@@ -118,12 +126,16 @@ export async function getTargetRepo(options: { target?: string }): Promise<RepoC
           if (path.resolve(repo.path) === path.resolve(resolvedPath)) return repo;
         }
       }
+      const url = remoteUrl || resolvedPath;
+      if (options.readOnly) {
+        const name = path.basename(resolvedPath) || 'local-repo';
+        return { name, url, path: resolvedPath };
+      }
       console.log(chalk.blue(`Using local repository at ${resolvedPath}`));
       let name = path.basename(resolvedPath) || 'local-repo';
       if (config.repos && config.repos[name] && config.repos[name].path !== resolvedPath) {
         name = `${name}-${Date.now()}`;
       }
-      const url = remoteUrl || resolvedPath;
       const newRepo: RepoConfig = { name, url, path: resolvedPath };
       await setConfig({ repos: { ...(config.repos || {}), [name]: newRepo } });
       await cloneOrUpdateRepo(newRepo);
