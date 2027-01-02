@@ -99,6 +99,91 @@ function canonicalizeIfExists(p: string): string {
   }
 }
 
+function parsePackageSpecifier(specifier: string): { pkgName: string; subpath: string } | null {
+  if (!specifier || specifier.startsWith('.') || path.isAbsolute(specifier) || specifier.startsWith('node:')) {
+    return null;
+  }
+  const parts = specifier.split('/');
+  if (specifier.startsWith('@')) {
+    if (parts.length < 2) return null;
+    const pkgName = `${parts[0]}/${parts[1]}`;
+    const rest = parts.slice(2).join('/');
+    return { pkgName, subpath: rest ? `./${rest}` : '.' };
+  }
+  const pkgName = parts[0]!;
+  const rest = parts.slice(1).join('/');
+  return { pkgName, subpath: rest ? `./${rest}` : '.' };
+}
+
+function resolveExportCondition(target: unknown): string | null {
+  if (typeof target === 'string') return target;
+  if (Array.isArray(target)) {
+    for (const item of target) {
+      const found = resolveExportCondition(item);
+      if (found) return found;
+    }
+    return null;
+  }
+  if (target && typeof target === 'object') {
+    const obj = target as Record<string, unknown>;
+    for (const key of ['import', 'node', 'default']) {
+      if (key in obj) {
+        const found = resolveExportCondition(obj[key]);
+        if (found) return found;
+      }
+    }
+  }
+  return null;
+}
+
+function resolveEsmPackageFromDir(specifier: string, startDir: string): string | null {
+  const parsed = parsePackageSpecifier(specifier);
+  if (!parsed) return null;
+  let dir = path.resolve(startDir);
+  while (true) {
+    const pkgDir = path.join(dir, 'node_modules', ...parsed.pkgName.split('/'));
+    const pkgJsonPath = path.join(pkgDir, 'package.json');
+    if (fs.existsSync(pkgJsonPath)) {
+      try {
+        const pkg = fs.readJsonSync(pkgJsonPath) as Record<string, unknown>;
+        let relEntry: string | null = null;
+        if (pkg.exports !== undefined) {
+          if (typeof pkg.exports === 'string' && parsed.subpath === '.') {
+            relEntry = pkg.exports;
+          } else if (pkg.exports && typeof pkg.exports === 'object' && !Array.isArray(pkg.exports)) {
+            const expObj = pkg.exports as Record<string, unknown>;
+            if (parsed.subpath in expObj) {
+              relEntry = resolveExportCondition(expObj[parsed.subpath]);
+            } else if (parsed.subpath === '.' && !Object.keys(expObj).some(k => k.startsWith('.'))) {
+              relEntry = resolveExportCondition(expObj);
+            }
+          }
+        } else if (parsed.subpath === '.') {
+          relEntry = typeof pkg.module === 'string'
+            ? pkg.module
+            : typeof pkg.main === 'string'
+              ? pkg.main
+              : './index.js';
+        } else {
+          relEntry = parsed.subpath;
+        }
+        if (relEntry) {
+          const candidate = canonicalizeIfExists(path.resolve(pkgDir, relEntry));
+          if (fs.existsSync(candidate)) {
+            return candidate;
+          }
+        }
+      } catch {
+        // Ignore malformed package.json and continue walking up
+      }
+    }
+    const parent = path.dirname(dir);
+    if (parent === dir) break;
+    dir = parent;
+  }
+  return null;
+}
+
 function resolvePluginSpecifier(specifier: string, sourceFile: string): { importUrl: string; resolvedPath?: string } {
   if (specifier.startsWith('file://')) {
     try {
@@ -119,10 +204,14 @@ function resolvePluginSpecifier(specifier: string, sourceFile: string): { import
   }
   try {
     const req = createRequire(sourceFile);
-    const resolved = req.resolve(specifier);
+    const resolved = canonicalizeIfExists(req.resolve(specifier));
     return { importUrl: pathToFileURL(resolved).href, resolvedPath: resolved };
   } catch {
-    // Fall back to Node ESM specifier resolution (e.g. exports-only ESM package)
+    const esmResolved = resolveEsmPackageFromDir(specifier, path.dirname(sourceFile));
+    if (esmResolved) {
+      return { importUrl: pathToFileURL(esmResolved).href, resolvedPath: esmResolved };
+    }
+    // Final fallback to Node ESM specifier resolution
     return { importUrl: specifier };
   }
 }

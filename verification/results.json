@@ -8,7 +8,7 @@
   },
   "vitest": {
     "files": 69,
-    "tests": 558
+    "tests": 560
   },
   "fuzz": {
     "suites": 3,

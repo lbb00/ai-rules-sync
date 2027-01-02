@@ -192,7 +192,7 @@ AIS 1.0 支持轻量级 ESM 插件（`import { definePlugin } from 'ai-rules-syn
 <!-- AUTO-GENERATED:VERIFICATION_SUMMARY_ZH START -->
 | 层次 | 位置 | 结果 |
 |---|---|---|
-| 属性测试与有状态模糊测试（`fast-check` + Vitest） | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 3 套模糊测试（18 项）；全仓 69 个 Vitest 文件 / 558 项测试 |
+| 属性测试与有状态模糊测试（`fast-check` + Vitest） | [`src/__tests__/fuzz/`](./src/__tests__/fuzz) | 3 套模糊测试（18 项）；全仓 69 个 Vitest 文件 / 560 项测试 |
 | TLA+ / TLC 模型检测 | [`SyncEngine.tla`](./verification/tla/SyncEngine.tla) 与 [`DotfileAnySync.tla`](./verification/tla/DotfileAnySync.tla) | `SyncEngine`：166,718 状态（31,519 唯一），6 项不变式；`DotfileAnySync`：1,641,081 状态（243,800 唯一），10 项不变式，均 0 违例 |
 | Lean 4 机器检查证明 | [`verification/lean/`](./verification/lean) | 39 条定理，0 个 `sorry`（Lean v4.14.0） |
 | 适配器一手源码核验 | [`verification/tool-source-audit.md`](./verification/tool-source-audit.md) | 84 个工具 / 241 个适配器，对照工具源码、安装包或官方文档核验 |

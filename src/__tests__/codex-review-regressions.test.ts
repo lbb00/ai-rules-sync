@@ -10,6 +10,7 @@ import { buildAddPreviewRow } from '../cli/broadcast/preview.js';
 import { previewInstallEntriesForAdapter } from '../commands/install/project.js';
 import { execFileSync } from 'node:child_process';
 import { setConfig } from '../config.js';
+import { loadPlugins, pluginRegistry } from '../plugins/index.js';
 
 const tempDirs: string[] = [];
 
@@ -392,6 +393,84 @@ describe('Codex review round-2 regressions', () => {
     } finally {
       if (prevStateDir === undefined) delete process.env.DOTANY_STATE_DIR;
       else process.env.DOTANY_STATE_DIR = prevStateDir;
+    }
+  });
+
+  it('retains managed state when manifest-free unstow() refuses to remove a modified copy so unstow({ force: true }) succeeds later', async () => {
+    const root = await makeTempDir('ais-r7-unstow-state-');
+    const sourceDir = path.join(root, 'src');
+    const targetRoot = path.join(root, 'proj');
+    const stateDir = path.join(root, 'ais-state');
+    await fs.ensureDir(sourceDir);
+    await fs.ensureDir(targetRoot);
+    await fs.writeFile(path.join(sourceDir, 'rule.md'), 'original-v1', 'utf8');
+
+    const prevStateDir = process.env.DOTANY_STATE_DIR;
+    process.env.DOTANY_STATE_DIR = stateDir;
+    try {
+      const manager = dotfile.create({
+        name: 'stow-retain-state',
+        source: new FileSystemSource(sourceDir),
+        targetRoot,
+        targetDir: '.rules',
+        linkMode: 'copy',
+      });
+
+      const stowed = await manager.stow();
+      expect(stowed).toHaveLength(1);
+      const targetPath = stowed[0]!.targetPath;
+
+      // User modifies the stowed copy locally
+      await fs.writeFile(targetPath, 'user-edit', 'utf8');
+
+      // unstow() without force preserves the file AND retains managed ownership metadata
+      await manager.unstow();
+      expect(await fs.readFile(targetPath, 'utf8')).toBe('user-edit');
+      const clsAfterUnstow = await manager.classifyTarget(targetPath);
+      expect(clsAfterUnstow.kind).toBe('managed-modified');
+
+      // Explicit force unstow() can now remove it cleanly
+      await manager.unstow({ force: true });
+      expect(await fs.pathExists(targetPath)).toBe(false);
+    } finally {
+      if (prevStateDir === undefined) delete process.env.DOTANY_STATE_DIR;
+      else process.env.DOTANY_STATE_DIR = prevStateDir;
+    }
+  });
+
+  it('resolves import-only ESM npm plugins relative to their declaring config directory', async () => {
+    const root = await makeTempDir('ais-r7-esm-only-plugin-');
+    const projectDir = path.join(root, 'proj');
+    const pkgDir = path.join(projectDir, 'node_modules', 'ais-test-esm-only-plugin');
+    await fs.ensureDir(pkgDir);
+    await fs.writeJson(path.join(pkgDir, 'package.json'), {
+      name: 'ais-test-esm-only-plugin',
+      version: '1.0.0',
+      type: 'module',
+      exports: {
+        '.': {
+          import: './entry.mjs',
+        },
+      },
+    });
+    await fs.writeFile(
+      path.join(pkgDir, 'entry.mjs'),
+      "export default { name: 'ais-test-esm-only-plugin', version: '1.0.0' };\n",
+      'utf8'
+    );
+    await fs.writeJson(path.join(projectDir, 'ai-rules-sync.local.json'), {
+      version: 1,
+      plugins: ['ais-test-esm-only-plugin'],
+    });
+
+    pluginRegistry.reset();
+    try {
+      const records = await loadPlugins({ cwd: projectDir });
+      expect(records).toHaveLength(1);
+      expect(records[0]?.status).toBe('loaded');
+      expect(records[0]?.name).toBe('ais-test-esm-only-plugin');
+    } finally {
+      pluginRegistry.reset();
     }
   });
 });

@@ -27,7 +27,6 @@ import {
     assertSafeTargetPath,
     classifyExistingTarget,
     findWithCommonSuffix,
-    getStateKey,
     pathExistsNoFollow,
     type TargetClassification,
 } from './target-safety.js';
@@ -351,7 +350,7 @@ export class DotfileManager {
                 await assertSafeTargetPath(absoluteRoot, targetPath);
                 const res = await doUnlink(this.linkCtx, targetPath, { force: options.force });
                 if (res.conflict) {
-                    await this.stateStore.delete(getStateKey(this.targetRoot, targetPath));
+                    this.log.warn(chalk.yellow(`Warning: "${targetPath}" has local user modifications and was preserved. Pass force: true to delete a modified managed copy.`));
                 }
             }
         } else {
