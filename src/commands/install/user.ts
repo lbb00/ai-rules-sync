@@ -6,7 +6,7 @@ import path from 'path';
 import chalk from 'chalk';
 import type { SyncAdapter } from '../../adapters/types.js';
 import { getConfig, getUserConfigPath, getUserProjectConfig } from '../../config.js';
-import { computeContentHash } from '../../dotany/index.js';
+import { computeContentHash, isEffectiveModeCompatible } from '../../dotany/index.js';
 import type { LinkMode } from '../../dotany/types.js';
 import {
   getConfigSectionWithFallback,
@@ -70,11 +70,17 @@ export async function installUserEntriesForAdapter(
                 });
                 console.log(chalk.red(`[DRY RUN] conflict  ${adapter.tool}/${adapter.subtype} ${key} -> ${expectedTargetPath}`));
             } else if (
-                classified.kind === 'symlink'
-                || (classified.kind === 'hardlink' && classified.inSync)
-                || (
-                    classified.kind === 'managed-clean'
-                    && (await computeContentHash(classified.meta.sourcePath).catch(() => null)) === classified.currentHash
+                (() => {
+                    const entryLinkMode = typeof value === 'object' && value.linkMode ? value.linkMode : undefined;
+                    const requestedMode = options.linkMode ?? entryLinkMode ?? userMgr.linkMode;
+                    if (classified.kind === 'symlink') return isEffectiveModeCompatible(requestedMode, 'symlink');
+                    if (classified.kind === 'hardlink') return classified.inSync && isEffectiveModeCompatible(requestedMode, 'hardlink');
+                    if (classified.kind === 'managed-clean') return isEffectiveModeCompatible(requestedMode, classified.meta.effectiveMode);
+                    return false;
+                })()
+                && (
+                    classified.kind !== 'managed-clean'
+                    || (await computeContentHash(classified.meta.sourcePath).catch(() => null)) === classified.currentHash
                 )
             ) {
                 report.noop++;

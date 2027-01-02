@@ -7,7 +7,7 @@ import os from 'os';
 import { exitWithCode } from './runner.js';
 import { addAddAllOptions, finalizeAddAllResult, finalizeInstallReport, parseSourceDirOption, runRespectingJson } from './action-helpers.js';
 import path from 'path';
-import fs from 'fs-extra';
+import { computeContentHash, isEffectiveModeCompatible } from '../dotany/index.js';
 import { Command } from 'commander';
 import chalk from 'chalk';
 import { SyncAdapter } from '../adapters/types.js';
@@ -86,8 +86,20 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
           const resolvedTargetDir = cmdOptions.targetDir || (isUser ? (adapter.userTargetDir || adapter.targetDir) : adapter.targetDir);
           const targetRel = path.join(resolvedTargetDir, preview.targetName);
           const targetAbs = path.join(projectPath, targetRel);
-          const stat = await fs.lstat(targetAbs).catch(() => null);
-          const isConflict = Boolean(stat && !stat.isSymbolicLink());
+          const previewManager = adapter.forProject(projectPath, null, false, isUser, linkMode);
+          const classified = await previewManager.classifyTarget(targetAbs);
+          const isConflict = classified.kind === 'unmanaged' || classified.kind === 'managed-modified';
+          const requestedMode = linkMode ?? previewManager.linkMode;
+
+          let isAlreadyLinked = false;
+          if (classified.kind === 'symlink') {
+            isAlreadyLinked = isEffectiveModeCompatible(requestedMode, 'symlink');
+          } else if (classified.kind === 'hardlink') {
+            isAlreadyLinked = classified.inSync && isEffectiveModeCompatible(requestedMode, 'hardlink');
+          } else if (classified.kind === 'managed-clean') {
+            isAlreadyLinked = isEffectiveModeCompatible(requestedMode, classified.meta.effectiveMode)
+              && (await computeContentHash(classified.meta.sourcePath).catch(() => null)) === classified.currentHash;
+          }
 
           const action: ActionPlanItem = isConflict
             ? {
@@ -98,7 +110,9 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
                 sourcePath: preview.sourceDir,
                 targetPath: targetRel,
                 status: 'conflict',
-                reason: `Real file/directory already exists at ${targetRel} — will not overwrite`,
+                reason: classified.kind === 'managed-modified'
+                  ? `Managed ${classified.meta.effectiveMode} at ${targetRel} has local user modifications — will not overwrite`
+                  : `Real file/directory already exists at ${targetRel} — will not overwrite`,
               }
             : !preview.hit
               ? {
@@ -111,7 +125,7 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
                   status: 'error',
                   reason: preview.error || `Entry "${name}" not found in repository (${preview.sourceDir})`,
                 }
-              : preview.configured && stat?.isSymbolicLink()
+              : preview.configured && isAlreadyLinked
                 ? {
                     op: 'link',
                     tool: adapter.tool,

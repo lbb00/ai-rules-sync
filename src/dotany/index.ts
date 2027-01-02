@@ -21,6 +21,7 @@ export {
     computeContentHash,
     createLinkWithFallback,
     isEffectiveLinkMode,
+    isEffectiveModeCompatible,
     isHardlinkFallbackError,
     isSymlinkFallbackError,
     isValidLinkMode,

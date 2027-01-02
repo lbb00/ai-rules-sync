@@ -8,6 +8,7 @@ import { adapterRegistry } from '../adapters/index.js';
 import { handleRemove } from '../commands/handlers/remove.js';
 import { buildAddPreviewRow } from '../cli/broadcast/preview.js';
 import { previewInstallEntriesForAdapter } from '../commands/install/project.js';
+import { execFileSync } from 'node:child_process';
 import { setConfig } from '../config.js';
 
 const tempDirs: string[] = [];
@@ -151,11 +152,64 @@ describe('Codex review round-2 regressions', () => {
       expect(reportStale.noop).toBe(0);
       expect(reportStale.linked).toBe(1);
       expect(reportStale.actions[0]?.status).toBe('will-do');
+
+      // 3. Source matches, but explicit --link-mode symlink override differs from existing copy -> will-do
+      await fs.writeFile(srcFile, 'upstream-v1', 'utf8');
+      const reportModeSwitch = await previewInstallEntriesForAdapter(adapter, projectDir, {
+        quiet: true,
+        linkMode: 'symlink',
+      });
+      expect(reportModeSwitch.noop).toBe(0);
+      expect(reportModeSwitch.linked).toBe(1);
+      expect(reportModeSwitch.actions[0]?.status).toBe('will-do');
     } finally {
       if (prevConfigHome === undefined) delete process.env.AIS_CONFIG_HOME;
       else process.env.AIS_CONFIG_HOME = prevConfigHome;
       if (prevStateDir === undefined) delete process.env.DOTANY_STATE_DIR;
       else process.env.DOTANY_STATE_DIR = prevStateDir;
     }
+  });
+
+  it('add --dry-run --json classifies clean managed copies as noop (not conflict) and switches mode as will-do', async () => {
+    const root = await makeTempDir('ais-r3-add-dryrun-copy-');
+    const configHome = path.join(root, 'config-home');
+    const stateDir = path.join(root, 'ais-state');
+    const repoDir = path.join(root, 'repo');
+    const projectDir = path.join(root, 'project');
+    await fs.ensureDir(path.join(repoDir, '.claude', 'rules'));
+    await fs.ensureDir(projectDir);
+    await fs.writeFile(path.join(repoDir, '.claude', 'rules', 'foo.md'), '# Foo v1', 'utf8');
+
+    const distCli = path.resolve(__dirname, '../../dist/index.js');
+    const env = { ...process.env, AIS_CONFIG_HOME: configHome, DOTANY_STATE_DIR: stateDir };
+
+    execFileSync(process.execPath, [distCli, 'use', repoDir], { cwd: projectDir, env, encoding: 'utf8' });
+    execFileSync(process.execPath, [distCli, 'claude', 'rules', 'add', 'foo', '--link-mode', 'copy', '--json'], {
+      cwd: projectDir,
+      env,
+      encoding: 'utf8',
+    });
+
+    // Repeating with --link-mode copy --dry-run --json must succeed with noop (not TARGET_CONFLICT)
+    const dryCopyOut = execFileSync(
+      process.execPath,
+      [distCli, 'claude', 'rules', 'add', 'foo', '--link-mode', 'copy', '--dry-run', '--json'],
+      { cwd: projectDir, env, encoding: 'utf8' }
+    );
+    const dryCopy = JSON.parse(dryCopyOut);
+    expect(dryCopy.ok).toBe(true);
+    expect(dryCopy.exitCode).toBe(0);
+    expect(dryCopy.actions[0]?.status).toBe('noop');
+
+    // Switching to --link-mode symlink --dry-run --json must plan will-do
+    const drySymlinkOut = execFileSync(
+      process.execPath,
+      [distCli, 'claude', 'rules', 'add', 'foo', '--link-mode', 'symlink', '--dry-run', '--json'],
+      { cwd: projectDir, env, encoding: 'utf8' }
+    );
+    const drySymlink = JSON.parse(drySymlinkOut);
+    expect(drySymlink.ok).toBe(true);
+    expect(drySymlink.exitCode).toBe(0);
+    expect(drySymlink.actions[0]?.status).toBe('will-do');
   });
 });

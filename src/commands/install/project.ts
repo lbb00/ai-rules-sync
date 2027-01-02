@@ -4,7 +4,8 @@ import { isJsonMode } from '../../runtime.js';
 import chalk from 'chalk';
 import type { SyncAdapter } from '../../adapters/types.js';
 import { getConfig } from '../../config.js';
-import type { LinkMode, RepoResolverFn } from '../../dotany/types.js';
+import { isEffectiveModeCompatible, isValidLinkMode } from '../../dotany/index.js';
+import type { LinkMode, ManifestEntry, RepoResolverFn } from '../../dotany/types.js';
 import {
   createEmptyInstallReport,
   findOrCreateRepo,
@@ -19,7 +20,7 @@ import {
 export async function previewInstallEntriesForAdapter(
     adapter: SyncAdapter,
     projectPath: string,
-    options: { quiet?: boolean } = {}
+    options: { quiet?: boolean; linkMode?: LinkMode } = {}
 ): Promise<InstallReport> {
     const report = createEmptyInstallReport(true);
     const globalConfig = await getConfig();
@@ -34,10 +35,17 @@ export async function previewInstallEntriesForAdapter(
         return report;
     }
 
-    const diff = await manager.diff().catch(() => null);
+    const [diff, manifestEntries] = await Promise.all([
+        manager.diff().catch(() => null),
+        manager.readManifest().catch((): Record<string, ManifestEntry> => ({})),
+    ]);
     const staleAliases = new Set(diff?.toUpdate ?? []);
 
     for (const entry of status.entries) {
+        const manifestEntry = manifestEntries[entry.alias];
+        const entryLinkMode = isValidLinkMode(manifestEntry?.meta?.linkMode) ? manifestEntry.meta.linkMode : undefined;
+        const requestedMode = options.linkMode ?? entryLinkMode ?? manager.linkMode;
+        const modeCompatible = isEffectiveModeCompatible(requestedMode, entry.effectiveMode);
         if (entry.status === 'conflict') {
             const msg = `Real file/directory exists at ${entry.targetPath} — will not overwrite`;
             report.conflicts.push({
@@ -59,7 +67,7 @@ export async function previewInstallEntriesForAdapter(
             if (!options.quiet) {
                 console.log(chalk.red(`[DRY RUN] conflict  ${adapter.tool}/${adapter.subtype} ${entry.alias} -> ${entry.targetPath}`));
             }
-        } else if (entry.status === 'linked' && !staleAliases.has(entry.alias)) {
+        } else if (entry.status === 'linked' && !staleAliases.has(entry.alias) && modeCompatible) {
             report.noop++;
             report.actions.push({
                 op: 'link',
@@ -102,7 +110,7 @@ export async function installEntriesForAdapter(
     options: { quiet?: boolean; dryRun?: boolean; report?: InstallReport; linkMode?: LinkMode } = {}
 ): Promise<boolean> {
     if (options.dryRun) {
-        const part = await previewInstallEntriesForAdapter(adapter, projectPath, { quiet: options.quiet });
+        const part = await previewInstallEntriesForAdapter(adapter, projectPath, { quiet: options.quiet, linkMode: options.linkMode });
         if (options.report) mergeInstallReports(options.report, part);
         return part.actions.length > 0;
     }

@@ -18,6 +18,21 @@ export function isEffectiveLinkMode(value: unknown): value is EffectiveLinkMode 
     return value === 'symlink' || value === 'junction' || value === 'hardlink' || value === 'copy';
 }
 
+/**
+ * Returns true if an existing target materialized with effectiveMode satisfies requestedMode
+ * without needing re-materialization (mirrors doLink's idempotent no-op rules).
+ */
+export function isEffectiveModeCompatible(
+    requestedMode: LinkMode,
+    effectiveMode?: EffectiveLinkMode
+): boolean {
+    if (!effectiveMode) return false;
+    if (requestedMode === 'auto') return true;
+    if (requestedMode === 'symlink') return effectiveMode === 'symlink';
+    if (requestedMode === 'junction') return effectiveMode === 'junction' || effectiveMode === 'symlink';
+    return requestedMode === effectiveMode;
+}
+
 function getErrorCode(err: unknown): string | undefined {
     if (err && typeof err === 'object' && 'code' in err && typeof (err as { code?: unknown }).code === 'string') {
         return (err as { code: string }).code;
