@@ -8,6 +8,7 @@ import { adapterRegistry } from '../adapters/index.js';
 import { handleRemove } from '../commands/handlers/remove.js';
 import { buildAddPreviewRow } from '../cli/broadcast/preview.js';
 import { previewInstallEntriesForAdapter } from '../commands/install/project.js';
+import { runDoctor } from '../commands/doctor.js';
 import { execFileSync } from 'node:child_process';
 import { setConfig } from '../config.js';
 import { loadPlugins, pluginRegistry } from '../plugins/index.js';
@@ -897,5 +898,65 @@ describe('Codex review round-2 regressions', () => {
     expect(toolPayload.exitCode).toBe(ExitCode.GENERAL_ERROR);
     expect(toolPayload.errors).toHaveLength(1);
     expect(toolPayload.errors[0]?.code).toBe('INSTALL_ERROR');
+  });
+  it('runDoctor does not run git pull on directory-mode repositories with upstream commits', async () => {
+    const root = await makeTempDir('ais-r12-doctor-no-pull-');
+    const remoteBare = path.join(root, 'remote.git');
+    const seedDir = path.join(root, 'seed');
+    const localClone = path.join(root, 'local-clone');
+    const projectDir = path.join(root, 'project');
+
+    const gitEnv = {
+      ...process.env,
+      GIT_AUTHOR_NAME: 'Test',
+      GIT_AUTHOR_EMAIL: 'test@example.com',
+      GIT_COMMITTER_NAME: 'Test',
+      GIT_COMMITTER_EMAIL: 'test@example.com',
+    };
+    const git = (args: string[], cwd: string) =>
+      execFileSync('git', args, { cwd, env: gitEnv, encoding: 'utf8' }).trim();
+
+    await fs.ensureDir(remoteBare);
+    await fs.ensureDir(projectDir);
+    git(['init', '--bare'], remoteBare);
+    git(['clone', remoteBare, seedDir], root);
+    await fs.ensureDir(path.join(seedDir, '.claude', 'skills', 'alpha'));
+    await fs.writeFile(path.join(seedDir, '.claude', 'skills', 'alpha', 'SKILL.md'), '# v1', 'utf8');
+    git(['add', '.'], seedDir);
+    git(['commit', '-m', 'v1'], seedDir);
+    git(['push', 'origin', 'HEAD'], seedDir);
+
+    // Local clone at v1
+    git(['clone', remoteBare, localClone], root);
+    const v1Sha = git(['rev-parse', 'HEAD'], localClone);
+
+    // Advance upstream to v2
+    await fs.writeFile(path.join(seedDir, '.claude', 'skills', 'alpha', 'SKILL.md'), '# v2', 'utf8');
+    git(['add', '.'], seedDir);
+    git(['commit', '-m', 'v2'], seedDir);
+    git(['push', 'origin', 'HEAD'], seedDir);
+
+    // Configure project with symlink to localClone's alpha skill
+    const adapter = adapterRegistry.get('claude', 'skills')!;
+    await fs.writeJson(path.join(projectDir, 'ai-rules-sync.json'), {
+      version: 1,
+      claude: { skills: { alpha: remoteBare } },
+    });
+    await fs.ensureDir(path.join(projectDir, '.claude', 'skills'));
+    await fs.symlink(
+      path.join(localClone, '.claude', 'skills', 'alpha'),
+      path.join(projectDir, '.claude', 'skills', 'alpha')
+    );
+
+    const report = await runDoctor(
+      [adapter],
+      projectDir,
+      { r: { name: 'r', url: remoteBare, path: localClone } },
+      { user: false }
+    );
+    expect(report.counts.ok).toBe(1);
+    // Crucial: localClone MUST still be at v1Sha (no git pull executed by doctor!)
+    expect(git(['rev-parse', 'HEAD'], localClone)).toBe(v1Sha);
+    expect(await fs.readFile(path.join(localClone, '.claude', 'skills', 'alpha', 'SKILL.md'), 'utf8')).toBe('# v1');
   });
 });

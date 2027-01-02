@@ -46,7 +46,7 @@ async function checkAdapter(
     resolver: RepoResolverFn,
     scope: 'project' | 'user'
 ): Promise<DoctorEntryResult[]> {
-    const manager = adapter.forProject(projectPath, resolver, false, scope === 'user');
+    const manager = adapter.forProject(projectPath, resolver, false, scope === 'user', undefined, true);
     const statusResult = await manager.status();
     if (statusResult.entries.length === 0) return [];
 

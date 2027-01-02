@@ -87,7 +87,7 @@ export function registerAdapterCommands(options: RegisterCommandsOptions): void 
           const resolvedTargetDir = cmdOptions.targetDir || (isUser ? (adapter.userTargetDir || adapter.targetDir) : adapter.targetDir);
           const targetRel = path.join(resolvedTargetDir, preview.targetName);
           const targetAbs = path.join(projectPath, targetRel);
-          const previewManager = adapter.forProject(projectPath, null, false, isUser, linkMode);
+          const previewManager = adapter.forProject(projectPath, null, false, isUser, linkMode, true);
           const classified = await previewManager.classifyTarget(targetAbs);
           const isConflict = classified.kind === 'unmanaged' || classified.kind === 'managed-modified';
           const requestedMode = linkMode ?? previewManager.linkMode;
